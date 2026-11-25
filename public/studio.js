@@ -9,7 +9,7 @@ filters.forEach(button => button.addEventListener('click', () => {
     if (!card.hidden) visible++;
   }
   for (const filter of filters) filter.setAttribute('aria-pressed', String(button === filter));
-  results.textContent = visible + ' reels shown.';
+  results.textContent = visible + ' topics shown.';
 }));
 const player = document.querySelector('#player');
 const embed = document.querySelector('#embed');
@@ -40,21 +40,25 @@ for (const link of document.querySelectorAll('[data-reel-slot]')) {
     link.dataset.platformPost = key;
     link.textContent = 'Watch this Reel';
     link.hidden = false;
+    const status = link.nextElementSibling;
+    if (status?.classList.contains('reel-status')) status.hidden = true;
   } catch {
     // A malformed catalog entry never replaces the working profile link.
   }
 }
 if (typeof player.showModal === 'function') {
-  for (const link of document.querySelectorAll('a[data-platform-post]')) {
-    link.addEventListener('click', event => {
+  document.addEventListener('click', event => {
+      const link = event.target.closest?.('a[data-platform-post]');
+      if (!link) return;
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const src = platform(link.href);
       if (!src) return;
       event.preventDefault();
       trigger = link;
-      const label = document.getElementById('r-' + link.dataset.platformPost).textContent;
+      const label = link.getAttribute('aria-label') || document.getElementById('r-' + link.dataset.platformPost)?.textContent || 'Reel player';
       title.textContent = label;
       original.href = link.href;
+      original.hidden = false;
       const frame = document.createElement('iframe');
       frame.title = label;
       frame.allow = 'accelerometer; encrypted-media; picture-in-picture; web-share; fullscreen';
@@ -63,10 +67,12 @@ if (typeof player.showModal === 'function') {
       frame.src = src;
       embed.replaceChildren(frame);
       player.showModal();
-    });
-  }
+  });
   player.addEventListener('close', () => {
     embed.replaceChildren();
+    original.hidden = true;
+    original.removeAttribute('href');
+    title.textContent = 'Reel player';
     trigger?.focus({preventScroll:true});
   });
 }
@@ -79,10 +85,10 @@ async function loadLatestReels() {
     const response = await fetch('https://feeds.behold.so/Ak3hnVrK1KrcMvPSf3tg', {
       credentials: 'omit'
     });
-    if (!response.ok) return;
+    if (!response.ok) throw new Error('Feed HTTP ' + response.status);
 
     const feed = await response.json();
-    if (!Array.isArray(feed?.posts)) return;
+    if (!Array.isArray(feed?.posts)) throw new Error('Invalid feed format');
 
     const section = document.createElement('section');
     section.className = 'library shell';
@@ -134,7 +140,8 @@ async function loadLatestReels() {
 
       const link = document.createElement('a');
       link.className = 'post-link';
-      link.href = 'https://www.instagram.com/reel/' + permalink[1] + '/';
+      link.href = post.permalink.split(/[?#]/)[0];
+      link.dataset.platformPost = permalink[1];
       link.textContent = 'Watch on Instagram';
       link.setAttribute('aria-label', 'Watch on Instagram: ' + title.textContent);
       body.append(title, link);
@@ -145,9 +152,12 @@ async function loadLatestReels() {
     if (displayed.size) {
       section.append(heading, grid);
       library.before(section);
+    } else {
+      document.querySelector('#feed-status').textContent = 'No reels are available in the feed yet.';
     }
-  } catch {
-    // The existing reel library stays available if the external feed fails.
+  } catch (error) {
+    console.warn('CircuitScope Instagram feed unavailable', error);
+    document.querySelector('#feed-status').textContent = 'The Instagram feed is temporarily unavailable.';
   }
 }
 

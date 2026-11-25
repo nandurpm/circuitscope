@@ -66,3 +66,7 @@ dialog{max-block-size:calc(100dvh - 1rem);overflow:auto}
 .post-link{display:inline-block;margin-top:.65rem;font-size:.94rem}
 .post-link[hidden]{display:none}
 @media(max-width:33rem){.social-link{display:block;margin:.65rem 0 0}}
+
+[hidden]{display:none!important}
+.reel-status{display:inline-block;color:var(--muted);font-size:.9rem}
+:lang(ta){font-family:"Noto Sans Tamil","Nirmala UI","Tamil Sangam MN",sans-serif;line-height:1.6}

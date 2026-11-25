@@ -70,3 +70,85 @@ if (typeof player.showModal === 'function') {
     trigger?.focus({preventScroll:true});
   });
 }
+
+async function loadLatestReels() {
+  const library = document.getElementById('explore');
+  if (!library) return;
+
+  try {
+    const response = await fetch('https://feeds.behold.so/Ak3hnVrK1KrcMvPSf3tg', {
+      credentials: 'omit'
+    });
+    if (!response.ok) return;
+
+    const feed = await response.json();
+    if (!Array.isArray(feed?.posts)) return;
+
+    const section = document.createElement('section');
+    section.className = 'library shell';
+    section.setAttribute('aria-labelledby', 'latest-reels-title');
+
+    const heading = document.createElement('h2');
+    heading.id = 'latest-reels-title';
+    heading.className = 'section-head';
+    heading.textContent = 'Latest Instagram reels';
+
+    const grid = document.createElement('div');
+    grid.className = 'reels';
+    const displayed = new Set();
+    const posts = feed.posts.filter(post => post?.isReel === true)
+      .sort((left, right) => (Date.parse(right.timestamp) || 0) - (Date.parse(left.timestamp) || 0));
+
+    for (const post of posts) {
+      const permalink = typeof post.permalink === 'string' &&
+        post.permalink.match(/^https:\/\/(?:www\.)?instagram\.com\/(?:reel|p)\/([\w-]+)\/?(?:[?#].*)?$/i);
+      if (!permalink || displayed.has(permalink[1])) continue;
+      displayed.add(permalink[1]);
+
+      const card = document.createElement('article');
+      card.className = 'reel';
+
+      const cover = post.sizes?.medium?.mediaUrl || post.thumbnailUrl;
+      if (typeof cover === 'string' && /^https:\/\//i.test(cover)) {
+        const poster = document.createElement('div');
+        poster.className = 'poster';
+        const image = document.createElement('img');
+        image.src = cover;
+        image.alt = '';
+        image.loading = 'lazy';
+        image.referrerPolicy = 'no-referrer';
+        image.addEventListener('error', () => poster.remove(), {once: true});
+        poster.append(image);
+        card.append(poster);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'reel-body';
+      const title = document.createElement('h3');
+      const caption = typeof post.prunedCaption === 'string' ? post.prunedCaption : post.caption;
+      const firstLine = typeof caption === 'string' ? caption.split(/\r?\n/).find(line => line.trim())?.trim() : '';
+      const characters = Array.from(firstLine || '');
+      title.textContent = characters.length > 100
+        ? characters.slice(0, 100).join('').trimEnd() + '…'
+        : firstLine || 'CircuitScope reel';
+
+      const link = document.createElement('a');
+      link.className = 'post-link';
+      link.href = 'https://www.instagram.com/reel/' + permalink[1] + '/';
+      link.textContent = 'Watch on Instagram';
+      link.setAttribute('aria-label', 'Watch on Instagram: ' + title.textContent);
+      body.append(title, link);
+      card.append(body);
+      grid.append(card);
+    }
+
+    if (displayed.size) {
+      section.append(heading, grid);
+      library.before(section);
+    }
+  } catch {
+    // The existing reel library stays available if the external feed fails.
+  }
+}
+
+loadLatestReels();

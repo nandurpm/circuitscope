@@ -50,7 +50,7 @@ figcaption span { font: .73rem var(--mono); }
 .filters { display: flex; flex-wrap: wrap; gap: .35rem; }
 .filters button { border: 1px solid var(--line); border-radius: 2rem; background: transparent; color: var(--ink); padding: .5rem .95rem; }
 .filters button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: white; }
-.catalog-note,.reel-status { font-size: .86rem; color: var(--muted); }
+.catalog-note { font-size: .86rem; color: var(--muted); }
 .catalog-note { margin-bottom: 1.4rem; }
 .reels { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
 .reel { min-width: 0; display: grid; grid-template-columns: minmax(0,.72fr) minmax(0,1fr); background: #fffcf6; border: 1px solid var(--line); overflow: hidden; }
@@ -63,14 +63,18 @@ figcaption span { font: .73rem var(--mono); }
 .reel h3 { font: 650 clamp(1.1rem,1.7vw,1.6rem)/1.14 system-ui,sans-serif; letter-spacing: -.035em; overflow-wrap: anywhere; }
 .reel-body p:not(.label) { font-size: .9rem; margin-top: .65rem; }
 .summary-ta { color: var(--muted); }
-.field-note { border-top: 1px solid var(--line); margin-top: 1rem; padding-block: .7rem; }
-.field-note summary { font-size: .9rem; font-weight: 650; color: var(--accent); }
+.note-actions { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: .55rem; }
+.note-link { display: inline-flex; align-items: center; min-height: 44px; gap: .4rem; color: var(--accent); font-size: .93rem; font-weight: 700; }
+.reel h3 a { text-decoration: none; }
+.reel h3 a:hover { text-decoration: underline; }
+.filters button { min-height: 44px; }
+.filters button:focus-visible,.note-share:focus-visible { outline-color: #145b76; }
 .post-link,.feature-status { display: inline-block; color: var(--accent); font-weight: 650; margin-top: .6rem; }
 .featured { display: grid; grid-template-columns: 1.2fr .8fr; background: #1b3048; color: white; }
 .feature-body,.about { padding: clamp(1.4rem,4vw,4rem); }
 .feature-body .eyebrow { color: #ffc49d; }
 .feature-body p:not(.eyebrow) { max-width: 56ch; margin: 1rem 0; }
-.feature-body .reel-status,.feature-body a { color: #f2c9ae; }
+.feature-body a { color: #f2c9ae; }
 .feature-cover { position: relative; min-height: 14rem; }
 .feature-cover img { width: 100%; height: 100%; position: absolute; object-fit: cover; }
 .about { display: flex; align-items: center; gap: clamp(1rem,4vw,4rem); }
@@ -109,3 +113,35 @@ dialog::backdrop { background: #101c2bcc; }
 .topic-search input:focus-visible{outline:2px solid #165c4a;outline-offset:3px}
 .no-topics{border:1px dashed #687b73;border-radius:.55rem;padding:1rem;margin:1.25rem 0}
 .reel-body h3{overflow-wrap:anywhere}
+
+
+/* Topic pages use the homepage's paper, ink and illustration styles. */
+.note-page { padding-block: clamp(1.4rem,4vw,4rem); }
+.note-header { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: clamp(1.2rem,4vw,4rem); align-items: center; padding-bottom: 2rem; border-bottom: 2px solid var(--ink); }
+.note-header h1 { font-size: clamp(2.45rem,6.2vw,5.9rem); }
+.note-back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: .7rem; }
+.note-art { width: min(100%,19rem); justify-self: center; background: #1b3048; color: #fff; border: 1px solid var(--ink); box-shadow: 5px 5px 0 #c6cbd1; }
+.note-art img { width: 100%; height: auto; display: block; }
+.note-art figcaption { padding: .55rem .75rem; font: 700 .74rem/1.4 var(--mono); letter-spacing: .1em; }
+.note-toolbar { display: flex; align-items: center; gap: .75rem 1.1rem; flex-wrap: wrap; }
+.note-toolbar .post-link { margin: 0; }
+.note-share { min-height: 44px; color: var(--ink); background: transparent; border: 1px solid var(--ink); border-radius: 3px; padding: .45rem .9rem; font-weight: 650; }
+.note-share:hover { background: #fff; }
+.note-feedback { min-height: 1.5em; font-size: .875rem; margin-top: .3rem; }
+.note-feedback:empty { min-height: 0; }
+.note-copy-fallback { display: grid; gap: .3rem; margin-top: .75rem; }
+.note-copy-fallback input { width: 100%; min-width: 0; min-height: 44px; padding-inline: .6rem; font: inherit; }
+.note-text { max-width: 68ch; padding-block: clamp(1rem,3vw,2rem); }
+.note-text section { margin: 1.15rem 0 1.8rem; }
+.note-text h2,.note-related h2 { font-size: clamp(1.45rem,3.4vw,2.35rem); margin-bottom: .55rem; letter-spacing: -.03em; }
+.note-takeaway { border-left: 4px solid var(--accent); background: #fffcf6; padding: 1rem; margin-block: 1.75rem; }
+.note-takeaway h2 { font: 700 1.04rem/1.6 "Noto Sans Tamil","Nirmala UI","Tamil Sangam MN",sans-serif; letter-spacing: normal; }
+.note-source { font-size: .9rem; }
+.note-source a,.note-related a { color: var(--accent); }
+.note-related { border-top: 1px solid var(--ink); padding-top: 1.15rem; }
+.note-related ul { padding-left: 1.15rem; margin: .4rem 0 0; }
+.note-related li + li { margin-top: .4rem; }
+@media (max-width: 650px) {
+ .note-header { grid-template-columns: minmax(0,1fr); gap: 1.1rem; }
+ .note-art { width: min(100%,14rem); justify-self: start; }
+}

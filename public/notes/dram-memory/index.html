@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="One tiny capacitor stores the bit. Here’s why the cell needs a refresh.">
+<meta name="theme-color" content="#f7f4ec">
+<title>How DRAM remembers a bit | CircuitScope</title>
+<link rel="canonical" href="https://circuitscope.pages.dev/notes/dram-memory/">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/mark.svg" type="image/svg+xml" sizes="any">
+<link rel="stylesheet" href="/style.css">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://circuitscope.pages.dev/notes/dram-memory/">
+<meta property="og:title" content="How DRAM remembers a bit | CircuitScope">
+<meta property="og:description" content="One tiny capacitor stores the bit. Here’s why the cell needs a refresh.">
+<meta property="og:image" content="https://circuitscope.pages.dev/media/dram-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A row of memory chips on a RAM module">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://circuitscope.pages.dev/media/dram-preview.jpg">
+<script src="/reels.js" defer></script>
+<script src="/studio.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to field note</a>
+<header class="shell top"><a class="brand" href="/" aria-label="CircuitScope home"><img src="/mark.svg" alt="" width="35" height="35">Circuit<span>Scope</span></a><nav aria-label="Main"><a href="/#explore">Field guide</a><a href="/#about">About</a></nav><span class="lang"><span lang="ta">தமிழ்</span> · English subtitles</span></header>
+<main id="note" class="shell note-page">
+<article>
+<header class="note-header">
+<div><a class="note-back" href="/#explore">← All field notes</a>
+<p class="eyebrow">FIELD NOTE 01 / ELECTRONICS</p>
+<h1 id="r-dram">How DRAM remembers a bit</h1>
+<p class="sub" lang="ta">ஒரு மின்தேக்கி ஒரு பிட்டைச் சேமிக்கிறது. அதை ஏன் மீண்டும் புதுப்பிக்க வேண்டும்?</p>
+<p class="lead">One tiny capacitor stores the bit. Here’s why the cell needs a refresh.</p>
+<div class="note-toolbar">
+<a class="post-link" data-reel-slot="dram" hidden>Watch this Reel</a>
+<button class="note-share" id="share-note" type="button" hidden>Copy link</button>
+</div>
+<div class="note-copy-fallback" id="copy-fallback" hidden><label for="copy-url">Field note link</label><input id="copy-url" type="url" readonly value="https://circuitscope.pages.dev/notes/dram-memory/"></div>
+<p class="note-feedback" id="copy-status" role="status"></p>
+</div>
+<figure class="note-art"><img src="/media/dram.webp" alt="A row of memory chips on a RAM module" width="540" height="960"><figcaption>MEMORY</figcaption></figure>
+</header>
+<div class="note-text">
+<section><h2>Store a bit</h2><p>A typical DRAM cell uses one access transistor and one capacitor. When a row is selected, the transistor connects the capacitor to a bit line. Writing sets the capacitor to one of two charge states.</p></section>
+<section><h2>Read and restore</h2><p>The bit line starts at a reference voltage. When the cell is connected, charge sharing nudges the voltage slightly above or below that reference. A sense amplifier detects the difference, drives the bit line to the corresponding logic level, and restores the cell’s charge.</p></section>
+<section><h2>Refresh before the charge leaks away</h2><p>The charge slowly leaks even when the cell is not being read. Refresh operations sense and restore rows periodically while the memory is powered. DRAM is volatile: it does not preserve data after power is removed.</p></section>
+<aside class="note-takeaway" lang="ta" aria-labelledby="takeaway"><h2 id="takeaway">சுருக்கம்</h2><p>DRAM செல்லில் மின்தேக்கி மின்னூட்டத்தைச் சேமிக்கிறது. படிக்கும்போது ஏற்படும் சிறிய மின்னழுத்த மாற்றத்தை உணர்பெருக்கி கண்டறிந்து, மின்னூட்டத்தை மீட்டெடுக்கிறது. மின்னூட்டம் கசிவதால், செல்கள் அவ்வப்போது புதுப்பிக்கப்படுகின்றன.</p></aside>
+<p class="note-source">Further reading: <a href="https://www.micron.com/content/dam/micron/educatorhub/intro-to-memory/micron-intro-to-memory-presentation.pdf">Micron: Introduction to Memory</a></p>
+</div>
+</article>
+<nav class="note-related" aria-label="More field notes"><h2>Keep exploring.</h2><ul><li><a href="/notes/flyback-diode/">Why relays need a flyback diode</a></li><li><a href="/notes/fan-capacitor/">What the fan capacitor does</a></li><li><a href="/notes/escalator-safety-switches/">Escalator safety switches</a></li></ul></nav>
+</main>
+<footer class="shell footer"><a class="brand" href="/"><img src="/mark.svg" alt="" width="30" height="30">Circuit<span>Scope</span></a><p>Tamil engineering explainers · English subtitles</p><a class="footer-ig" href="https://www.instagram.com/circuitscope.tech/" rel="me">Instagram</a></footer>
+<dialog id="player" aria-labelledby="player-title"><div class="player-head"><h2 id="player-title">Reel player</h2><form method="dialog"><button autofocus aria-label="Close video">×</button></form></div><div id="embed"></div><p class="player-note"><a hidden id="original" target="_blank" rel="noopener noreferrer">Open original post</a></p></dialog>
+</body></html>

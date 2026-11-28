@@ -16,14 +16,16 @@ function updateTopics() {
   document.querySelector('#no-topics').hidden = visible > 0;
   results.textContent = visible === 1 ? '1 topic shown.' : visible + ' topics shown.';
 }
-filters.forEach(button => button.addEventListener('click', () => {
-  category = button.dataset.filter;
-  for (const filter of filters) filter.setAttribute('aria-pressed', String(button === filter));
-  updateTopics();
-}));
-input.addEventListener('input', updateTopics);
-document.querySelector('#topic-filters').hidden = false;
-document.querySelector('#topic-search').hidden = false;
+if (input) {
+  filters.forEach(button => button.addEventListener('click', () => {
+    category = button.dataset.filter;
+    for (const filter of filters) filter.setAttribute('aria-pressed', String(button === filter));
+    updateTopics();
+  }));
+  input.addEventListener('input', updateTopics);
+  document.querySelector('#topic-filters').hidden = false;
+  document.querySelector('#topic-search').hidden = false;
+}
 const player = document.querySelector('#player');
 const embed = document.querySelector('#embed');
 const title = document.querySelector('#player-title');
@@ -54,8 +56,6 @@ for (const link of document.querySelectorAll('[data-reel-slot]')) {
     link.dataset.platformPost = key;
     link.textContent = 'Watch this Reel';
     link.hidden = false;
-    const status = link.nextElementSibling;
-    if (status?.classList.contains('reel-status')) status.hidden = true;
   } catch {
     // A malformed catalog entry never replaces the working profile link.
   }
@@ -171,14 +171,34 @@ async function loadLatestReels() {
       library.after(section);
       document.querySelector('#feed-status').textContent = 'Browse the field notes below and find the latest videos further down, or visit';
     } else {
-      document.querySelector('#feed-status').textContent = 'Read the field notes below. No videos are listed here yet; for videos, visit';
+      document.querySelector('#feed-status').textContent = 'Read the field notes below. For videos, visit';
     }
   } catch (error) {
     console.warn('CircuitScope Instagram feed unavailable', error);
-    document.querySelector('#feed-status').textContent = 'Read the field notes below. The video feed is unavailable; for videos, visit';
+    document.querySelector('#feed-status').textContent = 'Read the field notes below. For videos, visit';
   } finally {
     clearTimeout(timer);
   }
 }
 
 loadLatestReels();
+
+const copyButton = document.getElementById('share-note');
+if (copyButton) {
+  const copyFallback = document.getElementById('copy-fallback');
+  const copyURL = document.getElementById('copy-url');
+  const copyStatus = document.getElementById('copy-status');
+  copyButton.hidden = false;
+  copyButton.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(copyURL.value);
+      copyFallback.hidden = true;
+      copyStatus.textContent = 'Link copied.';
+    } catch {
+      copyFallback.hidden = false;
+      copyURL.focus();
+      copyURL.select();
+      copyStatus.textContent = 'Select and copy this link to share the field note.';
+    }
+  });
+}

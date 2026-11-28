@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://circuitscope.pages.dev/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/notes/dram-memory/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/notes/flyback-diode/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/notes/fan-capacitor/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/notes/escalator-safety-switches/</loc></url>
 </urlset>

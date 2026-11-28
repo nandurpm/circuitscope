@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What happens when the coil switches off, and where the current goes.">
+<meta name="theme-color" content="#f7f4ec">
+<title>Why relays need a flyback diode | CircuitScope</title>
+<link rel="canonical" href="https://circuitscope.pages.dev/notes/flyback-diode/">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/mark.svg" type="image/svg+xml" sizes="any">
+<link rel="stylesheet" href="/style.css">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://circuitscope.pages.dev/notes/flyback-diode/">
+<meta property="og:title" content="Why relays need a flyback diode | CircuitScope">
+<meta property="og:description" content="What happens when the coil switches off, and where the current goes.">
+<meta property="og:image" content="https://circuitscope.pages.dev/media/relay-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A DC relay coil and switch diagram with a voltage spike plotted below">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://circuitscope.pages.dev/media/relay-preview.jpg">
+<script src="/reels.js" defer></script>
+<script src="/studio.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to field note</a>
+<header class="shell top"><a class="brand" href="/" aria-label="CircuitScope home"><img src="/mark.svg" alt="" width="35" height="35">Circuit<span>Scope</span></a><nav aria-label="Main"><a href="/#explore">Field guide</a><a href="/#about">About</a></nav><span class="lang"><span lang="ta">தமிழ்</span> · English subtitles</span></header>
+<main id="note" class="shell note-page">
+<article>
+<header class="note-header">
+<div><a class="note-back" href="/#explore">← All field notes</a>
+<p class="eyebrow">FIELD NOTE 02 / ELECTRONICS</p>
+<h1 id="r-relay">Why relays need a flyback diode</h1>
+<p class="sub" lang="ta">ரிலே சுருளை அணைத்ததும் மின்னோட்டம் எங்கே செல்கிறது?</p>
+<p class="lead">What happens when the coil switches off, and where the current goes.</p>
+<div class="note-toolbar">
+<a class="post-link" data-reel-slot="relay" hidden>Watch this Reel</a>
+<button class="note-share" id="share-note" type="button" hidden>Copy link</button>
+</div>
+<div class="note-copy-fallback" id="copy-fallback" hidden><label for="copy-url">Field note link</label><input id="copy-url" type="url" readonly value="https://circuitscope.pages.dev/notes/flyback-diode/"></div>
+<p class="note-feedback" id="copy-status" role="status"></p>
+</div>
+<figure class="note-art"><img src="/media/relay.webp" alt="A DC relay coil and switch diagram with a voltage spike plotted below" width="540" height="960"><figcaption>TRANSIENTS</figcaption></figure>
+</header>
+<div class="note-text">
+<section><h2>While the coil is on</h2><p>Current through a DC relay coil creates a magnetic field that moves the contacts. A flyback diode across the coil is reverse-biased while the coil is powered, so it does not carry the normal coil current.</p></section>
+<section><h2>When the switch opens</h2><p>The coil’s magnetic field starts to collapse, but the coil current cannot change instantly. The coil voltage reverses and can rise high enough to stress the driver. The diode starts conducting and gives the current a short return path through the coil.</p></section>
+<section><h2>The trade-off</h2><p>The recirculating current fades as the stored energy dissipates. A plain diode limits the voltage spike but can make a relay release more slowly than a higher-voltage clamp. The correct protection depends on the relay and its driver; this example is for a DC coil, not an AC coil.</p></section>
+<aside class="note-takeaway" lang="ta" aria-labelledby="takeaway"><h2 id="takeaway">சுருக்கம்</h2><p>DC ரிலே சுருளை அணைத்தவுடன் அதில் ஓடும் மின்னோட்டம் உடனே நிற்காது. ஃப்ளைபேக் டையோடு அந்த மின்னோட்டத்துக்கு ஒரு திரும்பும் பாதையைத் தருகிறது. அதனால் மின்னழுத்தத் திடீர் உயர்வு கட்டுப்படுத்தப்படுகிறது.</p></aside>
+<p class="note-source">Further reading: <a href="https://www.ti.com/lit/ab/slvaf04/slvaf04.pdf">Texas Instruments: Switching off an inductive load</a></p>
+</div>
+</article>
+<nav class="note-related" aria-label="More field notes"><h2>Keep exploring.</h2><ul><li><a href="/notes/dram-memory/">How DRAM remembers a bit</a></li><li><a href="/notes/fan-capacitor/">What the fan capacitor does</a></li><li><a href="/notes/escalator-safety-switches/">Escalator safety switches</a></li></ul></nav>
+</main>
+<footer class="shell footer"><a class="brand" href="/"><img src="/mark.svg" alt="" width="30" height="30">Circuit<span>Scope</span></a><p>Tamil engineering explainers · English subtitles</p><a class="footer-ig" href="https://www.instagram.com/circuitscope.tech/" rel="me">Instagram</a></footer>
+<dialog id="player" aria-labelledby="player-title"><div class="player-head"><h2 id="player-title">Reel player</h2><form method="dialog"><button autofocus aria-label="Close video">×</button></form></div><div id="embed"></div><p class="player-note"><a hidden id="original" target="_blank" rel="noopener noreferrer">Open original post</a></p></dialog>
+</body></html>

@@ -13,13 +13,14 @@ node scripts/check-reels.mjs --offline
 python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 ```
 
-Open <http://127.0.0.1:8000/>. The field guide supports Tamil and English search and category filters. Notes work independently of the video feed. Run the reel check without `--offline` to check Behold against the live service.
+Open <http://127.0.0.1:8000/>. The field guide supports Tamil and English search and category filters. Each topic opens a full field note with a stable URL. Notes work independently of the video feed. Run the reel check without `--offline` to check Behold against the live service.
 
 ## Where things live
 
 | Path | Purpose |
 | --- | --- |
 | `public/index.html` | Homepage, curated topics, and bilingual field notes |
+| `public/notes/` | Four standalone field notes with Tamil summaries, references, and share links |
 | `public/style.css` | Responsive site and player layout |
 | `public/studio.js` | Topic search, filters, video dialog, and latest-Reels feed |
 | `public/reels.js` | Confirmed source URLs for the curated video slots |

@@ -1,24 +1,38 @@
 const filters = [...document.querySelectorAll('[data-filter]')];
-const cards = [...document.querySelectorAll('[data-category]')];
+const cards = [...document.querySelectorAll('#topic-grid [data-category]')];
 const results = document.querySelector('#results');
-filters.forEach(button => button.addEventListener('click', () => {
-  const category = button.dataset.filter;
+const input = document.querySelector('#topic-query');
+let category = 'all';
+const normalize = text => text.normalize('NFC').trim().toLowerCase();
+const searchable = new Map(cards.map(card => [card, normalize(card.textContent)]));
+function updateTopics() {
+  const words = normalize(input.value).split(/\s+/u).filter(Boolean);
   let visible = 0;
   for (const card of cards) {
-    card.hidden = category !== 'all' && card.dataset.category !== category;
+    const matchesCategory = category === 'all' || card.dataset.category === category;
+    card.hidden = !matchesCategory || !words.every(word => searchable.get(card).includes(word));
     if (!card.hidden) visible++;
   }
+  document.querySelector('#no-topics').hidden = visible > 0;
+  results.textContent = visible === 1 ? '1 topic shown.' : visible + ' topics shown.';
+}
+filters.forEach(button => button.addEventListener('click', () => {
+  category = button.dataset.filter;
   for (const filter of filters) filter.setAttribute('aria-pressed', String(button === filter));
-  results.textContent = visible + ' topics shown.';
+  updateTopics();
 }));
+input.addEventListener('input', updateTopics);
+document.querySelector('#topic-filters').hidden = false;
+document.querySelector('#topic-search').hidden = false;
 const player = document.querySelector('#player');
 const embed = document.querySelector('#embed');
 const title = document.querySelector('#player-title');
 const original = document.querySelector('#original');
 let trigger;
 function platform(url) {
-  const u = new URL(url);
-  if (u.protocol !== 'https:') return;
+  let u;
+  try { u = new URL(url); } catch { return; }
+  if (u.protocol !== 'https:' || u.username || u.password || u.port) return;
   const host = u.hostname;
   let id;
   if (['www.youtube.com','youtube.com','youtu.be'].includes(host)) {
@@ -32,7 +46,7 @@ function platform(url) {
 }
 for (const link of document.querySelectorAll('[data-reel-slot]')) {
   const key = link.dataset.reelSlot;
-  const url = circuitScopeReels[key];
+  const url = typeof circuitScopeReels === 'undefined' ? null : circuitScopeReels[key];
   if (!url) continue;
   try {
     if (!platform(url)) continue;
@@ -81,14 +95,17 @@ async function loadLatestReels() {
   const library = document.getElementById('explore');
   if (!library) return;
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
   try {
     const response = await fetch('https://feeds.behold.so/Ak3hnVrK1KrcMvPSf3tg', {
-      credentials: 'omit'
+      credentials: 'omit',
+      signal: controller.signal
     });
     if (!response.ok) throw new Error('Feed HTTP ' + response.status);
 
     const feed = await response.json();
-    if (!Array.isArray(feed?.posts)) throw new Error('Invalid feed format');
+    if (feed?.username !== 'circuitscope.tech' || !Array.isArray(feed.posts)) throw new Error('Invalid feed format');
 
     const section = document.createElement('section');
     section.className = 'library shell';
@@ -151,13 +168,16 @@ async function loadLatestReels() {
 
     if (displayed.size) {
       section.append(heading, grid);
-      library.before(section);
+      library.after(section);
+      document.querySelector('#feed-status').textContent = 'Browse the field notes below and find the latest videos further down, or visit';
     } else {
-      document.querySelector('#feed-status').textContent = 'No reels are available in the feed yet.';
+      document.querySelector('#feed-status').textContent = 'Read the field notes below. No videos are listed here yet; for videos, visit';
     }
   } catch (error) {
     console.warn('CircuitScope Instagram feed unavailable', error);
-    document.querySelector('#feed-status').textContent = 'The Instagram feed is temporarily unavailable.';
+    document.querySelector('#feed-status').textContent = 'Read the field notes below. The video feed is unavailable; for videos, visit';
+  } finally {
+    clearTimeout(timer);
   }
 }
 

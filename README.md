@@ -1,12 +1,35 @@
 # CircuitScope
 
-A responsive site for Tamil engineering explainers by [@circuitscope.tech](https://www.instagram.com/circuitscope.tech/).
+**Engineering, in Tamil.** CircuitScope is an illustrated field guide to everyday electronics and machines. Read short English and Tamil field notes, then watch the original Tamil explainers with English subtitles where a video is linked.
 
-## Deploy
+[Live website](https://circuitscope.pages.dev/) · [Instagram: @circuitscope.tech](https://www.instagram.com/circuitscope.tech/) · [Project wiki](docs/wiki/Home.md)
 
-The website files live in `public/`. For a Git-connected Cloudflare Pages project, use `main` as the production branch, framework preset `None`, no build command, and `public` as the output directory.
+## Run and check locally
 
-## Reels
+From the repository root, with Node.js 20+ and Python 3:
 
-Set a reel’s public Instagram permalink in `public/reels.js`. The site embeds the original post on demand, so video files are not copied to the site. The public profile remains available even if a post cannot be embedded. The latest-reels section automatically reads the connected Behold feed. Featured topic links are curated separately. Run `node scripts/check-reels.mjs` to validate the catalog and check the live feed, or add `--offline` to check just the catalog.
+```sh
+node scripts/check-reels.mjs --offline
+python3 -m http.server 8000 --bind 127.0.0.1 --directory public
+```
 
+Open <http://127.0.0.1:8000/>. The field guide supports Tamil and English search and category filters. Notes work independently of the video feed. Run the reel check without `--offline` to check Behold against the live service.
+
+## Where things live
+
+| Path | Purpose |
+| --- | --- |
+| `public/index.html` | Homepage, curated topics, and bilingual field notes |
+| `public/style.css` | Responsive site and player layout |
+| `public/studio.js` | Topic search, filters, video dialog, and latest-Reels feed |
+| `public/reels.js` | Confirmed source URLs for the curated video slots |
+| `public/media/` | Checked-in illustrations, cover artwork, and social preview |
+| `docs/wiki/` | Publishing, deployment, and verification handbook |
+
+## Publish
+
+Cloudflare Pages deploys from `main`: framework preset **None**, no build command, output directory `public`. See the [deployment checklist](docs/wiki/Deployment-and-Verification.md).
+
+Publish each video once on Instagram or YouTube. Connect only its verified public permalink; do not commit a copy of the original video. Behold supplies recent Instagram Reels separately. A topic can have a field note without a video link, and a feed with zero results does not mean the website is broken. See [Reel Publishing](docs/wiki/Reel-Publishing.md).
+
+The repository is private; the deployed website is public.

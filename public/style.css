@@ -99,3 +99,13 @@ dialog::backdrop { background: #101c2bcc; }
 }
 
 .brand img,.about-mark img { filter: grayscale(1); }
+
+/* Topic discovery stays usable on narrow screens and with keyboard navigation. */
+[hidden]{display:none!important}
+.topic-search{display:grid;gap:.45rem;max-width:32rem;margin:1.25rem 0 .75rem}
+.topic-search label{font-weight:700;color:inherit}
+.topic-search label span{font-weight:500}
+.topic-search input{width:100%;min-height:46px;font:inherit;color:#172524;background:#fff;border:1px solid #687b73;border-radius:.55rem;padding:.6rem .75rem}
+.topic-search input:focus-visible{outline:2px solid #165c4a;outline-offset:3px}
+.no-topics{border:1px dashed #687b73;border-radius:.55rem;padding:1rem;margin:1.25rem 0}
+.reel-body h3{overflow-wrap:anywhere}

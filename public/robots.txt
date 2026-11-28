@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://circuitscope.pages.dev/sitemap.xml

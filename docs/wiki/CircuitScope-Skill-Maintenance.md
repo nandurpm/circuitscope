@@ -14,6 +14,17 @@ python3 /home/ubuntu/skills/skill-creator/scripts/quick_validate.py \
 
 The package validator checks the design system, Python and JSON syntax, bundled archives, source inventory, version synchronization, broken references, portable documentation paths, and the absence of font binaries.
 
+The deterministic execution suite lives in `skills/circuitscope-master-video/tests/`. Run it with:
+
+```sh
+python3 -m pip install -r skills/circuitscope-master-video/tests/requirements.txt
+python3 -m unittest discover \
+  -s skills/circuitscope-master-video/tests \
+  -p 'test_*.py' -v
+```
+
+It uses synthetic inputs only and exercises design planning, project scaffolding, subtitle word checks, Tamil cover verification/rendering, media probing, and the two-file delivery gate. It does not require Blender, paid models, external services, or user media.
+
 ## Package a `.skill` archive
 
 Package the **contents** of the skill directory, not the directory itself. The archive root must contain `SKILL.md` directly:
@@ -35,6 +46,8 @@ The last command must find `/tmp/circuitscope-skill-check/SKILL.md`, not a neste
 ## Continuous integration
 
 `.github/workflows/validate-circuitscope-skill.yml` runs on every push and pull request. It runs the package validator, compiles the bundled Python sources, rejects tracked caches and font binaries, builds a clean installable archive, and verifies that `SKILL.md` is at the archive root. Successful pushes to `main` also publish the validated `.skill` archive as a short-lived GitHub Actions artifact.
+
+Pushing a semantic version tag such as `v1.0.0` runs the same validation, publishes the archive as a workflow artifact, and creates a draft GitHub release with the validated `.skill` attached. Review and publish the draft manually after checking the generated release notes.
 
 ## Release checks
 

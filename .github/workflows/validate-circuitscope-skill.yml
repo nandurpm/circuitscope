@@ -27,8 +27,14 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Install CI test dependencies
+        run: python -m pip install --disable-pip-version-check -r skills/circuitscope-master-video/tests/requirements.txt
+
       - name: Run CircuitScope package validator
         run: python skills/circuitscope-master-video/scripts/validate_package.py
+
+      - name: Run skill execution test suite
+        run: python -m unittest discover -s skills/circuitscope-master-video/tests -p 'test_*.py' -v
 
       - name: Compile bundled Python sources
         run: python -m compileall -q skills/circuitscope-master-video
@@ -85,6 +91,7 @@ jobs:
 
           unzip -q "$ARCHIVE" -d "$EXTRACTED"
           python "$EXTRACTED/scripts/validate_package.py"
+          python -m unittest discover -s "$EXTRACTED/tests" -p 'test_*.py' -v
           python - <<'PY'
           import os
           from pathlib import Path
@@ -95,10 +102,35 @@ jobs:
           PY
 
       - name: Upload validated skill archive
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         uses: actions/upload-artifact@v4
         with:
           name: circuitscope-master-video-skill
           path: ${{ runner.temp }}/circuitscope-master-video.skill
           if-no-files-found: error
           retention-days: 14
+
+  draft-release:
+    name: Create draft skill release
+    needs: validate-skill
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download validated skill archive
+        uses: actions/download-artifact@v4
+        with:
+          name: circuitscope-master-video-skill
+          path: dist
+
+      - name: Create draft GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: CircuitScope Master Video Skill ${{ github.ref_name }}
+          draft: true
+          prerelease: false
+          generate_release_notes: true
+          files: dist/circuitscope-master-video.skill

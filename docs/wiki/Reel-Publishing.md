@@ -12,9 +12,9 @@ Supported source links include public Instagram Reel/post permalinks and YouTube
 
 ## Automatic Instagram feed
 
-Behold provides recent Instagram Reels separately from the curated topic index. A recent post can be present in the feed without being attached to a curated card, and a hand-picked link can still work without the automatic feed.
+Behold provides recent Instagram photos, carousels, and Reels separately from the curated topic index. A recent post can be present in the feed without being attached to a curated card, and a hand-picked link can still work without the automatic feed.
 
-- **Empty feed:** Run `node scripts/check-reels.mjs` with internet access. If the feed responds but returns zero Reels, verify the correct Instagram account, that the post is public, what post types the feed includes, and any profile-grid filters. Wait for the feed's refresh interval before drawing conclusions.
+- **Empty feed:** Run `node scripts/check-reels.mjs` with internet access. If the feed responds but returns no supported posts, verify the correct Instagram account, that the post is public, what post types the feed includes, and any profile-grid filters. In Behold’s JSON feed settings, allow Images, Albums, and Reels. Wait for the [refresh interval for your plan](https://behold.so/pricing/) before drawing conclusions. Photos and carousels show a preview; the viewer opens the original Instagram embed and keeps a direct link if Instagram blocks that embed.
 - **Feed unavailable:** Verify the source connection and browser request. If testing elsewhere, check whether Behold's domain restrictions include that origin. Do not place authentication credentials in site JavaScript.
 - **Video won't play in the site:** Open the original post. If the original plays, check the provider's embed settings and test a signed-out browser without overriding the visitor's network or privacy controls.
 

@@ -145,3 +145,8 @@ dialog::backdrop { background: #101c2bcc; }
  .note-header { grid-template-columns: minmax(0,1fr); gap: 1.1rem; }
  .note-art { width: min(100%,14rem); justify-self: start; }
 }
+
+/* Keep photo and graphic text visible instead of cropping to Reel proportions. */
+.poster.instagram-photo { aspect-ratio: 1; }
+.poster.instagram-photo img { object-fit: contain; }
+.instagram-kind { margin: 0 0 .35rem; }

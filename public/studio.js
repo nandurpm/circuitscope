@@ -91,7 +91,7 @@ if (typeof player.showModal === 'function') {
   });
 }
 
-async function loadLatestReels() {
+async function loadLatestInstagramPosts() {
   const library = document.getElementById('explore');
   if (!library) return;
 
@@ -109,17 +109,17 @@ async function loadLatestReels() {
 
     const section = document.createElement('section');
     section.className = 'library shell';
-    section.setAttribute('aria-labelledby', 'latest-reels-title');
+    section.setAttribute('aria-labelledby', 'latest-instagram-title');
 
     const heading = document.createElement('h2');
-    heading.id = 'latest-reels-title';
+    heading.id = 'latest-instagram-title';
     heading.className = 'section-head';
-    heading.textContent = 'Latest Instagram reels';
+    heading.textContent = 'Latest on Instagram';
 
     const grid = document.createElement('div');
     grid.className = 'reels';
     const displayed = new Set();
-    const posts = feed.posts.filter(post => post?.isReel === true)
+    const posts = feed.posts.filter(post => post?.isReel === true || ['IMAGE', 'CAROUSEL_ALBUM'].includes(post?.mediaType))
       .sort((left, right) => (Date.parse(right.timestamp) || 0) - (Date.parse(left.timestamp) || 0));
 
     for (const post of posts) {
@@ -128,16 +128,31 @@ async function loadLatestReels() {
       if (!permalink || displayed.has(permalink[1])) continue;
       displayed.add(permalink[1]);
 
+      const reel = post.isReel === true;
+      const album = !reel && post.mediaType === 'CAROUSEL_ALBUM';
+      const type = reel ? 'Reel' : album ? 'Carousel' : 'Photo';
       const card = document.createElement('article');
       card.className = 'reel';
 
-      const cover = post.sizes?.medium?.mediaUrl || post.thumbnailUrl;
-      if (typeof cover === 'string' && /^https:\/\//i.test(cover)) {
+      const firstImage = Array.isArray(post.children)
+        ? post.children.find(child => child?.mediaType === 'IMAGE') : undefined;
+      const covers = [post.sizes?.medium?.mediaUrl, post.thumbnailUrl,
+        !reel && post.mediaType === 'IMAGE' && post.mediaUrl,
+        firstImage?.sizes?.medium?.mediaUrl, firstImage?.mediaUrl];
+      const cover = covers.find(value => {
+        if (typeof value !== 'string') return false;
+        try {
+          const url = new URL(value);
+          return url.protocol === 'https:' && !url.username && !url.password && !url.port;
+        } catch { return false; }
+      });
+      if (cover) {
         const poster = document.createElement('div');
-        poster.className = 'poster';
+        poster.className = reel ? 'poster' : 'poster instagram-photo';
         const image = document.createElement('img');
         image.src = cover;
-        image.alt = '';
+        const alt = post.altText || firstImage?.altText;
+        image.alt = typeof alt === 'string' ? alt : '';
         image.loading = 'lazy';
         image.referrerPolicy = 'no-referrer';
         image.addEventListener('error', () => poster.remove(), {once: true});
@@ -153,15 +168,18 @@ async function loadLatestReels() {
       const characters = Array.from(firstLine || '');
       title.textContent = characters.length > 100
         ? characters.slice(0, 100).join('').trimEnd() + '…'
-        : firstLine || 'CircuitScope reel';
+        : firstLine || 'CircuitScope ' + type.toLowerCase();
 
       const link = document.createElement('a');
       link.className = 'post-link';
       link.href = post.permalink.split(/[?#]/)[0];
       link.dataset.platformPost = permalink[1];
-      link.textContent = 'Watch on Instagram';
-      link.setAttribute('aria-label', 'Watch on Instagram: ' + title.textContent);
-      body.append(title, link);
+      link.textContent = reel ? 'Watch Reel' : album ? 'View carousel' : 'View photo';
+      link.setAttribute('aria-label', link.textContent + ': ' + title.textContent);
+      const label = document.createElement('p');
+      label.className = 'eyebrow instagram-kind';
+      label.textContent = type;
+      body.append(label, title, link);
       card.append(body);
       grid.append(card);
     }
@@ -169,19 +187,19 @@ async function loadLatestReels() {
     if (displayed.size) {
       section.append(heading, grid);
       library.after(section);
-      document.querySelector('#feed-status').textContent = 'Browse the field notes below and find the latest videos further down, or visit';
+      document.querySelector('#feed-status').textContent = 'Browse the field notes below and find the latest Instagram posts further down, or visit';
     } else {
-      document.querySelector('#feed-status').textContent = 'Read the field notes below. For videos, visit';
+      document.querySelector('#feed-status').textContent = 'Read the field notes below. For more, visit';
     }
   } catch (error) {
     console.warn('CircuitScope Instagram feed unavailable', error);
-    document.querySelector('#feed-status').textContent = 'Read the field notes below. For videos, visit';
+    document.querySelector('#feed-status').textContent = 'Read the field notes below. For more, visit';
   } finally {
     clearTimeout(timer);
   }
 }
 
-loadLatestReels();
+loadLatestInstagramPosts();
 
 const copyButton = document.getElementById('share-note');
 if (copyButton) {

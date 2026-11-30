@@ -106,15 +106,6 @@ jobs:
           print(f'Validated archive root: {root}')
           PY
 
-      - name: Upload validated skill archive
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
-        uses: actions/upload-artifact@v4
-        with:
-          name: circuitscope-master-video-skill
-          path: ${{ runner.temp }}/circuitscope-master-video.skill
-          if-no-files-found: error
-          retention-days: 14
-
   draft-release:
     name: Create draft skill release
     needs: validate-skill
@@ -124,11 +115,39 @@ jobs:
       contents: write
 
     steps:
-      - name: Download validated skill archive
-        uses: actions/download-artifact@v4
+      - name: Check out tagged source
+        uses: actions/checkout@v4
         with:
-          name: circuitscope-master-video-skill
-          path: dist
+          ref: ${{ github.ref }}
+
+      - name: Build release skill archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+
+          source = Path('skills/circuitscope-master-video').resolve()
+          archive = Path('dist/circuitscope-master-video.skill')
+          excluded_dirs = {'__pycache__', '.git'}
+          excluded_suffixes = {'.pyc', '.pyo'}
+          with ZipFile(archive, 'w', ZIP_DEFLATED) as zf:
+              for path in sorted(source.rglob('*')):
+                  if not path.is_file():
+                      continue
+                  relative = path.relative_to(source)
+                  if any(part in excluded_dirs for part in relative.parts):
+                      continue
+                  if path.suffix in excluded_suffixes:
+                      continue
+                  zf.write(path, relative.as_posix())
+          with ZipFile(archive) as zf:
+              names = set(zf.namelist())
+              if 'SKILL.md' not in names or any(name.startswith('circuitscope-master-video/') for name in names):
+                  raise SystemExit('release archive root is invalid')
+          PY
 
       - name: Create draft GitHub release
         uses: softprops/action-gh-release@v2

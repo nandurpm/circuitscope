@@ -45,9 +45,9 @@ The last command must find `/tmp/circuitscope-skill-check/SKILL.md`, not a neste
 
 ## Continuous integration
 
-`.github/workflows/validate-circuitscope-skill.yml` runs on every push and pull request. It runs the package validator, compiles the bundled Python sources, rejects tracked caches and font binaries, builds a clean installable archive, and verifies that `SKILL.md` is at the archive root. Successful pushes to `main` also publish the validated `.skill` archive as a short-lived GitHub Actions artifact.
+`.github/workflows/validate-circuitscope-skill.yml` runs on every push and pull request. It runs the package validator, the execution suite, compiles the bundled Python sources, rejects tracked caches and font binaries, builds a clean installable archive, and verifies that `SKILL.md` is at the archive root.
 
-Pushing a semantic version tag such as `v1.0.0` runs the same validation, publishes the archive as a workflow artifact, and creates a draft GitHub release with the validated `.skill` attached. Review and publish the draft manually after checking the generated release notes.
+Pushing a semantic version tag such as `v1.0.0` runs the same validation and creates a draft GitHub release with a freshly built, root-validated `.skill` attached. Review and publish the draft manually after checking the generated release notes.
 
 ## Release checks
 

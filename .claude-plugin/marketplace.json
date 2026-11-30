@@ -1,0 +1,13 @@
+{
+  "name": "circuitscope-marketplace",
+  "owner": {
+    "name": "CircuitScope"
+  },
+  "plugins": [
+    {
+      "name": "circuitscope-master-video",
+      "source": "./",
+      "description": "Tamil engineering video production skill"
+    }
+  ]
+}

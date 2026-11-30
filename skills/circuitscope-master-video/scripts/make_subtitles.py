@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Burn CircuitScope English subtitles into a video. No SRT is ever delivered: the ASS file is a temporary internal artefact.
+
+  python scripts/make_subtitles.py video_in.mp4 video_out.mp4 --cues cues.json [--theme light] [--auto-split] [--check-only]
+
+cues.json: [{"start": 0.6, "end": 3.9, "text": "A motor converts electrical energy into motion."}, ...]
+  * start/end are seconds on the FINAL video timeline and must come from the REAL supplied narration (not estimates).
+  * text comes from the user's English translation (reference); verify technical terms before burning.
+Standard (design/circuitscope_design.json): Inter Medium 46 px, dark-navy text on a subtle light box (adapted per theme for contrast),
+max 2 lines, centred, bottom edge at y=1480 (inside the Reels safe area), quick 0.12 s fade.
+"""
+import argparse, json, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cs_design import load_design, theme_tokens, ass_style_line, resolve_font, strip_expression_tags
+
+from PIL import ImageFont
+
+
+def fmt(t):
+    cs = round(t * 100)
+    h, cs = divmod(cs, 360000); m, cs = divmod(cs, 6000); s, cs = divmod(cs, 100)
+    return f"{h}:{m:02d}:{s:02d}.{cs:02d}"
+
+
+def wrap2(text, font, max_w):
+    """Greedy word wrap, then balanced if it needs two lines. Returns list of lines (may be >2 if too long)."""
+    words = text.split()
+    lines, cur = [], ""
+    for w in words:
+        t = (cur + " " + w).strip()
+        if font.getlength(t) <= max_w or not cur:
+            cur = t
+        else:
+            lines.append(cur); cur = w
+    if cur:
+        lines.append(cur)
+    if len(lines) == 2:
+        best = min(range(1, len(words)), key=lambda i: max(font.getlength(" ".join(words[:i])), font.getlength(" ".join(words[i:]))))
+        cand = [" ".join(words[:best]), " ".join(words[best:])]
+        if all(font.getlength(l) <= max_w for l in cand):
+            lines = cand
+    return lines
+
+
+def split_cue(cue, font, max_w):
+    """Split an over-long cue at sentence/clause boundaries, timing by character share."""
+    import re
+    parts = [p.strip() for p in re.findall(r"[^.;:!?,]+[.;:!?,]?", cue["text"]) if p.strip()]
+    out, buf = [], ""
+    for p in parts:
+        trial = (buf + " " + p).strip()
+        if len(wrap2(trial, font, max_w)) <= 2:
+            buf = trial
+        else:
+            if buf:
+                out.append(buf)
+            buf = p
+    if buf:
+        out.append(buf)
+    total = sum(len(x) + 4 for x in out)
+    res, t = [], cue["start"]
+    for x in out:
+        dur = (cue["end"] - cue["start"]) * (len(x) + 4) / total
+        res.append({"start": round(t, 3), "end": round(t + dur, 3), "text": x})
+        t += dur
+    return res
+
+
+def _norm_words(text):
+    import re
+    return [w for w in re.findall(r"[\w']+", text.lower())]
+
+
+def check_script_words(script_text, cues):
+    """Every word of the supplied English script/translation (expression tags removed) must appear in the cues, in order."""
+    want = _norm_words(strip_expression_tags(script_text)[0])
+    have = _norm_words(" ".join(strip_expression_tags(c["text"])[0] for c in sorted(cues, key=lambda c: c["start"])))
+    i, missing = 0, []
+    for w in want:
+        j = i
+        while j < len(have) and have[j] != w:
+            j += 1
+        if j == len(have):
+            missing.append(w)
+        else:
+            i = j + 1
+    return missing
+
+
+def build_ass(cues, theme, design, auto_split=False):
+    L = design["layout"]; st = L["subtitle"]
+    f = resolve_font("subtitle", "english", design)
+    if not f["path"]:
+        raise SystemExit("No Inter (or fallback) font found - install Inter. Subtitles not burned.")
+    size = design["typography"]["english_subtitle"]["size_px"]
+    font = ImageFont.truetype(f["path"], size)
+    max_w = L["canvas"]["width"] - 2 * st["margin_h_px"] - 2 * st["box_padding_px"]
+    problems, final = [], []
+    clean = []
+    for c in cues:
+        t, rm = strip_expression_tags(c["text"])
+        if rm:
+            print(f"NOTE: expression tag(s) {rm} removed from subtitle at {c['start']:.2f}s (never shown on screen)", file=sys.stderr)
+        if t:
+            clean.append({**c, "text": t})
+    cues = clean
+    src_words = _norm_words(" ".join(c["text"] for c in sorted(cues, key=lambda c: c["start"])))
+    last_end = 0.0
+    for i, c in enumerate(sorted(cues, key=lambda c: c["start"])):
+        if c["end"] <= c["start"]:
+            problems.append(f"cue {i}: end <= start"); continue
+        if c["start"] < last_end - 0.001:
+            problems.append(f"cue {i}: overlaps previous cue by {last_end - c['start']:.2f}s")
+        last_end = c["end"]
+        lines = wrap2(c["text"], font, max_w)
+        if len(lines) > 2:
+            if auto_split:
+                for sc in split_cue(c, font, max_w):
+                    final.append((sc["start"], sc["end"], wrap2(sc["text"], font, max_w)))
+                continue
+            problems.append(f"cue {i} needs {len(lines)} lines (max 2): '{c['text'][:50]}...' - shorten or use --auto-split")
+            continue
+        final.append((c["start"], c["end"], lines))
+    for a, b, lines in final:
+        if len(lines) == 2 and (b - a) < 1.0:
+            problems.append(f"cue at {a:.2f}s is only {b - a:.2f}s long - too fast to read")
+    out_words = _norm_words(" ".join(" ".join(l) for _, _, l in final))
+    if out_words != src_words:
+        lost = [w for w in src_words if w not in out_words]
+        problems.append(f"subtitle words lost or changed while wrapping/splitting: {lost[:10] or 'order changed'}")
+    W, H = L["canvas"]["width"], L["canvas"]["height"]
+    hdr = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {W}", f"PlayResY: {H}", "WrapStyle: 2", "ScaledBorderAndShadow: yes", "",
+           "[V4+ Styles]", "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding",
+           ass_style_line(theme, design), "", "[Events]", "Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text"]
+    # Show each cue slightly BEFORE its first word is heard and with no fade-in, so the first word of every sentence is
+    # never hidden; keep a short fade-out only.
+    early, ev, prev_end = 0.12, [], 0.0
+    for a, b, lines in final:
+        a2 = max(0.0, a - early, min(prev_end, a))
+        ev.append(f"Dialogue: 0,{fmt(a2)},{fmt(b)},CS,,0,0,0,,{{\\fad(0,80)}}" + "\\N".join(l.replace('{', '(').replace('}', ')') for l in lines))
+        prev_end = b
+    return "\n".join(hdr + ev) + "\n", problems, f
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("inp"); ap.add_argument("out"); ap.add_argument("--cues", required=True)
+    ap.add_argument("--theme", default=None); ap.add_argument("--auto-split", action="store_true"); ap.add_argument("--check-only", action="store_true")
+    ap.add_argument("--script", help="English script/translation text file: every word must appear in the cues")
+    a = ap.parse_args()
+    d = load_design()
+    th = theme_tokens(a.theme, d)
+    cues = json.loads(Path(a.cues).read_text(encoding="utf-8"))
+    ass, problems, font = build_ass(cues, th["name"], d, a.auto_split)
+    if a.script:
+        miss = check_script_words(Path(a.script).read_text(encoding="utf-8"), cues)
+        if miss:
+            problems.append(f"words in the script missing from the subtitles: {miss[:15]}")
+    for p in problems:
+        print("PROBLEM:", p, file=sys.stderr)
+    if problems:
+        sys.exit(2)
+    if a.check_only:
+        print(f"OK: {len(cues)} cues valid (theme {th['name']}, font {font['family']})"); return
+    if not shutil.which("ffmpeg"):
+        sys.exit("ffmpeg not found")
+    ex = d["export"]
+    with tempfile.TemporaryDirectory(prefix="cs_subs_") as td:
+        ass_path = Path(td) / "subs.ass"
+        ass_path.write_text(ass, encoding="utf-8")
+        fontsdir = str(Path(font["path"]).parent)
+        esc = lambda s: s.replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
+        vf = f"ass='{esc(str(ass_path))}':fontsdir='{esc(fontsdir)}'"
+        cmd = ["ffmpeg", "-y", "-v", "error", "-i", a.inp, "-vf", vf, "-c:v", "libx264", "-crf", str(ex["x264"]["crf"]), "-preset", ex["x264"]["preset"],
+               "-pix_fmt", ex["pix_fmt"], "-r", str(ex["fps"]), "-c:a", "copy", "-movflags", "+faststart", a.out]
+        subprocess.run(cmd, check=True)
+    print(f"burned {len(cues)} subtitle cues -> {a.out}  (temporary ASS removed; no SRT delivered)")
+
+
+if __name__ == "__main__":
+    main()

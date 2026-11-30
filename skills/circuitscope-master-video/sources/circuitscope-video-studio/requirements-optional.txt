@@ -1,0 +1,1 @@
+faster-whisper>=1.0   # optional: verify/transcribe the SUPPLIED narration (never to generate speech)

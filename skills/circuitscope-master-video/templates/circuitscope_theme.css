@@ -1,0 +1,23 @@
+/* CircuitScope V4 theme for HTML / HyperFrames / Remotion-web compositions. Mirrors design/circuitscope_design.json.
+   Light is the default. Opt in to another theme with <html data-theme="dark_cinematic"> only when the topic needs it. */
+/* Install Noto Sans Tamil (OFL). Declared explicitly so HyperFrames lint accepts it; it resolves the locally installed font. */
+@font-face { font-family: "Noto Sans Tamil"; font-weight: 400; src: local("Noto Sans Tamil"), local("NotoSansTamil-Regular"); }
+@font-face { font-family: "Noto Sans Tamil"; font-weight: 700; src: local("Noto Sans Tamil Bold"), local("NotoSansTamil-Bold"); }
+:root {
+  --cs-bg: #FFFFFF; --cs-bg2: #F8FAFC; --cs-surface: #E2E8F0; --cs-text: #0F172A;
+  --cs-accent: #2563EB; --cs-brand: #059669; --cs-warn: #D97706;
+  --cs-sub-text: #0F172A; --cs-sub-box: rgba(255,255,255,.82);
+  --cs-font: "Inter", "Helvetica Neue", Arial, sans-serif; --cs-font-ta: "Noto Sans Tamil", sans-serif;
+  --cs-safe-top: 270px; --cs-safe-bottom: 400px; --cs-safe-x: 65px;
+}
+:root[data-theme="dark_cinematic"] {
+  --cs-bg: #0B1220; --cs-bg2: #111827; --cs-surface: #1E293B; --cs-text: #F8FAFC; --cs-accent: #60A5FA; --cs-brand: #34D399; --cs-warn: #FBBF24;
+  --cs-sub-text: #0F172A; --cs-sub-box: rgba(248,250,252,.88);
+}
+html, body { margin: 0; width: 1080px; height: 1920px; background: linear-gradient(180deg, var(--cs-bg), var(--cs-bg2)); color: var(--cs-text); font-family: var(--cs-font); overflow: hidden; }
+.cs-title { position: absolute; left: var(--cs-safe-x); right: var(--cs-safe-x); top: var(--cs-safe-top); font: 700 84px/1.1 var(--cs-font); }
+.cs-label { font: 600 40px/1.2 var(--cs-font); padding: 10px 28px; border-radius: 999px; background: #fff; color: #0F172A; border: 3px solid var(--cs-accent); }
+.cs-tamil { font-family: var(--cs-font-ta); font-weight: 700; }
+.cs-subtitle { position: absolute; left: 90px; right: 90px; bottom: 440px; text-align: center; font: 500 46px/1.3 var(--cs-font); color: var(--cs-sub-text);
+  background: var(--cs-sub-box); border-radius: 22px; padding: 14px 22px; box-sizing: border-box; max-height: 152px; overflow: visible; }
+.cs-accent { color: var(--cs-accent); } .cs-brand { color: var(--cs-brand); }

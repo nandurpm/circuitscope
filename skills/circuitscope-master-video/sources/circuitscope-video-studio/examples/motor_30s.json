@@ -1,0 +1,38 @@
+{
+  "brand": "CircuitScope",
+  "format": "9:16",
+  "scenes": [
+    {
+      "duration": 6,
+      "title": "MOTOR = GENERATOR?",
+      "visual": "motor",
+      "emotion": "curious",
+      "narration_ta": "மோட்டார் மின்சாரத்தைச் செலவு செய்யும். அதே மோட்டார் மின்சாரம் திருப்பித் தருமா?",
+      "caption_en": "A motor consumes electricity. Can it return electricity too?"
+    },
+    {
+      "duration": 8,
+      "title": "REGENERATIVE BRAKING",
+      "visual": "energy",
+      "emotion": "energetic",
+      "narration_ta": "சில சூழ்நிலைகளில், இயந்திரம் ஜெனரேட்டராகச் செயல்பட்டு மின் ஆற்றலை உருவாக்கலாம்.",
+      "caption_en": "Under certain conditions, a machine can operate as a generator."
+    },
+    {
+      "duration": 8,
+      "title": "THE DRIVE MATTERS",
+      "visual": "pcb",
+      "emotion": "confident",
+      "narration_ta": "ஆனால் அந்த ஆற்றலை மீண்டும் மின் விநியோகத்துக்கு அனுப்ப, பொருத்தமான டிரைவ் தேவை.",
+      "caption_en": "Returning energy to the supply requires a suitable drive."
+    },
+    {
+      "duration": 8,
+      "title": "FOLLOW CIRCUITSCOPE",
+      "visual": "motor",
+      "emotion": "excited",
+      "narration_ta": "இதுதான் ரீஜெனரேட்டிவ் பிரேக்கிங். இன்னும் பல இன்ஜினியரிங் தகவல்களுக்கு சர்க்யூட்ஸ்கோப்!",
+      "caption_en": "That's regenerative braking. Follow CircuitScope for more engineering facts!"
+    }
+  ]
+}

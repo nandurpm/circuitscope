@@ -1,0 +1,41 @@
+# CircuitScope video skill maintenance
+
+The reusable production skill lives at `skills/circuitscope-master-video/`. It is intentionally outside `public/` so the Cloudflare Pages site does not publish the bundled source trees.
+
+## Validate the working tree
+
+From the repository root:
+
+```sh
+python3 skills/circuitscope-master-video/scripts/validate_package.py
+python3 /home/ubuntu/skills/skill-creator/scripts/quick_validate.py \
+  --path skills/circuitscope-master-video
+```
+
+The package validator checks the design system, Python and JSON syntax, bundled archives, source inventory, version synchronization, broken references, portable documentation paths, and the absence of font binaries.
+
+## Package a `.skill` archive
+
+Package the **contents** of the skill directory, not the directory itself. The archive root must contain `SKILL.md` directly:
+
+```sh
+python3 /home/ubuntu/skills/skill-creator/scripts/package_skill.py \
+  skills/circuitscope-master-video \
+  /tmp/circuitscope-master-video.skill
+
+rm -rf /tmp/circuitscope-skill-check
+mkdir -p /tmp/circuitscope-skill-check
+unzip -q /tmp/circuitscope-master-video.skill -d /tmp/circuitscope-skill-check
+python3 /home/ubuntu/skills/skill-creator/scripts/quick_validate.py \
+  --path /tmp/circuitscope-skill-check
+```
+
+The last command must find `/tmp/circuitscope-skill-check/SKILL.md`, not a nested `circuitscope-master-video/SKILL.md`.
+
+## Release checks
+
+Before release, confirm that `VERSION`, `SOURCE_MANIFEST.json`, and the version line in `SKILL.md` agree. Run `scripts/doctor.py` in the target environment and test the selected renderer lane with a real supplied narration. Blender-dependent lanes require Blender or `bpy`; never describe a non-Blender render as photoreal 3D.
+
+Contact sheets, stills, previews, reports, temporary subtitle files, logs, and intermediate renders are internal QA artifacts. A final delivery folder must contain only the verified CircuitScope MP4 and bilingual cover PNG.
+
+See `skills/circuitscope-master-video/references/THIRD_PARTY_NOTICES.md` before redistributing the bundled source projects. Several uploaded sources had no license in their original archive and remain private-use material until permission is confirmed.

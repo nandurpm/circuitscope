@@ -1,0 +1,320 @@
+{
+  "project": "CircuitScope Master Video",
+  "skill_name": "circuitscope-master-video",
+  "created": "2026-11-23",
+  "source_count": 11,
+  "sources": [
+    {
+      "slug": "shorts-3d",
+      "original_archive": "3d-shorts-claude-skill-main.zip",
+      "original_root": "3d-shorts-claude-skill-main/",
+      "license_label": "MIT",
+      "sha256_uploaded_zip": "a349556eb86484a7e6ff4d2aeec7f35c51855bee46293c717e2a92b311d6c9ef",
+      "uploaded_file_count": 37,
+      "original_skill_docs": [
+        ".claude/skills/3d-short/SKILL.md"
+      ],
+      "font_binaries_removed": 2,
+      "font_filenames_removed": [
+        "assets/fonts/Barlow-Bold.ttf",
+        "assets/fonts/Barlow-SemiBold.ttf"
+      ]
+    },
+    {
+      "slug": "cinematic-3d",
+      "original_archive": "cinematic-3d-video-main.zip",
+      "original_root": "cinematic-3d-video-main/",
+      "license_label": "MIT",
+      "sha256_uploaded_zip": "17e71f9e7b319232948b64a17eb2c3c3b0fd3ad0e95b661acbab1dcbd6c28a4f",
+      "uploaded_file_count": 15,
+      "original_skill_docs": [
+        "SKILL.md"
+      ],
+      "font_binaries_removed": 0,
+      "font_filenames_removed": []
+    },
+    {
+      "slug": "circuitscope-outro",
+      "original_archive": "circuitscope-outro-skill.zip",
+      "original_root": "circuitscope-outro/",
+      "license_label": "No license in uploaded archive",
+      "sha256_uploaded_zip": "6a3f6c08a91ec32e297e0827df3ed339c51b4d1aff63443d6f8c98933f488648",
+      "uploaded_file_count": 3,
+      "original_skill_docs": [
+        "SKILL.md"
+      ],
+      "font_binaries_removed": 0,
+      "font_filenames_removed": []
+    },
+    {
+      "slug": "circuitscope-video-studio",
+      "original_archive": "circuitscope-video-studio.skill",
+      "original_root": "circuitscope-video-studio/",
+      "license_label": "No license in uploaded archive",
+      "sha256_uploaded_zip": "91ee44d64985f8be70b9ee4047f1d3bb79a9996ed0e9fe95a9e885d6db4de6df",
+      "uploaded_file_count": 16,
+      "original_skill_docs": [
+        "SKILL.md"
+      ],
+      "font_binaries_removed": 0,
+      "font_filenames_removed": []
+    },
+    {
+      "slug": "blender-film",
+      "original_archive": "claude-blender-skills-main.zip",
+      "original_root": "claude-blender-skills-main/",
+      "license_label": "MIT",
+      "sha256_uploaded_zip": "ac07709aaac179f78e52c521e82a96589cd123abc6d41a541d87664bbf044097",
+      "uploaded_file_count": 96,
+      "original_skill_docs": [
+        "skills/blender-car-film/SKILL.md",
+        "skills/blender-film/SKILL.md",
+        "skills/blender-forest/SKILL.md"
+      ],
+      "font_binaries_removed": 0,
+      "font_filenames_removed": []
+    },
+    {
+      "slug": "claude-video-studio",
+      "original_archive": "claude-video-studio-main.zip",
+      "original_root": "claude-video-studio-main/",
+      "license_label": "MIT",
+      "sha256_uploaded_zip": "880093c029c5dfa2c4cc0c1f76168b1c58c27066039d848d1189cc53257c6738",
+      "uploaded_file_count": 150,
+      "original_skill_docs": [
+        "video-studio/SKILL.md",
+        "video-studio/templates/brand-pack-example/SKILL.md"
+      ],
+      "font_binaries_removed": 14,
+      "font_filenames_removed": [
+        "video-studio/assets/fonts/InterVariable.woff2",
+        "video-studio/assets/fonts/Mukta-Bold.ttf",
+        "video-studio/assets/fonts/Mukta-ExtraBold.ttf",
+        "video-studio/assets/fonts/Mukta-SemiBold.ttf",
+        "video-studio/assets/fonts/NotoSansDevanagari[wdth,wght].ttf",
+        "video-studio/templates/screen-walkthrough/assets/fonts/Archivo-normal-400.woff2",
+        "video-studio/templates/screen-walkthrough/assets/fonts/Archivo-normal-500.woff2",
+        "video-studio/templates/screen-walkthrough/assets/fonts/Archivo-normal-600.woff2",
+        "video-studio/templates/screen-walkthrough/assets/fonts/Archivo-normal-700.woff2",
+        "video-studio/templates/screen-walkthrough/assets/fonts/Archivo-normal-800.woff2",
+        "video-studio/templates/screen-walkthrough/assets/fonts/IBMPlexMono-normal-400.woff2",
+        "video-studio/templates/screen-walkthrough/assets/fonts/IBMPlexMono-normal-500.woff2"
+      ]
+    },
+    {
+      "slug": "hyperframes",
+      "original_archive": "hyperframes-main.zip",
+      "original_root": "hyperframes-main/",
+      "license_label": "Apache-2.0",
+      "sha256_uploaded_zip": "d6971cd22f58acaac8eaa9b6df6b497c97f08c3ddd848715f679059c3a26c7b8",
+      "uploaded_file_count": 10730,
+      "original_skill_docs": [
+        ".agents/skills/captions-overlay/SKILL.md",
+        ".agents/skills/changelog-video/SKILL.md",
+        ".agents/skills/cut-the-curve/SKILL.md",
+        ".agents/skills/motion-doctrine/SKILL.md",
+        ".agents/skills/oversized-cursor/SKILL.md",
+        ".agents/skills/seam-craft/SKILL.md",
+        ".claude/skills/captions-overlay/SKILL.md",
+        ".claude/skills/changelog-video/SKILL.md",
+        ".claude/skills/cut-the-curve/SKILL.md",
+        ".claude/skills/motion-doctrine/SKILL.md",
+        ".claude/skills/oversized-cursor/SKILL.md",
+        ".claude/skills/seam-craft/SKILL.md",
+        "registry/blocks/canopy-part-title/SKILL.md",
+        "registry/blocks/code-slice-hero/SKILL.md",
+        "registry/blocks/cuboid-carousel/SKILL.md",
+        "registry/blocks/frost-sequence-camera-orbit/SKILL.md",
+        "registry/blocks/glass-shard-title/SKILL.md",
+        "registry/blocks/orbit-card/SKILL.md",
+        "registry/blocks/wireframe-portal-title/SKILL.md",
+        "scripts/fixtures/registry-pinned-command/SKILL.md",
+        "skills/figma/SKILL.md",
+        "skills/hyperframes-cli/SKILL.md",
+        "skills/hyperframes-registry/SKILL.md",
+        "skills/hyperframes/SKILL.md",
+        "skills/media-use/SKILL.md",
+        "skills/remotion-to-hyperframes/SKILL.md",
+        "skills/reverse-any-video/SKILL.md",
+        "skills/slideshow/SKILL.md",
+        "skills/style-sampling/SKILL.md"
+      ],
+      "font_binaries_removed": 161,
+      "font_filenames_removed": [
+        ".agents/skills/changelog-video/assets/fonts/ABCSolarDisplay-Bold.woff2",
+        ".agents/skills/changelog-video/assets/fonts/TT_Norms_Pro_Bold.woff2",
+        ".agents/skills/changelog-video/assets/fonts/TT_Norms_Pro_Medium.woff2",
+        ".agents/skills/changelog-video/assets/fonts/TT_Norms_Pro_Normal.woff2",
+        ".agents/skills/changelog-video/assets/fonts/tt_norms_pro_mono_regular-webfont.woff2",
+        ".claude/skills/changelog-video/assets/fonts/ABCSolarDisplay-Bold.woff2",
+        ".claude/skills/changelog-video/assets/fonts/TT_Norms_Pro_Bold.woff2",
+        ".claude/skills/changelog-video/assets/fonts/TT_Norms_Pro_Medium.woff2",
+        ".claude/skills/changelog-video/assets/fonts/TT_Norms_Pro_Normal.woff2",
+        ".claude/skills/changelog-video/assets/fonts/tt_norms_pro_mono_regular-webfont.woff2",
+        "docs/public/catalog/assets/01170409e32e2212.ttf",
+        "docs/public/catalog/assets/09af32bab931f1cc.ttf"
+      ]
+    },
+    {
+      "slug": "reel-craft",
+      "original_archive": "reel-craft-main.zip",
+      "original_root": "reel-craft-main/",
+      "license_label": "No license in uploaded archive",
+      "sha256_uploaded_zip": "79797da1413a36f763e15bcb18b0e446aed0a477a9d882d11336aacd7549c665",
+      "uploaded_file_count": 42,
+      "original_skill_docs": [
+        "SKILL.md"
+      ],
+      "font_binaries_removed": 0,
+      "font_filenames_removed": []
+    },
+    {
+      "slug": "remotion-skills",
+      "original_archive": "skills-main.zip",
+      "original_root": "skills-main/",
+      "license_label": "No top-level license in uploaded archive",
+      "sha256_uploaded_zip": "852e02b0ce130b1ae2d8b74adafe9ba861c4a376de1141c1f6ba6c724818bfd0",
+      "uploaded_file_count": 265,
+      "original_skill_docs": [
+        "skills/remotion-best-practices/SKILL.md",
+        "skills/remotion-captions/SKILL.md",
+        "skills/remotion-create/SKILL.md",
+        "skills/remotion-docs/SKILL.md",
+        "skills/remotion-interactivity/SKILL.md",
+        "skills/remotion-license/SKILL.md",
+        "skills/remotion-maps/SKILL.md",
+        "skills/remotion-markup/SKILL.md",
+        "skills/remotion-multimedia/SKILL.md",
+        "skills/remotion-render/SKILL.md",
+        "skills/remotion-saas/SKILL.md",
+        "skills/remotion-studio/SKILL.md",
+        "skills/remotion-upgrade/SKILL.md"
+      ],
+      "font_binaries_removed": 0,
+      "font_filenames_removed": []
+    },
+    {
+      "slug": "story-reel-animator",
+      "original_archive": "story-reel-animator (1).skill",
+      "original_root": "story-reel-animator/",
+      "license_label": "No top-level license in uploaded archive; bundled fonts had independent licenses",
+      "sha256_uploaded_zip": "c064f6068b0ee2d129af45c07939bfed7339357d3a5fa3d1b05e5096f87e1b0c",
+      "uploaded_file_count": 33,
+      "original_skill_docs": [
+        "SKILL.md"
+      ],
+      "font_binaries_removed": 4,
+      "font_filenames_removed": [
+        "engine/fonts/BalooChettan2-VariableFont_wght.ttf",
+        "engine/fonts/Manjari-Bold.ttf",
+        "engine/fonts/Manjari-Regular.ttf",
+        "engine/fonts/Quicksand.ttf"
+      ]
+    },
+    {
+      "slug": "video-engine",
+      "original_archive": "video-engine-skill-main.zip",
+      "original_root": "video-engine-skill-main/",
+      "license_label": "MIT",
+      "sha256_uploaded_zip": "fd076a100454a5b6e78cac4cb70b8e7e6f601c79c5c42150cd1b0877c48479af",
+      "uploaded_file_count": 14,
+      "original_skill_docs": [
+        "SKILL.md"
+      ],
+      "font_binaries_removed": 0,
+      "font_filenames_removed": []
+    }
+  ],
+  "safety": "Original source projects are not executed during packaging. Fonts excluded. No credentials embedded.",
+  "edition": "CircuitScope Master Video V4.2.1 (upload-ready)",
+  "inventory": {
+    "shorts-3d": {
+      "included_files": 35,
+      "omitted_files": 2,
+      "omitted_fonts": 2,
+      "included_original_skill_docs": 1
+    },
+    "cinematic-3d": {
+      "included_files": 15,
+      "omitted_files": 0,
+      "omitted_fonts": 0,
+      "included_original_skill_docs": 1
+    },
+    "circuitscope-outro": {
+      "included_files": 3,
+      "omitted_files": 0,
+      "omitted_fonts": 0,
+      "included_original_skill_docs": 1
+    },
+    "circuitscope-video-studio": {
+      "included_files": 16,
+      "omitted_files": 0,
+      "omitted_fonts": 0,
+      "included_original_skill_docs": 1
+    },
+    "blender-film": {
+      "included_files": 96,
+      "omitted_files": 0,
+      "omitted_fonts": 0,
+      "included_original_skill_docs": 3
+    },
+    "claude-video-studio": {
+      "included_files": 136,
+      "omitted_files": 14,
+      "omitted_fonts": 14,
+      "included_original_skill_docs": 2
+    },
+    "hyperframes": {
+      "included_files": 10567,
+      "omitted_files": 163,
+      "omitted_fonts": 161,
+      "included_original_skill_docs": 29
+    },
+    "reel-craft": {
+      "included_files": 42,
+      "omitted_files": 0,
+      "omitted_fonts": 0,
+      "included_original_skill_docs": 1
+    },
+    "remotion-skills": {
+      "included_files": 265,
+      "omitted_files": 0,
+      "omitted_fonts": 0,
+      "included_original_skill_docs": 13
+    },
+    "story-reel-animator": {
+      "included_files": 29,
+      "omitted_files": 4,
+      "omitted_fonts": 4,
+      "included_original_skill_docs": 1
+    },
+    "video-engine": {
+      "included_files": 14,
+      "omitted_files": 0,
+      "omitted_fonts": 0,
+      "included_original_skill_docs": 1
+    }
+  },
+  "version": "4.2.1",
+  "previous_version": "3 (final)",
+  "created_v4": "2026-11-26",
+  "v4_modified_sources": [
+    "shorts-3d",
+    "circuitscope-video-studio",
+    "cinematic-3d",
+    "reel-craft",
+    "circuitscope-outro",
+    "all SPECIALIST.md (precedence banner)"
+  ],
+  "v4_new_files": [
+    "design/circuitscope_design.json",
+    "scripts/cs_design.py",
+    "scripts/make_cover.py",
+    "scripts/make_subtitles.py",
+    "scripts/finalize_delivery.py",
+    "references/DESIGN_SYSTEM.md",
+    "templates/circuitscope_theme.css",
+    "templates/cues_example.json",
+    "VERSION"
+  ]
+}

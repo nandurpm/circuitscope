@@ -1,5 +1,7 @@
 # CircuitScope
 
+[![Validate CircuitScope skill](https://github.com/nandurpm/circuitscope/actions/workflows/validate-circuitscope-skill.yml/badge.svg)](https://github.com/nandurpm/circuitscope/actions/workflows/validate-circuitscope-skill.yml)
+
 **Engineering, in Tamil.** CircuitScope is an illustrated field guide to everyday electronics and machines. Read short English and Tamil field notes, then watch the original Tamil explainers with English subtitles where a video is linked.
 
 [Live website](https://circuitscope.pages.dev/) · [Instagram: @circuitscope.tech](https://www.instagram.com/circuitscope.tech/) · [Project wiki](docs/wiki/Home.md)

@@ -3,6 +3,7 @@ name: Validate CircuitScope skill
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -83,7 +84,7 @@ jobs:
           PY
 
           unzip -q "$ARCHIVE" -d "$EXTRACTED"
-          python skills/circuitscope-master-video/scripts/validate_package.py
+          python "$EXTRACTED/scripts/validate_package.py"
           python - <<'PY'
           import os
           from pathlib import Path

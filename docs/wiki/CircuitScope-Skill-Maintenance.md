@@ -32,6 +32,10 @@ python3 /home/ubuntu/skills/skill-creator/scripts/quick_validate.py \
 
 The last command must find `/tmp/circuitscope-skill-check/SKILL.md`, not a nested `circuitscope-master-video/SKILL.md`.
 
+## Continuous integration
+
+`.github/workflows/validate-circuitscope-skill.yml` runs on every push and pull request. It runs the package validator, compiles the bundled Python sources, rejects tracked caches and font binaries, builds a clean installable archive, and verifies that `SKILL.md` is at the archive root. Successful pushes to `main` also publish the validated `.skill` archive as a short-lived GitHub Actions artifact.
+
 ## Release checks
 
 Before release, confirm that `VERSION`, `SOURCE_MANIFEST.json`, and the version line in `SKILL.md` agree. Run `scripts/doctor.py` in the target environment and test the selected renderer lane with a real supplied narration. Blender-dependent lanes require Blender or `bpy`; never describe a non-Blender render as photoreal 3D.

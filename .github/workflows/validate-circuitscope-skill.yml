@@ -1,0 +1,103 @@
+name: Validate CircuitScope skill
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-circuitscope-skill-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-skill:
+    name: Validate skill package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run CircuitScope package validator
+        run: python skills/circuitscope-master-video/scripts/validate_package.py
+
+      - name: Compile bundled Python sources
+        run: python -m compileall -q skills/circuitscope-master-video
+
+      - name: Check repository does not track generated caches or fonts
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-files -z | grep -zEq '(^|/)(__pycache__/|.*\.pyc$|.*\.(ttf|otf|woff2?|eot|ttc)$)'; then
+            echo 'Generated Python caches or font binaries must not be tracked in the skill.' >&2
+            exit 1
+          fi
+
+      - name: Build and validate installable skill archive
+        env:
+          SKILL_DIR: skills/circuitscope-master-video
+          ARCHIVE: ${{ runner.temp }}/circuitscope-master-video.skill
+          EXTRACTED: ${{ runner.temp }}/circuitscope-master-video-extracted
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f "$ARCHIVE"
+          rm -rf "$EXTRACTED"
+          mkdir -p "$EXTRACTED"
+
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+
+          source = Path(os.environ['SKILL_DIR']).resolve()
+          archive = Path(os.environ['ARCHIVE'])
+          excluded_dirs = {'__pycache__', '.git'}
+          excluded_suffixes = {'.pyc', '.pyo'}
+
+          with ZipFile(archive, 'w', ZIP_DEFLATED) as zf:
+              for path in sorted(source.rglob('*')):
+                  if not path.is_file():
+                      continue
+                  relative = path.relative_to(source)
+                  if any(part in excluded_dirs for part in relative.parts):
+                      continue
+                  if path.suffix in excluded_suffixes:
+                      continue
+                  zf.write(path, relative.as_posix())
+
+          with ZipFile(archive) as zf:
+              names = set(zf.namelist())
+              if 'SKILL.md' not in names:
+                  raise SystemExit('SKILL.md is not at the archive root')
+              if any(name.startswith('circuitscope-master-video/') for name in names):
+                  raise SystemExit('archive contains an unwanted nested skill directory')
+          PY
+
+          unzip -q "$ARCHIVE" -d "$EXTRACTED"
+          python skills/circuitscope-master-video/scripts/validate_package.py
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          root = Path(os.environ['EXTRACTED'])
+          assert (root / 'SKILL.md').is_file(), 'extracted archive root is missing SKILL.md'
+          assert not (root / 'README.md').exists(), 'skill root must not contain README.md'
+          print(f'Validated archive root: {root}')
+          PY
+
+      - name: Upload validated skill archive
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: circuitscope-master-video-skill
+          path: ${{ runner.temp }}/circuitscope-master-video.skill
+          if-no-files-found: error
+          retention-days: 14

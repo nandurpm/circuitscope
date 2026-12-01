@@ -6,6 +6,13 @@
 
 [Live website](https://circuitscope.pages.dev/) · [Instagram: @circuitscope.tech](https://www.instagram.com/circuitscope.tech/) · [Project wiki](docs/wiki/Home.md)
 
+## Electronics from Zero
+
+Short, bilingual practical notes for beginners:
+
+- [Why does a bare LED need a resistor?](docs/posts/led-series-resistor.md)
+- [Why does a voltage divider sag under load?](docs/posts/loaded-voltage-divider.md)
+
 ## Run and check locally
 
 From the repository root, with Node.js 20+ and Python 3:
@@ -35,4 +42,4 @@ Cloudflare Pages deploys from `main`: framework preset **None**, no build comman
 
 Publish each video once on Instagram or YouTube. Connect only its verified public permalink; do not commit a copy of the original video. Behold supplies recent Instagram Reels separately. A topic can have a field note without a video link, and a feed with zero results does not mean the website is broken. See [Reel Publishing](docs/wiki/Reel-Publishing.md).
 
-The repository is private; the deployed website is public.
+This repository is public so the CircuitScope skill can be used in Claude. The deployed website serves only the `public/` directory.

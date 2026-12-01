@@ -203,6 +203,7 @@ async function loadLatestInstagramPosts() {
     if (feed?.username !== 'circuitscope.tech' || !Array.isArray(feed.posts)) throw new Error('Invalid feed format');
 
     const section = document.createElement('section');
+    section.id = 'latest-instagram';
     section.className = 'library shell';
     section.setAttribute('aria-labelledby', 'latest-instagram-title');
 
@@ -287,14 +288,10 @@ async function loadLatestInstagramPosts() {
 
     if (displayed.size) {
       section.append(heading, grid);
-      library.after(section);
-      document.querySelector('#feed-status').textContent = 'Each note includes a diagram, a Tamil explanation, and a quick check. Instagram posts are just below.';
-    } else {
-      document.querySelector('#feed-status').textContent = 'Each note includes a diagram, a Tamil explanation, and a quick check.';
+      library.before(section);
     }
   } catch (error) {
     console.warn('CircuitScope Instagram feed unavailable', error);
-    document.querySelector('#feed-status').textContent = 'Each note includes a diagram, a Tamil explanation, and a quick check.';
   } finally {
     clearTimeout(timer);
   }

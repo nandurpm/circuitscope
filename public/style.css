@@ -271,3 +271,95 @@ dialog:not([open]) { display: none; }
  .note-text { max-width: none; }
  .note-header,.note-art,.tamil-article { break-inside: avoid; }
 }
+
+/* The home layout uses the viewport, while article text keeps its reading measure. */
+.home {
+  --gutter: clamp(.8rem,3.25vw,4rem);
+  --header-height: 5rem;
+}
+.home .shell { width: min(calc(100% - 2 * var(--gutter)),144rem); }
+.home .top {
+  flex-wrap: wrap;
+  min-block-size: var(--header-height);
+  padding-block: .72rem;
+}
+.home .top nav { gap: clamp(.65rem,2vw,1.65rem); }
+.home .hero {
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: minmax(0,1.08fr) minmax(0,1fr);
+  gap: clamp(1.2rem,4vw,5rem);
+  padding-block: clamp(2rem,4.5vw,5rem);
+}
+.home .hero::before {
+  content: "";
+  position: absolute;
+  inset: .7rem 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 54% 67% at 78% 50%,var(--wash),transparent 80%);
+}
+.home .hero h1 { font-size: clamp(2.4rem,5vw + .65rem,8rem); }
+.home .intro,.home .instrument,.home .top nav { min-inline-size: 0; }
+.home .instrument { width: min(100%,57rem); justify-self: end; }
+.home .lead { max-width: 53ch; font-size: clamp(1rem, .98rem + .18vw, 1.18rem); }
+.home .sub { overflow-wrap: anywhere; }
+.home .library { padding-block: clamp(1.8rem,4vw,4.5rem); }
+.home .instagram-grid {
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,21rem),1fr));
+  gap: clamp(.9rem,2vw,1.6rem);
+}
+.home .instagram-card { max-width: none; grid-template-columns: minmax(0,1fr); }
+.home .instagram-cover {
+  background: var(--wash);
+  border-bottom: 1px solid var(--line);
+  padding: .6rem;
+}
+.home .instagram-cover img { max-height: min(58svh,27rem); }
+.home #explore,.home #about { scroll-margin-block-start: .8rem; }
+
+@media (min-width: 48rem) and (min-height: 32rem) {
+  .home .hero { min-block-size: calc(100svh - var(--header-height)); }
+  .home .instrument { width: min(100%,57rem,calc(105svh - 7rem)); }
+}
+@media (min-width: 48rem) {
+  .home .instagram-card:only-child {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    align-items: center;
+  }
+  .home .instagram-card:only-child .instagram-cover { border-bottom: 0; }
+}
+@media (min-width: 82rem) {
+  .home .field-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media (max-width: 47.999rem) {
+  .home .hero { grid-template-columns: minmax(0,1fr); }
+  .home .instrument { width: min(100%,33rem); justify-self: center; }
+  .home .hero::before {
+    background: radial-gradient(ellipse at 50% 78%,var(--wash),transparent 65%);
+  }
+}
+@media (max-width: 23rem) {
+  .home .top { column-gap: .45rem; }
+  .home .top nav { margin-inline-start: auto; }
+  .home .top nav a { font-size: .86rem; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  html:has(body.home) { scroll-behavior: smooth; }
+  @supports (animation-timeline: scroll()) {
+    .home::after {
+      content: "";
+      position: fixed;
+      z-index: 4;
+      inset: 0 0 auto;
+      height: 3px;
+      pointer-events: none;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      animation: home-scroll-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+    @keyframes home-scroll-progress { to { transform: scaleX(1); } }
+  }
+}

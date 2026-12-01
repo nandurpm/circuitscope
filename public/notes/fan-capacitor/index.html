@@ -8,7 +8,7 @@
 <title>What the fan capacitor does | CircuitScope</title>
 <link rel="canonical" href="https://circuitscope.pages.dev/notes/fan-capacitor/">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/mark.svg" type="image/svg+xml" sizes="any">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=field-guide-1">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://circuitscope.pages.dev/notes/fan-capacitor/">
 <meta property="og:title" content="What the fan capacitor does | CircuitScope">
@@ -32,7 +32,7 @@
 <p class="eyebrow">FIELD NOTE 03 / MACHINES</p>
 <h1 id="r-fan">What the fan capacitor does</h1>
 <p class="sub" lang="ta">மின்விசிறி சுழலத் தொடங்க மின்தேக்கி எப்படி உதவுகிறது?</p>
-<p class="lead">How a capacitor helps a conventional single-phase ceiling fan start turning.</p>
+<p class="lead">See how two windings with differently timed currents create starting torque in a conventional ceiling fan.</p>
 <div class="note-toolbar">
 <a class="post-link" data-reel-slot="fan" hidden>Watch this Reel</a>
 <button class="note-share" id="share-note" type="button" hidden>Copy link</button>
@@ -40,12 +40,14 @@
 <div class="note-copy-fallback" id="copy-fallback" hidden><label for="copy-url">Field note link</label><input id="copy-url" type="url" readonly value="https://circuitscope.pages.dev/notes/fan-capacitor/"></div>
 <p class="note-feedback" id="copy-status" role="status"></p>
 </div>
-<figure class="note-art"><img src="/media/fan.webp" alt="Fan blades beside a disconnected blue capacitor" width="540" height="960"><figcaption>MOTORS</figcaption></figure>
+<figure class="note-art field-note-art"><img src="/media/field-guide/fan-capacitor.svg" alt="The main and auxiliary winding currents reach their peaks at different times." width="640" height="320"><figcaption>Illustrative current traces only. The phase shift and amplitudes depend on the motor and capacitor.</figcaption></figure>
 </header>
 <div class="note-text">
 <section><h2>Two windings, one AC supply</h2><p>In a conventional capacitor-run ceiling fan, the main and auxiliary windings are positioned apart inside the motor. The capacitor sits in series with the auxiliary winding. It shifts the timing of that winding’s AC current relative to the main winding.</p></section>
 <section><h2>How the motor starts</h2><p>The two differently timed currents create a rotating magnetic field. That field produces starting torque in the intended direction. In a permanent-split-capacitor motor, the capacitor stays in the circuit while the fan runs.</p></section>
 <section><h2>What the symptom can tell you</h2><p>A weak capacitor can reduce starting torque, so the fan may hum or struggle to start. That symptom is not a diagnosis: other faults can look similar, and BLDC fans use a different motor drive. This is a mechanism explainer, not a mains repair guide.</p></section>
+<section class="field-explainer" aria-labelledby="mechanism"><h2 id="mechanism">The capacitor shifts timing, not speed directly</h2><p>The capacitor changes when the auxiliary winding current peaks relative to the main winding. Because the windings are also positioned apart, their combined field has a preferred direction of rotation. In a capacitor-run motor this winding stays connected; a BLDC fan uses an electronic drive instead.</p></section>
+<details class="field-check"><summary>Quick check: Does a humming fan prove the capacitor failed?</summary><p>No. Reduced starting torque is consistent with a weak capacitor, but other faults can look similar. The sound alone does not identify a failed part.</p></details>
 <aside class="note-takeaway" lang="ta" aria-labelledby="takeaway"><h2 id="takeaway">சுருக்கம்</h2><p>வழக்கமான ஒற்றைக் கட்ட மின்விசிறியில், துணைச் சுருளின் மின்னோட்ட நேரத்தை மின்தேக்கி மாற்றுகிறது. இரண்டு சுருள்களும் சேர்ந்து சுழலும் காந்தப் புலத்தை உருவாக்குகின்றன. அதுதான் விசிறி சுழலத் தொடங்க உதவுகிறது.</p></aside>
 <p class="note-source">Further reading: <a href="https://www.orientalmotor.com/ac-motors-gear-motors/technology/ac-motor-fundamentals.html">Oriental Motor: AC motor fundamentals</a></p>
 </div>

@@ -8,7 +8,7 @@
 <title>How DRAM remembers a bit | CircuitScope</title>
 <link rel="canonical" href="https://circuitscope.pages.dev/notes/dram-memory/">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/mark.svg" type="image/svg+xml" sizes="any">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=field-guide-1">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://circuitscope.pages.dev/notes/dram-memory/">
 <meta property="og:title" content="How DRAM remembers a bit | CircuitScope">
@@ -31,8 +31,8 @@
 <div><a class="note-back" href="/#explore">← All field notes</a>
 <p class="eyebrow">FIELD NOTE 01 / ELECTRONICS</p>
 <h1 id="r-dram">How DRAM remembers a bit</h1>
-<p class="sub" lang="ta">ஒரு மின்தேக்கி ஒரு பிட்டைச் சேமிக்கிறது. அதை ஏன் மீண்டும் புதுப்பிக்க வேண்டும்?</p>
-<p class="lead">One tiny capacitor stores the bit. Here’s why the cell needs a refresh.</p>
+<p class="sub" lang="ta">ஒரு மின்தேக்கி ஒரு பிட்டைச் சேமிக்கிறது. அதை ஏன் புதுப்பிக்க வேண்டும்?</p>
+<p class="lead">Follow one bit from stored charge to a tiny voltage change, then see how the memory restores it.</p>
 <div class="note-toolbar">
 <a class="post-link" data-reel-slot="dram" hidden>Watch this Reel</a>
 <button class="note-share" id="share-note" type="button" hidden>Copy link</button>
@@ -40,14 +40,16 @@
 <div class="note-copy-fallback" id="copy-fallback" hidden><label for="copy-url">Field note link</label><input id="copy-url" type="url" readonly value="https://circuitscope.pages.dev/notes/dram-memory/"></div>
 <p class="note-feedback" id="copy-status" role="status"></p>
 </div>
-<figure class="note-art"><img src="/media/dram.webp" alt="A row of memory chips on a RAM module" width="540" height="960"><figcaption>MEMORY</figcaption></figure>
+<figure class="note-art field-note-art"><img src="/media/field-guide/dram-memory.svg" alt="A word line controls the access transistor between the bit line and the storage capacitor." width="640" height="320"><figcaption>One bit, one access transistor, one capacitor (typical DRAM cell).</figcaption></figure>
 </header>
 <div class="note-text">
 <section><h2>Store a bit</h2><p>A typical DRAM cell uses one access transistor and one capacitor. When a row is selected, the transistor connects the capacitor to a bit line. Writing sets the capacitor to one of two charge states.</p></section>
 <section><h2>Read and restore</h2><p>The bit line starts at a reference voltage. When the cell is connected, charge sharing nudges the voltage slightly above or below that reference. A sense amplifier detects the difference, drives the bit line to the corresponding logic level, and restores the cell’s charge.</p></section>
 <section><h2>Refresh before the charge leaks away</h2><p>The charge slowly leaks even when the cell is not being read. Refresh operations sense and restore rows periodically while the memory is powered. DRAM is volatile: it does not preserve data after power is removed.</p></section>
+<section class="field-explainer" aria-labelledby="mechanism"><h2 id="mechanism">The sequence in three steps</h2><ol><li><strong>Prepare:</strong> Precharge the bit line near a reference level.</li><li><strong>Sense:</strong> Select the row. Charge sharing creates a small positive or negative change on the bit line.</li><li><strong>Restore:</strong> The sense amplifier drives the bit line to a full logic level and restores the still-connected cell.</li></ol></section>
+<details class="field-check"><summary>Quick check: Why does DRAM still need refresh if reading restores charge?</summary><p>A read restores the selected row, but not every row gets read before its charge leaks away. Refresh restores rows on a schedule whether software reads them or not.</p></details>
 <aside class="note-takeaway" lang="ta" aria-labelledby="takeaway"><h2 id="takeaway">சுருக்கம்</h2><p>DRAM செல்லில் மின்தேக்கி மின்னூட்டத்தைச் சேமிக்கிறது. படிக்கும்போது ஏற்படும் சிறிய மின்னழுத்த மாற்றத்தை உணர்பெருக்கி கண்டறிந்து, மின்னூட்டத்தை மீட்டெடுக்கிறது. மின்னூட்டம் கசிவதால், செல்கள் அவ்வப்போது புதுப்பிக்கப்படுகின்றன.</p></aside>
-<p class="note-source">Further reading: <a href="https://www.micron.com/content/dam/micron/educatorhub/intro-to-memory/micron-intro-to-memory-presentation.pdf">Micron: Introduction to Memory</a></p>
+<p class="note-source">Further reading: <a href="https://www.micron.com/content/dam/micron/educatorhub/intro-to-memory/MicronIntroduction-to-Memory-Presentation.pdf#page=16">Micron: Introduction to Memory</a></p>
 </div>
 </article>
 <nav class="note-related" aria-label="More field notes"><h2>Keep exploring.</h2><ul><li><a href="/notes/flyback-diode/">Why relays need a flyback diode</a></li><li><a href="/notes/fan-capacitor/">What the fan capacitor does</a></li><li><a href="/notes/escalator-safety-switches/">Escalator safety switches</a></li></ul></nav>

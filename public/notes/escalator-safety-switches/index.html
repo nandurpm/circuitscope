@@ -8,7 +8,7 @@
 <title>Escalator safety switches | CircuitScope</title>
 <link rel="canonical" href="https://circuitscope.pages.dev/notes/escalator-safety-switches/">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/mark.svg" type="image/svg+xml" sizes="any">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=field-guide-1">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://circuitscope.pages.dev/notes/escalator-safety-switches/">
 <meta property="og:title" content="Escalator safety switches | CircuitScope">
@@ -32,7 +32,7 @@
 <p class="eyebrow">FIELD NOTE 04 / MACHINES</p>
 <h1 id="r-escalator">Escalator safety switches</h1>
 <p class="sub" lang="ta">எஸ்கலேட்டரை நிறுத்தும் பாதுகாப்புச் சுவிட்சுகள் எப்படி வேலை செய்கின்றன?</p>
-<p class="lead">Meet the switches that tell a moving staircase when to stop.</p>
+<p class="lead">See what the comb-plate and handrail devices detect, and how a detected fault leads to a stop.</p>
 <div class="note-toolbar">
 <a class="post-link" data-reel-slot="escalator" hidden>Watch this Reel</a>
 <button class="note-share" id="share-note" type="button" hidden>Copy link</button>
@@ -40,14 +40,16 @@
 <div class="note-copy-fallback" id="copy-fallback" hidden><label for="copy-url">Field note link</label><input id="copy-url" type="url" readonly value="https://circuitscope.pages.dev/notes/escalator-safety-switches/"></div>
 <p class="note-feedback" id="copy-status" role="status"></p>
 </div>
-<figure class="note-art"><img src="/media/escalator.webp" alt="Cutaway of an escalator showing the steps and internal mechanism" width="540" height="960"><figcaption>SAFETY</figcaption></figure>
+<figure class="note-art field-note-art"><img src="/media/field-guide/escalator-safety-switches.svg" alt="A side view marks the comb plate, handrail entry and passenger emergency stop." width="640" height="320"><figcaption>Simplified locations; exact devices and positions vary by model.</figcaption></figure>
 </header>
 <div class="note-text">
 <section><h2>Where the steps meet the landing</h2><p>The comb plate fits into grooves between the moving steps. If a trapped object displaces the comb assembly enough, a comb-impact device can trigger a stop. A handrail-entry safety device monitors a different risk: an object caught where the handrail enters the machine.</p></section>
 <section><h2>Inside the escalator</h2><p>Depending on the model, separate devices can detect a missing or misaligned step or a fault in the step chain. The passenger emergency-stop button is a manual stop input, separate from those automatic detectors.</p></section>
 <section><h2>From detection to stopping</h2><p>A safety device detects the fault; it does not brake the stairs by itself. The safety system initiates a stop, and the drive and brake arrangement brings the step band to rest. Devices and stopping sequences vary by installation. This is an overview, not a service or reset procedure.</p></section>
+<section class="field-explainer" aria-labelledby="mechanism"><h2 id="mechanism">Three different inputs to the stop system</h2><dl><dt>Comb-impact device</dt><dd>Detects movement of the comb assembly at a landing.</dd><dt>Handrail-entry device</dt><dd>Detects an obstruction where the handrail enters its return path.</dd><dt>Passenger emergency stop</dt><dd>Lets a person request a stop; it does not automatically detect an obstruction.</dd></dl></section>
+<details class="field-check"><summary>Quick check: What actually stops the moving steps?</summary><p>A switch supplies a stop input. The escalator’s safety, drive and brake systems act on the input to bring the step band to rest. This is not reset or troubleshooting guidance.</p></details>
 <aside class="note-takeaway" lang="ta" aria-labelledby="takeaway"><h2 id="takeaway">சுருக்கம்</h2><p>படிக்கட்டுகள் தரைத்தளத்தைச் சந்திக்கும் பகுதியில் பொருள் சிக்கினால், பாதுகாப்புச் சாதனம் நிறுத்தக் கோரும். கைப்பிடி நுழைவுப் பகுதி, படிக்கட்டு அல்லது சங்கிலிப் பழுது ஆகியவற்றைக் கண்டறிய வேறு சாதனங்கள் இருக்கலாம். நிறுத்தத்தை இயக்க அமைப்பும் பிரேக்கும் செயல்படுத்துகின்றன.</p></aside>
-<p class="note-source">Further reading: <a href="https://www.kone.com/en-us/blog/safety-features-of-escalators.html">KONE: Safety features of escalators</a></p>
+<p class="note-source">Further reading: <a href="https://www.kone.com/en-us/maintenance-service/government-programs/general-services-administration.html">KONE: Escalator safety devices</a></p>
 </div>
 </article>
 <nav class="note-related" aria-label="More field notes"><h2>Keep exploring.</h2><ul><li><a href="/notes/dram-memory/">How DRAM remembers a bit</a></li><li><a href="/notes/flyback-diode/">Why relays need a flyback diode</a></li><li><a href="/notes/fan-capacitor/">What the fan capacitor does</a></li></ul></nav>

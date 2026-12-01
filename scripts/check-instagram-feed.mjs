@@ -13,6 +13,7 @@ class Element {
   removeAttribute(key) { delete this.attrs[key]; }
   append(...elements) { this.children.push(...elements); }
   after(element) { this.inserted = element; }
+  before(element) { this.previousSection = element; }
   addEventListener(key, handler) { this.listeners[key] = handler; }
   replaceChildren(...elements) { this.children = elements; }
   showModal() { this.open = true; }
@@ -44,6 +45,7 @@ async function render(feed) {
     'caption-title','official-embed','slide-controls','slide-prev','slide-next','slide-count'];
   const els = Object.fromEntries(ids.map(id => [id, new Element()]));
   const document = new Element();
+  els['feed-status'].textContent = 'Each note includes a diagram, a Tamil explanation, and a quick check.';
   document.querySelectorAll = () => [];
   document.querySelector = selector => els[selector.slice(1)] ?? null;
   document.getElementById = id => els[id] ?? null;
@@ -55,7 +57,9 @@ async function render(feed) {
   return {els, document};
 }
 const {els, document} = await render({username:'circuitscope.tech', posts});
-const section = els.explore.inserted;
+assert.equal(els.explore.inserted, undefined);
+const section = els.explore.previousSection;
+assert.equal(section.id, 'latest-instagram');
 assert.equal(section.children[0].textContent, 'Latest on Instagram');
 const cards = section.children[1].children;
 const bodies = cards.map(card => card.children.at(-1));
@@ -100,6 +104,7 @@ open(5); assert.equal(current().src,'https://www.instagram.com/p/C2/embed/');
 for (const feed of [{username:'circuitscope.tech',posts:[]},{username:'other',posts}]) {
   const {els} = await render(feed);
   assert.equal(els.explore.inserted,undefined);
+  assert.equal(els.explore.previousSection,undefined);
   assert.match(els['feed-status'].textContent,/Each note includes/);
 }
 console.log('Full caption, photo, mixed carousel, video, Reel, controls, sorting, media validation, embed fallback and focus passed.');

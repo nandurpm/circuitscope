@@ -41,10 +41,11 @@ h2 { font-size: clamp(2.3rem,4.1vw,4.7rem); }
 .primary:hover { background: var(--accent); }
 .social-link { display: inline-block; margin: .7rem 0 .7rem 1rem; font-size: .88rem; }
 .instrument figure { background: #192c44; color: white; border: 1px solid #18263b; padding: clamp(.75rem,1.5vw,1.5rem); box-shadow: 6px 6px 0 #c6cbd1; }
-.instrument img { display: block; width: 100%; height: auto; aspect-ratio: 1.5; object-fit: contain; background: #243147; filter: grayscale(1); mix-blend-mode: luminosity; }
+.instrument img { display: block; width: 100%; height: auto; aspect-ratio: 640 / 556; }
 figcaption { display: flex; justify-content: space-between; gap: .6rem; align-items: center; padding-top: .8rem; }
 figcaption strong { font: italic 1.1rem Georgia,serif; }
-figcaption span { font: .73rem var(--mono); }
+figcaption span { font: .73rem/1.5 var(--mono); }
+.instrument figcaption { align-items: flex-start; flex-direction: column; }
 .library { border-top: 2px solid var(--ink); padding-block: clamp(2rem,4vw,4rem); }
 .section-head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: .8rem; }
 .filters { display: flex; flex-wrap: wrap; gap: .35rem; }
@@ -90,7 +91,6 @@ dialog::backdrop { background: #101c2bcc; }
  .hero,.featured,.reels { grid-template-columns: 1fr; }
  .hero { gap: 1.3rem; }
  .lang,.about-mark { display: none; }
- .instrument img { aspect-ratio: 1.85; }
  .feature-cover { min-height: 0; aspect-ratio: 2; }
  .about { padding-inline: 0; }
  .top nav { gap: .8rem; }

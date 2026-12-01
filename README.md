@@ -11,6 +11,7 @@
 Short, bilingual practical notes for beginners:
 
 - [Why does a bare LED need a resistor?](docs/posts/led-series-resistor.md)
+- [Why does a voltage divider sag under load?](docs/posts/loaded-voltage-divider.md)
 
 ## Run and check locally
 

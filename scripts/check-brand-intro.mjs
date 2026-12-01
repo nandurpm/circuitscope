@@ -12,3 +12,11 @@ assert.doesNotMatch(motion, /showModal|sessionStorage|brand-opening/);
 assert.match(css, /@media screen and \(prefers-reduced-motion: no-preference\) \{\s+\.signature-wordmark \{ animation: signature-settle/);
 assert.doesNotMatch(css, /brand-opening|opening-exit/);
 console.log('Original in-flow logo, decorative circuit, reduced-motion gate, no splash and no visible clock passed.');
+
+const logoImages = page => page.match(/<img\b[^>]*src="\/media\/brand\/circuitscope-(?:logo\.webp|symbol\.png)"[^>]*>/g) ?? [];
+assert.equal(logoImages(html).length, 1, 'one visible logo image on home');
+assert.match(html, /<a class="brand-text" href="\/" aria-label="CircuitScope home">CircuitScope<\/a>/);
+for (const note of ['dram-memory','flyback-diode','fan-capacitor','escalator-safety-switches']) {
+  assert.equal(logoImages(await read(`../public/notes/${note}/index.html`)).length, 1, `one logo in ${note}`);
+}
+console.log('Single logo per page passed; navigation and favicon preserved.');

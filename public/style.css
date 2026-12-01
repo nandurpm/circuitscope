@@ -417,13 +417,18 @@ dialog:not([open]) { display: none; }
 }
 
 /* Original wordmark and electronics detail are part of the content, not an overlay. */
-.home .nav-mark {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  background: none;
+.home .brand-text {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  flex: 0 0 auto;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: clamp(.93rem,2.6vw,1.25rem);
+  letter-spacing: -.035em;
+  text-decoration: none;
 }
-.home .nav-mark img { border-radius: .7rem; }
+.home .brand-text:hover { color: var(--accent); }
 .hero-signature {
   display: grid;
   grid-template-columns: minmax(0,16rem) minmax(2.2rem,6rem);

@@ -20,7 +20,7 @@ if (!process.argv.includes('--offline')) {
   const feed = await response.json();
   assert.equal(feed.username, 'circuitscope.tech');
   assert(Array.isArray(feed.posts), 'Missing posts array');
-  const reels = feed.posts.filter(post => post?.isReel === true);
-  for (const post of reels) assert(validate(post.permalink), 'Invalid feed permalink');
-  console.log(reels.length + ' published reels in the current feed');
+  const visible = feed.posts.filter(post => post?.isReel === true || ['IMAGE', 'CAROUSEL_ALBUM'].includes(post?.mediaType));
+  for (const post of visible) assert(validate(post.permalink), 'Invalid feed permalink');
+  console.log(visible.length + ' supported Instagram posts in the current feed');
 }

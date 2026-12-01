@@ -189,3 +189,31 @@ body:has(#player[open]) { overflow: hidden; }
  .instagram-card { grid-template-columns: minmax(0,1fr); }
  .instagram-cover img { max-height: min(60dvh,23rem); }
 }
+
+/* Field guide: complete diagrams and a readable route into each subject. */
+.field-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(.9rem,2vw,1.6rem); }
+.field-card { min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: .85rem; background: #fffcf6; overflow: hidden; }
+.field-card-art { border-bottom: 1px solid var(--line); background: #fffaf0; }
+.field-card-art img { display: block; width: 100%; height: auto; }
+.field-card-body { display: flex; flex: 1; flex-direction: column; align-items: start; gap: .55rem; padding: clamp(.9rem,2vw,1.6rem); }
+.field-card-body h3 { font-size: clamp(1.25rem,2.2vw,1.7rem); line-height: 1.17; letter-spacing: -.03em; }
+.field-card-body h3 a { text-decoration: none; }
+.field-card-body h3 a:hover { text-decoration: underline; }
+.field-card-body .label { margin: 0; }
+.field-card-body .summary-ta { margin: 0; }
+.field-card-body p:not(.label) { overflow-wrap: anywhere; }
+.field-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: auto; padding-top: .55rem; }
+.field-note-art { width: min(100%,40rem); border-radius: .7rem; overflow: hidden; background: #fffaf0; color: var(--ink); box-shadow: 5px 5px 0 #d4d8d6; }
+.field-note-art figcaption { font: .9rem/1.4 system-ui,sans-serif; letter-spacing: 0; border-top: 1px solid var(--line); padding: .75rem 1rem; }
+.feature-cover img[src*="field-guide"] { position: static; display: block; height: auto; object-fit: contain; }
+.feature-cover:has(img[src*="field-guide"]) { display: grid; place-items: center; padding: .7rem; height: auto; aspect-ratio: auto; }
+.field-explainer { border: 1px solid var(--line); border-radius: .65rem; background: #fffaf0; padding: clamp(.85rem,3vw,1.5rem); }
+.field-explainer ol { margin: .7rem 0 0; padding-inline-start: 1.25rem; }
+.field-explainer ol li + li { margin-top: .4rem; }
+.field-explainer dl { margin: 0; }
+.field-explainer dt { font-weight: 700; margin-top: .5rem; }
+.field-explainer dd { margin: 0; }
+.field-check { margin-block: 1rem; border: 1px solid var(--line); border-radius: .65rem; background: #e8efeb; }
+.field-check summary { padding: .75rem .9rem; font-weight: 700; }
+.field-check p { padding: 0 .9rem .85rem; }
+@media (max-width: 650px) { .field-grid { grid-template-columns: minmax(0,1fr); } }

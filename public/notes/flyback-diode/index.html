@@ -8,7 +8,7 @@
 <title>Why relays need a flyback diode | CircuitScope</title>
 <link rel="canonical" href="https://circuitscope.pages.dev/notes/flyback-diode/">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/mark.svg" type="image/svg+xml" sizes="any">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=field-guide-1">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://circuitscope.pages.dev/notes/flyback-diode/">
 <meta property="og:title" content="Why relays need a flyback diode | CircuitScope">
@@ -32,7 +32,7 @@
 <p class="eyebrow">FIELD NOTE 02 / ELECTRONICS</p>
 <h1 id="r-relay">Why relays need a flyback diode</h1>
 <p class="sub" lang="ta">ரிலே சுருளை அணைத்ததும் மின்னோட்டம் எங்கே செல்கிறது?</p>
-<p class="lead">What happens when the coil switches off, and where the current goes.</p>
+<p class="lead">Trace the coil’s current after switch-off and see why a lower voltage spike can mean a slower release.</p>
 <div class="note-toolbar">
 <a class="post-link" data-reel-slot="relay" hidden>Watch this Reel</a>
 <button class="note-share" id="share-note" type="button" hidden>Copy link</button>
@@ -40,14 +40,16 @@
 <div class="note-copy-fallback" id="copy-fallback" hidden><label for="copy-url">Field note link</label><input id="copy-url" type="url" readonly value="https://circuitscope.pages.dev/notes/flyback-diode/"></div>
 <p class="note-feedback" id="copy-status" role="status"></p>
 </div>
-<figure class="note-art"><img src="/media/relay.webp" alt="A DC relay coil and switch diagram with a voltage spike plotted below" width="540" height="960"><figcaption>TRANSIENTS</figcaption></figure>
+<figure class="note-art field-note-art"><img src="/media/field-guide/flyback-diode.svg" alt="With the driver open, the diode and DC coil form a loop for the remaining current." width="640" height="320"><figcaption>Concept sketch: current through the DC coil and diode just after switch-off.</figcaption></figure>
 </header>
 <div class="note-text">
 <section><h2>While the coil is on</h2><p>Current through a DC relay coil creates a magnetic field that moves the contacts. A flyback diode across the coil is reverse-biased while the coil is powered, so it does not carry the normal coil current.</p></section>
 <section><h2>When the switch opens</h2><p>The coil’s magnetic field starts to collapse, but the coil current cannot change instantly. The coil voltage reverses and can rise high enough to stress the driver. The diode starts conducting and gives the current a short return path through the coil.</p></section>
 <section><h2>The trade-off</h2><p>The recirculating current fades as the stored energy dissipates. A plain diode limits the voltage spike but can make a relay release more slowly than a higher-voltage clamp. The correct protection depends on the relay and its driver; this example is for a DC coil, not an AC coil.</p></section>
+<section class="field-explainer" aria-labelledby="mechanism"><h2 id="mechanism">Follow the current, not just the voltage</h2><p>Just before switch-off, the coil current is flowing in one direction. Just after switch-off, it still flows in that direction through the coil. What changes is the return path: the diode conducts, completing a local loop. The coil voltage reverses so the stored magnetic energy can dissipate.</p></section>
+<details class="field-check"><summary>Quick check: Does the diode make the relay release faster?</summary><p>Usually not. A simple diode clamps at a low voltage, so the coil current typically takes longer to decay than with a suitably designed higher-voltage clamp. The relay and driver limits determine what is appropriate.</p></details>
 <aside class="note-takeaway" lang="ta" aria-labelledby="takeaway"><h2 id="takeaway">சுருக்கம்</h2><p>DC ரிலே சுருளை அணைத்தவுடன் அதில் ஓடும் மின்னோட்டம் உடனே நிற்காது. ஃப்ளைபேக் டையோடு அந்த மின்னோட்டத்துக்கு ஒரு திரும்பும் பாதையைத் தருகிறது. அதனால் மின்னழுத்தத் திடீர் உயர்வு கட்டுப்படுத்தப்படுகிறது.</p></aside>
-<p class="note-source">Further reading: <a href="https://www.ti.com/lit/ab/slvaf04/slvaf04.pdf">Texas Instruments: Switching off an inductive load</a></p>
+<p class="note-source">Further reading: <a href="https://www.ti.com/document-viewer/lit/html/slvaf04">Texas Instruments: Switching off an inductive load</a></p>
 </div>
 </article>
 <nav class="note-related" aria-label="More field notes"><h2>Keep exploring.</h2><ul><li><a href="/notes/dram-memory/">How DRAM remembers a bit</a></li><li><a href="/notes/fan-capacitor/">What the fan capacitor does</a></li><li><a href="/notes/escalator-safety-switches/">Escalator safety switches</a></li></ul></nav>

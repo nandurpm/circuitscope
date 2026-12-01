@@ -8,7 +8,7 @@
 <title>What the fan capacitor does | CircuitScope</title>
 <link rel="canonical" href="https://circuitscope.pages.dev/notes/fan-capacitor/">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/mark.svg" type="image/svg+xml" sizes="any">
-<link rel="stylesheet" href="/style.css?v=field-guide-1">
+<script src="/theme.js?v=ist-edition-1"></script><link rel="stylesheet" href="/style.css?v=ist-edition-1">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://circuitscope.pages.dev/notes/fan-capacitor/">
 <meta property="og:title" content="What the fan capacitor does | CircuitScope">
@@ -40,12 +40,14 @@
 <div class="note-copy-fallback" id="copy-fallback" hidden><label for="copy-url">Field note link</label><input id="copy-url" type="url" readonly value="https://circuitscope.pages.dev/notes/fan-capacitor/"></div>
 <p class="note-feedback" id="copy-status" role="status"></p>
 </div>
-<figure class="note-art field-note-art"><img src="/media/field-guide/fan-capacitor.svg" alt="The main and auxiliary winding currents reach their peaks at different times." width="640" height="320"><figcaption>Illustrative current traces only. The phase shift and amplitudes depend on the motor and capacitor.</figcaption></figure>
+<figure class="note-art field-note-art"><img src="/media/field-guide/fan-capacitor-realistic.webp" alt="Conventional ceiling fan and a separate black run capacitor on a workbench" width="960" height="640"><figcaption>Generated reference image. For the mechanism, see the diagram below.</figcaption></figure>
 </header>
 <div class="note-text">
-<section><h2>Two windings, one AC supply</h2><p>In a conventional capacitor-run ceiling fan, the main and auxiliary windings are positioned apart inside the motor. The capacitor sits in series with the auxiliary winding. It shifts the timing of that winding’s AC current relative to the main winding.</p></section>
-<section><h2>How the motor starts</h2><p>The two differently timed currents create a rotating magnetic field. That field produces starting torque in the intended direction. In a permanent-split-capacitor motor, the capacitor stays in the circuit while the fan runs.</p></section>
-<section><h2>What the symptom can tell you</h2><p>A weak capacitor can reduce starting torque, so the fan may hum or struggle to start. That symptom is not a diagnosis: other faults can look similar, and BLDC fans use a different motor drive. This is a mechanism explainer, not a mains repair guide.</p></section>
+<section class="detail-section"><h2>Identify the motor and the capacitor</h2><p>The motor in a traditional capacitor-run fan contains a stationary stator and a rotating rotor. The stator has two windings positioned apart. The compact capacitor belongs to the auxiliary winding’s circuit; it is not a battery that gives the blades a one-time kick.</p></section>
+<section class="detail-section"><h2>How a single-phase supply gets the rotor moving</h2><p>If only one winding is energized, its field pulsates. A capacitor in series with the auxiliary winding shifts that winding’s current in time relative to the main winding. The windings are also separated in space. Together, these two differences produce a rotating component of magnetic field and give the motor starting torque.</p></section>
+<section class="detail-section"><h2>Why capacitor-run is not the same as capacitor-start</h2><p>In a permanent-split-capacitor fan, the capacitor stays in circuit during normal operation. Some other single-phase motors disconnect a separate starting circuit after acceleration. A BLDC fan instead uses an electronic controller to switch its motor phases. Do not infer one topology from the shape of the fan alone.</p></section>
+<section class="detail-section"><h2>What a hum can and cannot tell you</h2><p>A motor that hums but struggles to start may have reduced starting torque from a weak capacitor. Mechanical drag, wiring faults, or other motor problems can look similar. This article explains the mechanism; it is not a guide to opening or testing a mains appliance.</p></section>
+<figure class="note-art field-note-art mechanism-art"><img src="/media/field-guide/fan-capacitor.svg" alt="The main and auxiliary winding currents reach their peaks at different times." width="640" height="320"><figcaption>Illustrative current traces only. The phase shift and amplitudes depend on the motor and capacitor.</figcaption></figure>
 <section class="field-explainer" aria-labelledby="mechanism"><h2 id="mechanism">The capacitor shifts timing, not speed directly</h2><p>The capacitor changes when the auxiliary winding current peaks relative to the main winding. Because the windings are also positioned apart, their combined field has a preferred direction of rotation. In a capacitor-run motor this winding stays connected; a BLDC fan uses an electronic drive instead.</p></section>
 <details class="field-check"><summary>Quick check: Does a humming fan prove the capacitor failed?</summary><p>No. Reduced starting torque is consistent with a weak capacitor, but other faults can look similar. The sound alone does not identify a failed part.</p></details>
 <aside class="note-takeaway" lang="ta" aria-labelledby="takeaway"><h2 id="takeaway">சுருக்கம்</h2><p>வழக்கமான ஒற்றைக் கட்ட மின்விசிறியில், துணைச் சுருளின் மின்னோட்ட நேரத்தை மின்தேக்கி மாற்றுகிறது. இரண்டு சுருள்களும் சேர்ந்து சுழலும் காந்தப் புலத்தை உருவாக்குகின்றன. அதுதான் விசிறி சுழலத் தொடங்க உதவுகிறது.</p></aside>

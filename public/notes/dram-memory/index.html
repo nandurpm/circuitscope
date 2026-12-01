@@ -8,7 +8,7 @@
 <title>How DRAM remembers a bit | CircuitScope</title>
 <link rel="canonical" href="https://circuitscope.pages.dev/notes/dram-memory/">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/mark.svg" type="image/svg+xml" sizes="any">
-<link rel="stylesheet" href="/style.css?v=field-guide-1">
+<script src="/theme.js?v=ist-edition-1"></script><link rel="stylesheet" href="/style.css?v=ist-edition-1">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://circuitscope.pages.dev/notes/dram-memory/">
 <meta property="og:title" content="How DRAM remembers a bit | CircuitScope">
@@ -40,12 +40,14 @@
 <div class="note-copy-fallback" id="copy-fallback" hidden><label for="copy-url">Field note link</label><input id="copy-url" type="url" readonly value="https://circuitscope.pages.dev/notes/dram-memory/"></div>
 <p class="note-feedback" id="copy-status" role="status"></p>
 </div>
-<figure class="note-art field-note-art"><img src="/media/field-guide/dram-memory.svg" alt="A word line controls the access transistor between the bit line and the storage capacitor." width="640" height="320"><figcaption>One bit, one access transistor, one capacitor (typical DRAM cell).</figcaption></figure>
+<figure class="note-art field-note-art"><img src="/media/field-guide/dram-memory-realistic.webp" alt="A green RAM module with black DRAM chip packages and gold edge contacts" width="960" height="640"><figcaption>Generated reference image. For the mechanism, see the diagram below.</figcaption></figure>
 </header>
 <div class="note-text">
-<section><h2>Store a bit</h2><p>A typical DRAM cell uses one access transistor and one capacitor. When a row is selected, the transistor connects the capacitor to a bit line. Writing sets the capacitor to one of two charge states.</p></section>
-<section><h2>Read and restore</h2><p>The bit line starts at a reference voltage. When the cell is connected, charge sharing nudges the voltage slightly above or below that reference. A sense amplifier detects the difference, drives the bit line to the corresponding logic level, and restores the cell’s charge.</p></section>
-<section><h2>Refresh before the charge leaks away</h2><p>The charge slowly leaks even when the cell is not being read. Refresh operations sense and restore rows periodically while the memory is powered. DRAM is volatile: it does not preserve data after power is removed.</p></section>
+<section class="detail-section"><h2>What you’re looking at</h2><p>The green board is the memory module, not the memory cell. The black packages hold silicon dies with arrays of microscopic cells. The gold edge contacts carry signals and power between the module and the computer. You cannot see individual cells from outside a chip.</p></section>
+<section class="detail-section"><h2>What a write, read, and refresh each do</h2><p>For a write, the memory circuitry forces the selected cell toward one of two charge states. On a read, the bit line starts near a reference level. Opening the access transistor lets charge redistribute between the cell and the much larger bit line. The resulting voltage difference is small; the sense amplifier turns it into a full logic level and restores charge to the selected cell. Refresh uses this sense-and-restore process even when software has not requested that data.</p></section>
+<section class="detail-section"><h2>Worked example: why the signal is small</h2><p>Imagine a 1.0 V supply, a bit line precharged to 0.50 V, and a bit-line capacitance nine times the cell capacitance. In this idealized charge-sharing model, connecting a cell at 1.0 V moves the bit line to 0.55 V. Connecting a cell at 0 V instead moves it to 0.45 V. The sense amplifier reads the sign of that small change. These are illustrative voltages, not measurements or a specification for DDR.</p></section>
+<section class="detail-section"><h2>Why a power cut loses the data</h2><p>Refresh needs power. DRAM is fast working memory, not permanent storage: a computer saves files to an SSD or another nonvolatile device so they remain available after shutdown.</p></section>
+<figure class="note-art field-note-art mechanism-art"><img src="/media/field-guide/dram-memory.svg" alt="A word line controls the access transistor between the bit line and the storage capacitor." width="640" height="320"><figcaption>One bit, one access transistor, one capacitor (typical DRAM cell).</figcaption></figure>
 <section class="field-explainer" aria-labelledby="mechanism"><h2 id="mechanism">The sequence in three steps</h2><ol><li><strong>Prepare:</strong> Precharge the bit line near a reference level.</li><li><strong>Sense:</strong> Select the row. Charge sharing creates a small positive or negative change on the bit line.</li><li><strong>Restore:</strong> The sense amplifier drives the bit line to a full logic level and restores the still-connected cell.</li></ol></section>
 <details class="field-check"><summary>Quick check: Why does DRAM still need refresh if reading restores charge?</summary><p>A read restores the selected row, but not every row gets read before its charge leaks away. Refresh restores rows on a schedule whether software reads them or not.</p></details>
 <aside class="note-takeaway" lang="ta" aria-labelledby="takeaway"><h2 id="takeaway">சுருக்கம்</h2><p>DRAM செல்லில் மின்தேக்கி மின்னூட்டத்தைச் சேமிக்கிறது. படிக்கும்போது ஏற்படும் சிறிய மின்னழுத்த மாற்றத்தை உணர்பெருக்கி கண்டறிந்து, மின்னூட்டத்தை மீட்டெடுக்கிறது. மின்னூட்டம் கசிவதால், செல்கள் அவ்வப்போது புதுப்பிக்கப்படுகின்றன.</p></aside>

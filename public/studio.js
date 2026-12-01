@@ -26,6 +26,11 @@ if (input) {
   document.querySelector('#topic-filters').hidden = false;
   document.querySelector('#topic-search').hidden = false;
 }
+const dialogTemplate = document.querySelector('#reel-dialog-template');
+if (dialogTemplate && Array.from(document.querySelectorAll('[data-reel-slot]')).some(link =>
+    typeof circuitScopeReels !== 'undefined' && platform(circuitScopeReels[link.dataset.reelSlot]))) {
+  dialogTemplate.after(dialogTemplate.content.cloneNode(true));
+}
 const player = document.querySelector('#player');
 const embed = document.querySelector('#embed');
 const title = document.querySelector('#player-title');
@@ -283,13 +288,13 @@ async function loadLatestInstagramPosts() {
     if (displayed.size) {
       section.append(heading, grid);
       library.after(section);
-      document.querySelector('#feed-status').textContent = 'Browse the field notes below. The latest Instagram posts are just after them.';
+      document.querySelector('#feed-status').textContent = 'Each note includes a diagram, a Tamil explanation, and a quick check. Instagram posts are just below.';
     } else {
-      document.querySelector('#feed-status').textContent = 'Browse the field notes below.';
+      document.querySelector('#feed-status').textContent = 'Each note includes a diagram, a Tamil explanation, and a quick check.';
     }
   } catch (error) {
     console.warn('CircuitScope Instagram feed unavailable', error);
-    document.querySelector('#feed-status').textContent = 'Browse the field notes below.';
+    document.querySelector('#feed-status').textContent = 'Each note includes a diagram, a Tamil explanation, and a quick check.';
   } finally {
     clearTimeout(timer);
   }

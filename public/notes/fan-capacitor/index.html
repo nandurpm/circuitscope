@@ -8,7 +8,7 @@
 <title>What the fan capacitor does | CircuitScope</title>
 <link rel="canonical" href="https://circuitscope.pages.dev/notes/fan-capacitor/">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/mark.svg" type="image/svg+xml" sizes="any">
-<link rel="stylesheet" href="/style.css?v=field-guide-1">
+<script src="/theme.js?v=ist-edition-2"></script><link rel="stylesheet" href="/style.css?v=ist-edition-2">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://circuitscope.pages.dev/notes/fan-capacitor/">
 <meta property="og:title" content="What the fan capacitor does | CircuitScope">
@@ -20,7 +20,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://circuitscope.pages.dev/media/fan-preview.jpg">
 <script src="/reels.js" defer></script>
-<script src="/studio.js" defer></script>
+<script src="/studio.js?v=ist-edition-2" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "What the fan capacitor does", "mainEntityOfPage": "https://circuitscope.pages.dev/notes/fan-capacitor/", "dateModified": "2026-12-01", "inLanguage": ["en", "ta"], "image": "https://circuitscope.pages.dev/media/field-guide/fan-capacitor-realistic.webp", "author": {"@type": "Organization", "name": "CircuitScope"}, "publisher": {"@type": "Organization", "name": "CircuitScope", "url": "https://circuitscope.pages.dev/"}}</script>
 </head>
 <body>
 <a class="skip" href="#note">Skip to field note</a>
@@ -33,27 +34,29 @@
 <h1 id="r-fan">What the fan capacitor does</h1>
 <p class="sub" lang="ta">மின்விசிறி சுழலத் தொடங்க மின்தேக்கி எப்படி உதவுகிறது?</p>
 <p class="lead">See how two windings with differently timed currents create starting torque in a conventional ceiling fan.</p>
-<div class="note-toolbar">
+<p class="article-byline">CircuitScope · <time datetime="2026-12-01">Updated 1 December 2026</time></p><div class="note-toolbar">
 <a class="post-link" data-reel-slot="fan" hidden>Watch this Reel</a>
 <button class="note-share" id="share-note" type="button" hidden>Copy link</button>
 </div>
 <div class="note-copy-fallback" id="copy-fallback" hidden><label for="copy-url">Field note link</label><input id="copy-url" type="url" readonly value="https://circuitscope.pages.dev/notes/fan-capacitor/"></div>
-<p class="note-feedback" id="copy-status" role="status"></p>
+<p><a class="channel-button" href="#tamil" lang="ta">தமிழில் படிக்க</a></p><p class="note-feedback" id="copy-status" role="status"></p>
 </div>
-<figure class="note-art field-note-art"><img src="/media/field-guide/fan-capacitor.svg" alt="The main and auxiliary winding currents reach their peaks at different times." width="640" height="320"><figcaption>Illustrative current traces only. The phase shift and amplitudes depend on the motor and capacitor.</figcaption></figure>
+<figure class="note-art field-note-art"><img src="/media/field-guide/fan-capacitor-realistic.webp" alt="Conventional ceiling fan and a separate black run capacitor on a workbench" width="960" height="640"><figcaption>Generated reference image. For the mechanism, see the diagram below.</figcaption></figure>
 </header>
 <div class="note-text">
-<section><h2>Two windings, one AC supply</h2><p>In a conventional capacitor-run ceiling fan, the main and auxiliary windings are positioned apart inside the motor. The capacitor sits in series with the auxiliary winding. It shifts the timing of that winding’s AC current relative to the main winding.</p></section>
-<section><h2>How the motor starts</h2><p>The two differently timed currents create a rotating magnetic field. That field produces starting torque in the intended direction. In a permanent-split-capacitor motor, the capacitor stays in the circuit while the fan runs.</p></section>
-<section><h2>What the symptom can tell you</h2><p>A weak capacitor can reduce starting torque, so the fan may hum or struggle to start. That symptom is not a diagnosis: other faults can look similar, and BLDC fans use a different motor drive. This is a mechanism explainer, not a mains repair guide.</p></section>
-<section class="field-explainer" aria-labelledby="mechanism"><h2 id="mechanism">The capacitor shifts timing, not speed directly</h2><p>The capacitor changes when the auxiliary winding current peaks relative to the main winding. Because the windings are also positioned apart, their combined field has a preferred direction of rotation. In a capacitor-run motor this winding stays connected; a BLDC fan uses an electronic drive instead.</p></section>
+<section class="detail-section"><h2>Identify the motor and the capacitor</h2><p>The motor in a traditional capacitor-run fan contains a stationary stator and a rotating rotor. The stator has two windings positioned apart. The compact capacitor belongs to the auxiliary winding’s circuit; it is not a battery that gives the blades a one-time kick.</p></section>
+<section class="detail-section"><h2>How a single-phase supply gets the rotor moving</h2><p>If only one winding is energized, its field pulsates. A capacitor in series with the auxiliary winding shifts that winding’s current in time relative to the main winding. The windings are also separated in space. Together, these two differences produce a rotating component of magnetic field and give the motor starting torque.</p></section>
+<section class="detail-section"><h2>Why capacitor-run is not the same as capacitor-start</h2><p>In a permanent-split-capacitor fan, the capacitor stays in circuit during normal operation. Some other single-phase motors disconnect a separate starting circuit after acceleration. A BLDC fan instead uses an electronic controller to switch its motor phases. Do not infer one topology from the shape of the fan alone.</p></section>
+<section class="detail-section"><h2>What a hum can and cannot tell you</h2><p>A motor that hums but struggles to start may have reduced starting torque from a weak capacitor. Mechanical drag, wiring faults, or other motor problems can look similar. This article explains the mechanism; it is not a guide to opening or testing a mains appliance.</p></section>
+<figure class="note-art field-note-art mechanism-art"><img src="/media/field-guide/fan-capacitor.svg" alt="The main and auxiliary winding currents reach their peaks at different times." width="640" height="320"><figcaption>Illustrative current traces only. The phase shift and amplitudes depend on the motor and capacitor.</figcaption></figure>
+
 <details class="field-check"><summary>Quick check: Does a humming fan prove the capacitor failed?</summary><p>No. Reduced starting torque is consistent with a weak capacitor, but other faults can look similar. The sound alone does not identify a failed part.</p></details>
-<aside class="note-takeaway" lang="ta" aria-labelledby="takeaway"><h2 id="takeaway">சுருக்கம்</h2><p>வழக்கமான ஒற்றைக் கட்ட மின்விசிறியில், துணைச் சுருளின் மின்னோட்ட நேரத்தை மின்தேக்கி மாற்றுகிறது. இரண்டு சுருள்களும் சேர்ந்து சுழலும் காந்தப் புலத்தை உருவாக்குகின்றன. அதுதான் விசிறி சுழலத் தொடங்க உதவுகிறது.</p></aside>
+<section class="note-takeaway tamil-article" id="tamil" lang="ta" aria-labelledby="takeaway"><h2 id="takeaway">தமிழில் விளக்கம்</h2><p>வழக்கமான ஒற்றைக் கட்ட விசிறியில் நிலையான ஸ்டேட்டரும் சுழலும் ரோட்டரும் உள்ளன. ஸ்டேட்டருக்குள் பிரதான சுருளும் துணைச் சுருளும் வெவ்வேறு இடங்களில் உள்ளன. மின்தேக்கி துணைச் சுருளின் சுற்றில் இணைக்கப்பட்டிருக்கும்.</p><p>பிரதான சுருளின் மின்னோட்டமும் துணைச் சுருளின் மின்னோட்டமும் ஒரே நேரத்தில் உச்சத்தை அடையாது. மின்தேக்கி ஏற்படுத்தும் இந்த நேர வேறுபாடும் சுருள்களின் இட வேறுபாடும் சேர்ந்து சுழலும் காந்தப் புலத்தை உருவாக்க உதவுகின்றன. அதிலிருந்து தொடக்க முறுக்குவிசை கிடைக்கிறது.</p><p>கெபாசிட்டர்-ரன் வகையில் விசிறி ஓடும்போதும் மின்தேக்கி சுற்றிலேயே இருக்கும். சில வேறு மோட்டார்களில் தொடக்கச் சுற்று பிரிக்கப்படும். BLDC விசிறியில் சுருள்களை இயக்குவது மின்னணுக் கட்டுப்படுத்தி.</p><p>விசிறி ஓசை எழுப்பியும் சுழலத் தொடங்கவில்லை என்றால் மின்தேக்கி பலவீனமாக இருக்கலாம். உராய்வு அல்லது மற்ற மோட்டார் கோளாறுகளும் இதே அறிகுறியைத் தரலாம். ஓசையை மட்டும் வைத்து எந்தப் பாகம் பழுதானது என்று தீர்மானிக்க முடியாது.</p></section>
 <p class="note-source">Further reading: <a href="https://www.orientalmotor.com/ac-motors-gear-motors/technology/ac-motor-fundamentals.html">Oriental Motor: AC motor fundamentals</a></p>
 </div>
 </article>
-<nav class="note-related" aria-label="More field notes"><h2>Keep exploring.</h2><ul><li><a href="/notes/dram-memory/">How DRAM remembers a bit</a></li><li><a href="/notes/flyback-diode/">Why relays need a flyback diode</a></li><li><a href="/notes/escalator-safety-switches/">Escalator safety switches</a></li></ul></nav>
+<nav class="note-related" aria-label="Related field notes"><h2>Related field notes</h2><div class="related-grid"><a class="related-card" href="/notes/flyback-diode/"><img src="/media/field-guide/flyback-diode-realistic.webp" alt="" loading="lazy" width="960" height="640"><span><strong>Why relays need a flyback diode</strong><small>Where current goes immediately after switch-off.</small></span></a><a class="related-card" href="/notes/escalator-safety-switches/"><img src="/media/field-guide/escalator-safety-switches-realistic.webp" alt="" loading="lazy" width="960" height="640"><span><strong>Escalator safety switches</strong><small>What detects a fault and what actually stops the steps.</small></span></a></div></nav>
 </main>
-<footer class="shell footer"><a class="brand" href="/"><img src="/mark.svg" alt="" width="30" height="30">Circuit<span>Scope</span></a><p>Tamil engineering explainers · English subtitles</p><a class="footer-ig" href="https://www.instagram.com/circuitscope.tech/" rel="me">Instagram</a></footer>
-<dialog id="player" aria-labelledby="player-title"><div class="player-head"><h2 id="player-title">Reel player</h2><form method="dialog"><button autofocus aria-label="Close video">×</button></form></div><div id="embed"></div><p class="player-note"><a hidden id="original" target="_blank" rel="noopener noreferrer">Open original post</a></p></dialog>
+<footer class="shell footer"><a class="brand" href="/"><img src="/mark.svg" alt="" width="30" height="30">Circuit<span>Scope</span></a><p>Tamil engineering explainers · English subtitles</p><nav class="social-buttons" aria-label="CircuitScope social channels"><a class="channel-button" href="https://www.instagram.com/circuitscope.tech/" rel="me"><svg class="channel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a><a class="channel-button" href="https://www.youtube.com/@circuitscope.tech.1" rel="me"><svg class="channel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg>YouTube</a><a class="channel-button" href="https://www.facebook.com/profile.php?id=61596673710326" rel="me"><svg class="channel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M13 21v-8h2.4l.4-3H13V8.8c0-.8.4-1.2 1.2-1.2H16V5h-2c-2.5 0-4 1.4-4 3.8V10H8v3h2v8" fill="currentColor" stroke="none"/></svg>Facebook</a></nav></footer>
+<template id="reel-dialog-template"><dialog id="player" aria-labelledby="player-title"><div class="player-head"><h2 id="player-title">Reel player</h2><form method="dialog"><button autofocus aria-label="Close viewer">×</button></form></div><div id="embed"></div><p class="player-note"><a hidden id="original" target="_blank" rel="noopener noreferrer">Open original post</a></p></dialog></template>
 </body></html>

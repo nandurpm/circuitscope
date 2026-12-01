@@ -416,76 +416,72 @@ dialog:not([open]) { display: none; }
   .home .hero .sub { margin-top: .55rem; }
 }
 
-/* A brief, dismissible opening, never required to access the page content. */
-.brand-opening {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 1rem;
-  border: 0;
-  overflow: hidden;
-  color: #122326;
-  background: radial-gradient(ellipse at 50% 56%,#ffecd6 0%,#fffaf5 61%);
+/* Original wordmark and electronics detail are part of the content, not an overlay. */
+.home .nav-mark {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
 }
-.brand-opening[open] { display: grid; place-items: center; }
-.brand-opening::backdrop { background: transparent; }
-body:has(.brand-opening[open]) { overflow: hidden; }
-.brand-opening form {
-  position: absolute;
-  z-index: 1;
-  inset: max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) auto auto;
+.home .nav-mark img { border-radius: .7rem; }
+.hero-signature {
+  display: grid;
+  grid-template-columns: minmax(0,16rem) minmax(2.2rem,6rem);
+  align-items: center;
+  gap: clamp(.25rem,1vw,.65rem);
+  width: min(100%,22.65rem);
+  margin-bottom: clamp(.75rem,1.45vw,1.35rem);
 }
-.brand-opening .opening-skip {
-  color: #122326;
-  background: #fffaf5;
-  border-color: #6e7774;
+.signature-wordmark { position: relative; isolation: isolate; min-width: 0; }
+.signature-wordmark img { display: block; width: 100%; height: auto; }
+:root:is([data-theme="night"],[data-theme="midnight"]) .signature-wordmark {
+  padding: .36rem .52rem;
+  border-radius: .55rem;
+  background: linear-gradient(115deg,#fffaf5 52%,#f6e6d8);
 }
-.brand-opening .opening-skip:focus-visible { outline-color: #9f4300; }
-.opening-scene { position: relative; width: min(100%,40rem); }
-.opening-circuit { display: block; width: 100%; height: auto; stroke-linecap: round; stroke-linejoin: round; }
-.opening-traces { stroke: #84948c; stroke-width: 2.5px; }
-.opening-component { stroke: #9f4300; stroke-width: 4px; }
-.opening-chip { stroke: #122326; stroke-width: 3.5px; }
-.opening-chip rect { fill: #fffaf5; }
-.opening-logo {
-  position: absolute;
-  inset: 50% auto auto 50%;
+.signature-circuit {
   display: block;
-  width: min(69%,26rem);
+  width: 100%;
   height: auto;
-  padding: .65rem .9rem;
-  transform: translate(-50%,-50%);
-  border: 1px solid #eaded0;
-  border-radius: .8rem;
-  background: #fffaf5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.signature-route {
+  stroke: var(--muted);
+  stroke-width: 1.6;
+  opacity: .65;
+}
+.signature-part,.signature-node { stroke: var(--accent); stroke-width: 2; }
+.signature-part { transform-box: fill-box; transform-origin: center; }
+.signature-node { fill: var(--surface); }
+@media (max-width: 47.999rem) {
+  .hero-signature { width: min(100%,18.5rem); }
+}
+@media (min-width: 38rem) and (max-width: 47.999rem) and (max-height: 33rem) and (orientation: landscape) {
+  .hero-signature { width: min(100%,15rem); margin-bottom: .6rem; }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .brand-opening[open] { animation: opening-exit 2450ms ease both; }
-  .brand-opening[open] .opening-traces { animation: trace-arrival 1500ms ease both; }
-  .brand-opening[open] .opening-component,.brand-opening[open] .opening-chip { animation: component-arrival 1260ms ease both; }
-  .brand-opening[open] .component-resistor { animation-delay: 35ms; }
-  .brand-opening[open] .component-capacitor { animation-delay: 120ms; }
-  .brand-opening[open] .component-coil { animation-delay: 200ms; }
-  .brand-opening[open] .component-diode { animation-delay: 265ms; }
-  .brand-opening[open] .opening-chip { animation-delay: 340ms; }
-  .brand-opening[open] .opening-logo { animation: opening-wordmark 1350ms 950ms ease both; }
+  .signature-wordmark { animation: signature-settle 850ms cubic-bezier(.2,.7,.3,1) both; }
+  .signature-route { animation: signature-trace 950ms ease both; }
+  .signature-part { animation: signature-part-in 650ms cubic-bezier(.2,.7,.3,1) both; }
+  .signature-resistor { animation-delay: 110ms; }
+  .signature-capacitor { animation-delay: 240ms; }
+  .signature-chip { animation-delay: 355ms; }
+  .signature-node { animation: signature-signal 530ms 750ms ease-out both; }
 }
-@keyframes trace-arrival {
-  0% { opacity: 0; stroke-dasharray: 4 16; stroke-dashoffset: 60; }
-  45% { opacity: .75; }
-  100% { opacity: .42; stroke-dasharray: 1 0; stroke-dashoffset: 0; }
+@keyframes signature-settle {
+  from { opacity: .89; transform: translateY(3px); }
 }
-@keyframes component-arrival {
-  0% { opacity: 0; transform: translateY(12px); }
-  42%,66% { opacity: 1; transform: translateY(0); }
-  100% { opacity: .2; transform: translateY(0); }
+@keyframes signature-trace {
+  from { opacity: .28; stroke-dasharray: 3 6; stroke-dashoffset: 22; }
+  to { opacity: .65; stroke-dasharray: 100 0; stroke-dashoffset: 0; }
 }
-@keyframes opening-wordmark {
-  0% { opacity: 0; transform: translate(-50%,-43%) scale(.96); }
-  38%,100% { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+@keyframes signature-part-in {
+  from { opacity: .25; transform: translateY(7px) scale(.86); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
-@keyframes opening-exit { 0%,86% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes signature-signal {
+  0%,100% { fill: var(--surface); }
+  40% { fill: var(--accent); }
+}

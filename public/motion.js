@@ -2,39 +2,10 @@
   'use strict';
 
   const main = document.querySelector('.home main');
-  if (!main || !window.matchMedia) return;
+  if (!main || !window.IntersectionObserver || !window.MutationObserver ||
+      !window.matchMedia || !Element.prototype.animate) return;
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const opening = document.getElementById('brand-opening');
-  const visit = window.performance?.getEntriesByType?.('navigation')[0];
-  if (opening?.showModal && !reduced.matches && !window.location.hash &&
-      visit?.type !== 'back_forward' && document.visibilityState !== 'hidden') {
-    const seenKey = 'circuitscope-opening-v1';
-    try {
-      if (!window.sessionStorage.getItem(seenKey)) {
-        // Store first, so unavailable storage leaves the page directly usable.
-        window.sessionStorage.setItem(seenKey, 'seen');
-        opening.showModal();
-        const dismiss = () => { if (opening.open) opening.close(); };
-        const safetyTimeout = window.setTimeout(dismiss, 2700);
-        const onAnimationEnd = event => {
-          if (event.target === opening && event.animationName === 'opening-exit') dismiss();
-        };
-        const onMotionChange = event => { if (event.matches) dismiss(); };
-        opening.addEventListener('animationend', onAnimationEnd);
-        reduced.addEventListener?.('change', onMotionChange);
-        opening.addEventListener('close', () => {
-          window.clearTimeout(safetyTimeout);
-          opening.removeEventListener('animationend', onAnimationEnd);
-          reduced.removeEventListener?.('change', onMotionChange);
-        }, {once: true});
-      }
-    } catch {
-      // Page access never depends on the optional opening or browser storage.
-    }
-  }
-
-  if (!window.IntersectionObserver || !window.MutationObserver || !Element.prototype.animate) return;
   const revealables = '.instrument, .library > .section-head, .field-card, .instagram-card, .about';
   const active = new Map();
   const observed = new WeakSet();

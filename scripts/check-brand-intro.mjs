@@ -5,7 +5,7 @@ const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 const [html, css, motion] = await Promise.all([
   read('../public/index.html'), read('../public/style.css'), read('../public/motion.js')
 ]);
-assert.match(html, /<div class="intro">\s*<div class="hero-signature">\s*<div class="signature-wordmark"><img[^>]+circuitscope-logo\.webp[^>]+width="560" height="149" alt="CircuitScope"/);
+assert.match(html, /<div class="intro">\s*<div class="hero-signature">\s*<h1 id="hero-title" class="signature-wordmark"><img[^>]+circuitscope-logo\.webp[^>]+width="560" height="149" alt="CircuitScope"/);
 assert.match(html, /<svg class="signature-circuit"[^>]+aria-hidden="true" focusable="false"/);
 assert.doesNotMatch(html, /brand-opening|Skip intro|data-theme-clock/);
 assert.doesNotMatch(motion, /showModal|sessionStorage|brand-opening/);
@@ -20,3 +20,7 @@ for (const note of ['dram-memory','flyback-diode','fan-capacitor','escalator-saf
   assert.equal(logoImages(await read(`../public/notes/${note}/index.html`)).length, 1, `one logo in ${note}`);
 }
 console.log('Single logo per page passed; navigation and favicon preserved.');
+
+assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
+assert.match(html, /class="hero-tagline">Everyday machines\. <em>Under the surface\.<\/em><\/p>/);
+assert.match(html, /<nav aria-label="Main">[^<]*(?:<a[^>]+>[^<]+<\/a>)*<a href="https:\/\/www\.instagram\.com\/circuitscope\.tech\/" rel="me">Instagram<\/a>/);

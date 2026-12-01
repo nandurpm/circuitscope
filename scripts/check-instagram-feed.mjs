@@ -100,6 +100,6 @@ open(5); assert.equal(current().src,'https://www.instagram.com/p/C2/embed/');
 for (const feed of [{username:'circuitscope.tech',posts:[]},{username:'other',posts}]) {
   const {els} = await render(feed);
   assert.equal(els.explore.inserted,undefined);
-  assert.match(els['feed-status'].textContent,/Browse the field notes/);
+  assert.match(els['feed-status'].textContent,/Each note includes/);
 }
 console.log('Full caption, photo, mixed carousel, video, Reel, controls, sorting, media validation, embed fallback and focus passed.');

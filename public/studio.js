@@ -31,6 +31,86 @@ const embed = document.querySelector('#embed');
 const title = document.querySelector('#player-title');
 const original = document.querySelector('#original');
 let trigger;
+const feedMedia = new WeakMap();
+const captionPanel = document.querySelector('#player-caption');
+const captionTitle = document.querySelector('#caption-title');
+const official = document.querySelector('#official-embed');
+const controls = document.querySelector('#slide-controls');
+const previous = document.querySelector('#slide-prev');
+const next = document.querySelector('#slide-next');
+const counter = document.querySelector('#slide-count');
+let active;
+
+function mediaURL(value) {
+  if (typeof value !== 'string') return;
+  try {
+    const u = new URL(value);
+    const host = u.hostname;
+    const allowed = ['behold.pictures', 'cdninstagram.com', 'fbcdn.net'].some(
+      domain => host === domain || host.endsWith('.' + domain));
+    if (allowed && u.protocol === 'https:' && !u.username && !u.password && !u.port) return u.href;
+  } catch { /* Invalid media URL: use the official embed instead. */ }
+}
+function mediaItem(item) {
+  if (!item) return;
+  if (item.mediaType === 'VIDEO' || item.isReel === true) {
+    const src = mediaURL(item.mediaUrl);
+    if (src) return {kind:'video', src, poster:mediaURL(item.sizes?.large?.mediaUrl) || mediaURL(item.thumbnailUrl)};
+  } else if (item.mediaType === 'IMAGE') {
+    const src = [item.sizes?.large?.mediaUrl, item.sizes?.full?.mediaUrl,
+      item.sizes?.medium?.mediaUrl, item.mediaUrl].map(mediaURL).find(Boolean);
+    if (src) return {kind:'image', src, alt:typeof item.altText === 'string' ? item.altText : ''};
+  }
+}
+function showFrame() {
+  if (!active) return;
+  if (controls) controls.hidden = true;
+  if (official) official.hidden = true;
+  const frame = document.createElement('iframe');
+  frame.className = active.src.includes('youtube-nocookie.com') ? 'video-embed' : 'instagram-embed';
+  frame.title = title.textContent;
+  frame.allow = 'encrypted-media; picture-in-picture; web-share; fullscreen';
+  frame.allowFullscreen = true;
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  frame.src = active.src;
+  embed.replaceChildren(frame);
+}
+function showSlide() {
+  if (!active) return;
+  const {slides, index} = active;
+  const slide = slides[index];
+  if (!slide) { showFrame(); return; }
+  const item = document.createElement(slide.kind === 'video' ? 'video' : 'img');
+  item.className = 'viewer-content';
+  if (slide.kind === 'video') {
+    item.controls = true;
+    item.playsInline = true;
+    item.preload = 'metadata';
+    if (slide.poster) item.poster = slide.poster;
+    item.setAttribute('aria-label', title.textContent);
+  } else {
+    item.alt = slide.alt || (slides.length > 1 ? 'Slide ' + (index + 1) + ': ' : '') + title.textContent;
+  }
+  item.referrerPolicy = 'no-referrer';
+  const current = active;
+  item.addEventListener('error', () => {
+    if (active === current && embed.firstElementChild === item) showFrame();
+  }, {once:true});
+  item.src = slide.src;
+  embed.replaceChildren(item);
+  controls.hidden = slides.length < 2;
+  official.hidden = false;
+  counter.textContent = (index + 1) + ' / ' + slides.length;
+  previous.setAttribute('aria-disabled', String(index === 0));
+  next.setAttribute('aria-disabled', String(index === slides.length - 1));
+}
+function moveSlide(delta) {
+  if (!active || controls.hidden) return;
+  const index = active.index + delta;
+  if (index < 0 || index >= active.slides.length) return;
+  active.index = index;
+  showSlide();
+}
 function platform(url) {
   let u;
   try { u = new URL(url); } catch { return; }
@@ -60,33 +140,43 @@ for (const link of document.querySelectorAll('[data-reel-slot]')) {
     // A malformed catalog entry never replaces the working profile link.
   }
 }
-if (typeof player.showModal === 'function') {
-  document.addEventListener('click', event => {
-      const link = event.target.closest?.('a[data-platform-post]');
-      if (!link) return;
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const src = platform(link.href);
-      if (!src) return;
+if (typeof player?.showModal === 'function') {
+  previous?.addEventListener('click', () => moveSlide(-1));
+  next?.addEventListener('click', () => moveSlide(1));
+  official?.addEventListener('click', () => { showFrame(); original.focus(); });
+  controls?.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
-      trigger = link;
-      const label = link.getAttribute('aria-label') || document.getElementById('r-' + link.dataset.platformPost)?.textContent || 'Reel player';
-      title.textContent = label;
-      original.href = link.href;
-      original.hidden = false;
-      const frame = document.createElement('iframe');
-      frame.title = label;
-      frame.allow = 'accelerometer; encrypted-media; picture-in-picture; web-share; fullscreen';
-      frame.allowFullscreen = true;
-      frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      frame.src = src;
-      embed.replaceChildren(frame);
-      player.showModal();
+      moveSlide(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  });
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a[data-platform-post]');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const src = platform(link.href);
+    if (!src) return;
+    event.preventDefault();
+    trigger = link;
+    const post = feedMedia.get(link);
+    title.textContent = post?.label || link.getAttribute('aria-label') ||
+      document.getElementById('r-' + link.dataset.platformPost)?.textContent || 'Post viewer';
+    original.href = link.href;
+    original.hidden = false;
+    if (captionPanel && captionTitle) {
+      captionPanel.textContent = post?.caption || '';
+      captionTitle.hidden = captionPanel.hidden = !captionPanel.textContent;
+    }
+    active = {src, slides:post?.slides || [], index:0};
+    showSlide();
+    player.showModal();
   });
   player.addEventListener('close', () => {
+    active = undefined;
     embed.replaceChildren();
-    original.hidden = true;
+    for (const element of [controls, official, original, captionPanel, captionTitle]) if (element) element.hidden = true;
+    if (captionPanel) captionPanel.textContent = '';
     original.removeAttribute('href');
-    title.textContent = 'Reel player';
+    title.textContent = 'Post viewer';
     trigger?.focus({preventScroll:true});
   });
 }
@@ -117,9 +207,9 @@ async function loadLatestInstagramPosts() {
     heading.textContent = 'Latest on Instagram';
 
     const grid = document.createElement('div');
-    grid.className = 'reels';
+    grid.className = 'instagram-grid';
     const displayed = new Set();
-    const posts = feed.posts.filter(post => post?.isReel === true || ['IMAGE', 'CAROUSEL_ALBUM'].includes(post?.mediaType))
+    const posts = feed.posts.filter(post => post?.isReel === true || ['IMAGE', 'CAROUSEL_ALBUM', 'VIDEO'].includes(post?.mediaType))
       .sort((left, right) => (Date.parse(right.timestamp) || 0) - (Date.parse(left.timestamp) || 0));
 
     for (const post of posts) {
@@ -130,25 +220,22 @@ async function loadLatestInstagramPosts() {
 
       const reel = post.isReel === true;
       const album = !reel && post.mediaType === 'CAROUSEL_ALBUM';
-      const type = reel ? 'Reel' : album ? 'Carousel' : 'Photo';
+      const type = reel ? 'Reel' : album ? 'Carousel' : post.mediaType === 'VIDEO' ? 'Video' : 'Photo';
       const card = document.createElement('article');
-      card.className = 'reel';
+      card.className = 'reel instagram-card';
 
       const firstImage = Array.isArray(post.children)
         ? post.children.find(child => child?.mediaType === 'IMAGE') : undefined;
       const covers = [post.sizes?.medium?.mediaUrl, post.thumbnailUrl,
         !reel && post.mediaType === 'IMAGE' && post.mediaUrl,
         firstImage?.sizes?.medium?.mediaUrl, firstImage?.mediaUrl];
-      const cover = covers.find(value => {
-        if (typeof value !== 'string') return false;
-        try {
-          const url = new URL(value);
-          return url.protocol === 'https:' && !url.username && !url.password && !url.port;
-        } catch { return false; }
-      });
+      const cover = covers.map(mediaURL).find(Boolean);
+      const caption = [post.caption, post.prunedCaption].find(value => typeof value === 'string' && value.trim())?.trim() || '';
+      const slides = album && Array.isArray(post.children) ? post.children.map(mediaItem) : [mediaItem(post)];
+      const fullSlides = slides.length && slides.every(Boolean) ? slides : [];
       if (cover) {
         const poster = document.createElement('div');
-        poster.className = reel ? 'poster' : 'poster instagram-photo';
+        poster.className = 'instagram-cover';
         const image = document.createElement('img');
         image.src = cover;
         const alt = post.altText || firstImage?.altText;
@@ -163,7 +250,6 @@ async function loadLatestInstagramPosts() {
       const body = document.createElement('div');
       body.className = 'reel-body';
       const title = document.createElement('h3');
-      const caption = typeof post.prunedCaption === 'string' ? post.prunedCaption : post.caption;
       const firstLine = typeof caption === 'string' ? caption.split(/\r?\n/).find(line => line.trim())?.trim() : '';
       const characters = Array.from(firstLine || '');
       title.textContent = characters.length > 100
@@ -171,15 +257,25 @@ async function loadLatestInstagramPosts() {
         : firstLine || 'CircuitScope ' + type.toLowerCase();
 
       const link = document.createElement('a');
-      link.className = 'post-link';
+      link.className = 'channel-button instagram-action';
       link.href = post.permalink.split(/[?#]/)[0];
       link.dataset.platformPost = permalink[1];
-      link.textContent = reel ? 'Watch Reel' : album ? 'View carousel' : 'View photo';
+      link.textContent = reel ? 'Watch Reel' : album ? 'View full carousel' : type === 'Video' ? 'Play video' : 'View full photo';
       link.setAttribute('aria-label', link.textContent + ': ' + title.textContent);
       const label = document.createElement('p');
       label.className = 'eyebrow instagram-kind';
       label.textContent = type;
-      body.append(label, title, link);
+      body.append(label, title);
+      if (caption && caption !== title.textContent) {
+        const preview = document.createElement('p');
+        const rest = caption.startsWith(firstLine || '') ? caption.slice(firstLine?.length || 0).trim() : caption;
+        const previewChars = Array.from(rest);
+        preview.className = 'instagram-preview';
+        preview.textContent = previewChars.length > 180 ? previewChars.slice(0, 180).join('').trimEnd() + '…' : rest;
+        if (rest) body.append(preview);
+      }
+      feedMedia.set(link, {label:title.textContent, caption, slides:fullSlides});
+      body.append(link);
       card.append(body);
       grid.append(card);
     }
@@ -187,13 +283,13 @@ async function loadLatestInstagramPosts() {
     if (displayed.size) {
       section.append(heading, grid);
       library.after(section);
-      document.querySelector('#feed-status').textContent = 'Browse the field notes below and find the latest Instagram posts further down, or visit';
+      document.querySelector('#feed-status').textContent = 'Browse the field notes below. The latest Instagram posts are just after them.';
     } else {
-      document.querySelector('#feed-status').textContent = 'Read the field notes below. For more, visit';
+      document.querySelector('#feed-status').textContent = 'Browse the field notes below.';
     }
   } catch (error) {
     console.warn('CircuitScope Instagram feed unavailable', error);
-    document.querySelector('#feed-status').textContent = 'Read the field notes below. For more, visit';
+    document.querySelector('#feed-status').textContent = 'Browse the field notes below.';
   } finally {
     clearTimeout(timer);
   }

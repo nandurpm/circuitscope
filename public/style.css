@@ -411,25 +411,17 @@ dialog:not([open]) { display: none; }
 }
 
 /* Original wordmark and electronics detail are part of the content, not an overlay. */
-.home .brand-text {
-  display: inline-flex;
-  min-height: 44px;
+.header-signature {
+  display: flex;
   align-items: center;
   flex: 0 0 auto;
-  color: var(--ink);
-  font-weight: 800;
-  font-size: clamp(.93rem,2.6vw,1.25rem);
-  letter-spacing: -.035em;
-  text-decoration: none;
+  gap: clamp(.2rem,.6vw,.55rem);
 }
-.home .brand-text:hover { color: var(--accent); }
-.hero-signature {
-  display: grid;
-  grid-template-columns: minmax(0,21rem) minmax(2.5rem,6rem);
-  align-items: center;
-  gap: clamp(.25rem,1vw,.65rem);
-  width: min(100%,27.65rem);
-  margin-bottom: clamp(.75rem,1.45vw,1.35rem);
+.header-signature .signature-wordmark { width: clamp(7.25rem,26vw,11.75rem); }
+.header-signature .signature-wordmark a { display: flex; align-items: center; min-height: 44px; }
+.header-signature .signature-circuit { width: clamp(1.5rem,5vw,3.25rem); }
+@media (max-width: 25rem) {
+  .header-signature .signature-wordmark { width: 7.25rem; }
 }
 .hero-tagline {
   font: 500 clamp(1.55rem,2.8vw + .4rem,4.25rem)/1.06 Georgia,"Times New Roman",serif;
@@ -440,7 +432,7 @@ dialog:not([open]) { display: none; }
 .signature-wordmark { position: relative; isolation: isolate; min-width: 0; }
 .signature-wordmark img { display: block; width: 100%; height: auto; }
 :root:is([data-theme="night"],[data-theme="midnight"]) .signature-wordmark {
-  padding: .36rem .52rem;
+  padding: .05rem .28rem;
   border-radius: .55rem;
   background: linear-gradient(115deg,#fffaf5 52%,#f6e6d8);
 }
@@ -460,12 +452,6 @@ dialog:not([open]) { display: none; }
 .signature-part,.signature-node { stroke: var(--accent); stroke-width: 2; }
 .signature-part { transform-box: fill-box; transform-origin: center; }
 .signature-node { fill: var(--surface); }
-@media (max-width: 47.999rem) {
-  .hero-signature { width: min(100%,21rem); }
-}
-@media (min-width: 38rem) and (max-width: 47.999rem) and (max-height: 33rem) and (orientation: landscape) {
-  .hero-signature { width: min(100%,15rem); margin-bottom: .6rem; }
-}
 @media (max-width: 23rem) {
   .home .top nav { gap: .6rem; }
 }

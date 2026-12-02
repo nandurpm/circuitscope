@@ -6,7 +6,8 @@ The deployed site is not modified by this branch. Base: fd9bf1c. Cloudflare Page
 - [x] Record the 360 raw inventory slots in 14 base categories; retain category mappings and separately track ESP32-S3 N16R8; record VVVF Drive as a VFD alias rather than a second page.
 - [x] Separate research inventory, audited profiles, generated static HTML and small interaction modules. Do not expose the inventory as placeholder profiles.
 - [x] Ship the initial component catalog and individual stable URLs, bilingual starters, real photographs with attribution, and manufacturer references.
-- [x] Add instant search, category/subcategory/level, alphabetical order, grid/list, bookmarks, recent topics and two/three-way comparison. The first predefined comparison is RCCB vs RCBO.
+- [x] Add instant search, category/subcategory/level, alphabetical order, grid/list, bookmarks, recent topics and two/three-way comparison. Preset comparisons: RCCB vs RCBO, Inductor vs Transformer, BJT vs MOSFET vs regulator, and Diode vs Zener.
+- [x] Expand the catalogue to 13 profiles using distinct photographs and test explicit image license links.
 - [ ] Remaining component profiles, linked references, coverage review and additional categories. Keep separate counts for inventory slots, completed profiles and verified images. Expand to additional photo angles as suitable licenses permit.
 - [ ] Expand photo viewer to multi-image galleries and swipe navigation when profiles have multiple approved images.
 - [ ] Expand predefined comparisons, ratings, symbols, diagrams, vetted links to existing CircuitScope videos and worked examples.

@@ -7,6 +7,14 @@ const inventory = JSON.parse(get('data/component-inventory.json'));
 assert.equal(inventory.categories.length,14);
 assert.equal(inventory.categories.reduce((n,c)=>n+c.topics.length,0),360);
 assert.equal(new Set(rows.map(x=>x.id)).size,rows.length);
+const expectedLicenses = new Map([
+ ['Public domain','https://creativecommons.org/publicdomain/mark/1.0/'],
+ ['CC0 1.0','https://creativecommons.org/publicdomain/zero/1.0/'],
+ ['CC BY 2.0','https://creativecommons.org/licenses/by/2.0/'],
+]);
+const expectedZener = rows.find(r=>r.id==='zener-diode');
+assert.deepEqual(expectedZener?.photo.license,['CC BY 2.0','https://creativecommons.org/licenses/by/2.0/']);
+assert.match(expectedZener.photo.credit,/Windell Oskay/);
 const index=get('public/components/index.html');
 const sitemap=get('public/sitemap.xml');
 for(const r of rows){
@@ -16,6 +24,9 @@ for(const r of rows){
  assert.match(r.ref[1],/^https:\/\//);
  assert.match(r.photo.url,/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
  assert.ok(r.photo.credit&&r.photo.license.length===2&&r.photo.alt);
+ assert.ok(expectedLicenses.has(r.photo.license[0]),r.id);
+ assert.equal(r.photo.license[1],expectedLicenses.get(r.photo.license[0]),r.id);
+ assert.ok(get('public/components/'+r.id+'/index.html').includes('href="'+r.photo.license[1]+'"'),r.id);
  for(const sign of ['','-card'])assert.ok(exists('public/components/photos/'+r.id+sign+'.webp'));
  assert.ok(index.includes('href="/components/'+r.id+'/'));
  assert.ok(sitemap.includes('/components/'+r.id+'/</loc>'));

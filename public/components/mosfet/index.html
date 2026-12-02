@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOSFET | CircuitScope</title><meta name="description" content="Uses gate-to-source voltage to control current through a channel.">
+<link rel="canonical" href="https://circuitscope.pages.dev/components/mosfet/">
+<meta property="og:type" content="article"><meta property="og:title" content="MOSFET | CircuitScope"><meta property="og:description" content="Uses gate-to-source voltage to control current through a channel."><meta property="og:image" content="https://circuitscope.pages.dev/components/photos/mosfet.webp"><meta property="og:url" content="https://circuitscope.pages.dev/components/mosfet/">
+<link rel="icon" href="/favicon.ico"><script src="/theme.js?v=ist-edition-2"></script><link rel="stylesheet" href="/style.css?v=component-nav-1"><link rel="stylesheet" href="/components/library.css">
+<script type="module" src="/components/detail.mjs"></script></head><body class="home component-library"><a class="skip" href="#library-content">Skip to content</a><header class="shell top"><div class="header-signature">
+  <div class="signature-wordmark"><a href="/" aria-label="CircuitScope"><img src="/media/brand/circuitscope-logo.webp" width="560" height="149" alt="CircuitScope"></a></div>
+  <svg class="signature-circuit" viewBox="0 0 124 58" fill="none" aria-hidden="true" focusable="false">
+    <path class="signature-route" d="M3 29h12l10-13h12m-12 13 10 13h12m31-26h12l11 13h19M89 42l12-13" pathLength="100"/>
+    <g class="signature-part signature-resistor">
+      <path d="M37 16h5l4-6 6 12 6-12 6 12 5-6h9"/>
+    </g>
+    <g class="signature-part signature-capacitor">
+      <path d="M47 42h9m0-7v14m6-14v14m0-7h8"/>
+    </g>
+    <g class="signature-part signature-chip">
+      <rect x="72" y="35" width="17" height="14" rx="3"/>
+      <path d="M77 32v3m7-3v3m-7 14v3m7-3v3"/>
+    </g>
+    <circle class="signature-node" cx="120" cy="29" r="3"/>
+  </svg>
+</div><nav aria-label="Main"><a href="/#explore">Field guide</a><a href="/components/">Component Library</a><a href="/electro/">ELECTRO Lab</a><a href="https://www.instagram.com/circuitscope.tech/" rel="me">Instagram</a><a href="/#about">About</a></nav><span class="lang"><span lang="ta">தமிழ்</span> · English subtitles</span></header>
+<main class="shell encyclopedia" id="library-content" tabindex="-1">
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/components/">Component Library</a> / <span aria-current="page">MOSFET</span></nav>
+<article data-component-id="mosfet" data-component-name="MOSFET">
+<div class="detail-hero"><div><p class="eyebrow">Electronic Components · Intermediate</p><h1>MOSFET</h1><p class="lead">Uses gate-to-source voltage to control current through a channel.</p><p lang="ta">கேட் மற்றும் சோர்ஸ் முனைகளுக்கிடையிலான மின்னழுத்தம், டிரெயின் வழியாகப் பாயும் மின்னோட்டத்தைக் கட்டுப்படுத்தும். கேட் திரெஷோல்டை அடைந்தால் மட்டும் மாஸ்ஃபெட் முழுமையாக இயங்கிவிட்டது என்று அர்த்தமில்லை.</p><p class="detail-use"><strong>Typical use:</strong> Switching power supplies, motor drivers and low-voltage load control.</p></div>
+<figure><a id="photo-open" class="detail-photo" href="/components/photos/mosfet.webp" aria-label="Enlarge photograph: MOSFET"><img src="/components/photos/mosfet.webp" alt="IRF630 N-channel MOSFET in a black TO-220 case with metal mounting tab and three leads"></a><figcaption>Real photograph · Evan-Amos · <a href="https://commons.wikimedia.org/wiki/File:Electronic-Component-Through-Hole-Transistor.jpg">Original</a> · <a href="https://creativecommons.org/publicdomain/mark/1.0/">Public domain</a> · Resized and converted to WebP.</figcaption></figure></div>
+<div class="detail-sections"><section><h2>Identify it</h2><p>The IRF630 in the photo is an N-channel power MOSFET. A TO-220 outline also appears on voltage regulators and other parts; match the markings and exact package variant before identifying terminals.</p></section>
+<section><h2>How it works</h2><p>An electric field at the insulated gate changes the channel conductivity. Steady DC gate current is normally very small, but the driver must charge and discharge the gate during transitions.</p><details><summary>Selection checks and limitations</summary><p>Check VDS, RDS(on) at the actual gate drive, maximum VGS, gate charge, safe operating area and thermal conditions.</p><p>Threshold voltage is measured at small current and does not guarantee low on-resistance. Switching and conduction both generate heat.</p></details></section>
+<section class="safe-note"><h2>Safe learning</h2><p>An insulated gate is sensitive to static discharge. Use a low-energy test circuit and never assume a pinout from the mounting tab.</p></section>
+<section><h2>References &amp; related topics</h2><ul><li><a href="https://www.st.com/resource/en/datasheet/irf630.pdf">STMicroelectronics: IRF630 datasheet; see its package drawing</a></li><li><a href="/components/bjt/">Bipolar junction transistor (BJT)</a></li><li><a href="/components/diode/">Diode</a></li><li><a href="/components/voltage-regulator/">Voltage regulator</a></li></ul></section></div>
+</article>
+<dialog id="photo-dialog" aria-labelledby="photo-title"><div class="player-head"><h2 id="photo-title">Component photograph</h2><form method="dialog"><button aria-label="Close photograph">×</button></form></div><div class="photo-tools"><button type="button" id="photo-zoom" aria-pressed="false">Zoom in</button><a href="/components/photos/mosfet.webp">Open full image</a></div><div id="zoom-area" class="zoom-area" tabindex="0" aria-label="Photograph viewing area"></div></dialog></main>
+<footer class="shell footer"><p>Real components. Tamil and English explanations.</p><nav aria-label="Related sections"><a href="/">CircuitScope</a> · <a href="/electro/">ELECTRO Lab</a></nav></footer></body></html>

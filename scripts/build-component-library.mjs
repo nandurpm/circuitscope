@@ -45,7 +45,7 @@ write('public/components/index.html',shell('', 'Electrical & Electronics Encyclo
 <label class="saved-only"><input id="saved-only" type="checkbox"> Bookmarked only</label><button type="reset">Reset filters</button>
 </form>
 <div class="catalog-status"><p id="results" role="status"></p><p id="bookmark-status" role="status"></p></div>
-<div id="compare-controls" class="compare-controls" hidden><button id="compare-open" type="button" disabled>Compare (0/3)</button><button id="compare-preset" type="button">RCCB vs RCBO</button><button id="compare-reset" type="button" disabled>Clear comparison</button><p id="compare-status" role="status"></p></div>
+<div id="compare-controls" class="compare-controls" hidden><button id="compare-open" type="button" disabled>Compare (0/3)</button><button type="button" data-compare-preset="rccb rcbo">RCCB vs RCBO</button><button type="button" data-compare-preset="inductor transformer">Inductor vs Transformer</button><button type="button" data-compare-preset="bjt mosfet voltage-regulator">BJT vs MOSFET vs regulator</button><button type="button" data-compare-preset="diode zener-diode">Diode vs Zener</button><button id="compare-reset" type="button" disabled>Clear comparison</button><p id="compare-status" role="status"></p></div>
 <div class="component-grid" id="component-grid">${rows.map(card).join('\n')}</div>
 <section id="recent-section" hidden><h2>Recently viewed</h2><ul id="recent-list"></ul></section>
 </section>

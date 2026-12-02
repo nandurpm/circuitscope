@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voltage regulator | CircuitScope</title><meta name="description" content="Keeps the output voltage near a target when the input or load changes within specified limits.">
+<link rel="canonical" href="https://circuitscope.pages.dev/components/voltage-regulator/">
+<meta property="og:type" content="article"><meta property="og:title" content="Voltage regulator | CircuitScope"><meta property="og:description" content="Keeps the output voltage near a target when the input or load changes within specified limits."><meta property="og:image" content="https://circuitscope.pages.dev/components/photos/voltage-regulator.webp"><meta property="og:url" content="https://circuitscope.pages.dev/components/voltage-regulator/">
+<link rel="icon" href="/favicon.ico"><script src="/theme.js?v=ist-edition-2"></script><link rel="stylesheet" href="/style.css?v=component-nav-1"><link rel="stylesheet" href="/components/library.css">
+<script type="module" src="/components/detail.mjs"></script></head><body class="home component-library"><a class="skip" href="#library-content">Skip to content</a><header class="shell top"><div class="header-signature">
+  <div class="signature-wordmark"><a href="/" aria-label="CircuitScope"><img src="/media/brand/circuitscope-logo.webp" width="560" height="149" alt="CircuitScope"></a></div>
+  <svg class="signature-circuit" viewBox="0 0 124 58" fill="none" aria-hidden="true" focusable="false">
+    <path class="signature-route" d="M3 29h12l10-13h12m-12 13 10 13h12m31-26h12l11 13h19M89 42l12-13" pathLength="100"/>
+    <g class="signature-part signature-resistor">
+      <path d="M37 16h5l4-6 6 12 6-12 6 12 5-6h9"/>
+    </g>
+    <g class="signature-part signature-capacitor">
+      <path d="M47 42h9m0-7v14m6-14v14m0-7h8"/>
+    </g>
+    <g class="signature-part signature-chip">
+      <rect x="72" y="35" width="17" height="14" rx="3"/>
+      <path d="M77 32v3m7-3v3m-7 14v3m7-3v3"/>
+    </g>
+    <circle class="signature-node" cx="120" cy="29" r="3"/>
+  </svg>
+</div><nav aria-label="Main"><a href="/#explore">Field guide</a><a href="/components/">Component Library</a><a href="/electro/">ELECTRO Lab</a><a href="https://www.instagram.com/circuitscope.tech/" rel="me">Instagram</a><a href="/#about">About</a></nav><span class="lang"><span lang="ta">தமிழ்</span> · English subtitles</span></header>
+<main class="shell encyclopedia" id="library-content" tabindex="-1">
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/components/">Component Library</a> / <span aria-current="page">Voltage Regulator</span></nav>
+<article data-component-id="voltage-regulator" data-component-name="Voltage regulator">
+<div class="detail-hero"><div><p class="eyebrow">Electronic Components · Beginner</p><h1>Voltage regulator</h1><p class="lead">Keeps the output voltage near a target when the input or load changes within specified limits.</p><p lang="ta">உள்ளீட்டு மின்னழுத்தம் அல்லது சுமை மாறினாலும், குறிப்பிட்ட வரம்புக்குள் வெளியீட்டு மின்னழுத்தத்தைச் சீராக வைத்திருப்பதே ரெகுலேட்டரின் வேலை.</p><p class="detail-use"><strong>Typical use:</strong> Powering logic, sensors and other circuits from a stable supply rail.</p></div>
+<figure><a id="photo-open" class="detail-photo" href="/components/photos/voltage-regulator.webp" aria-label="Enlarge photograph: Voltage regulator"><img src="/components/photos/voltage-regulator.webp" alt="TS7805-marked fixed positive linear voltage regulator with three pins in an insulated-tab package"></a><figcaption>Real photograph · Anonimski · <a href="https://commons.wikimedia.org/wiki/File:TS7805_voltage_regulator.JPG">Original</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a> · Resized and converted to WebP.</figcaption></figure></div>
+<div class="detail-sections"><section><h2>Identify it</h2><p>The pictured TS7805 is a fixed positive linear regulator, not a MOSFET. The outline and three leads are not enough to identify the part. Look up input, common and output for the exact part.</p></section>
+<section><h2>How it works</h2><p>A linear regulator uses feedback and a pass element to control the output. A switching regulator uses a different energy-transfer method and may step down, step up or invert voltage depending on its topology.</p><details><summary>Selection checks and limitations</summary><p>Check voltage, load, headroom, dissipation, required capacitors and conditions. For a linear regulator, approximate heat loss under load is (Vin − Vout) × Iout, excluding quiescent losses.</p><p>Linear regulators do not boost voltage. Insufficient headroom can cause the output to fall, and excess input-to-output drop can overheat the device.</p></details></section>
+<section class="safe-note"><h2>Safe learning</h2><p>Work only with isolated low-voltage supplies for learning. Verify the pin diagram before applying power and allow hot components to cool.</p></section>
+<section><h2>References &amp; related topics</h2><ul><li><a href="https://www.st.com/resource/en/datasheet/l78.pdf">STMicroelectronics: L78 positive linear regulator family (separate example)</a></li><li><a href="/components/mosfet/">MOSFET</a></li><li><a href="/components/zener-diode/">Zener diode</a></li><li><a href="/components/transformer/">Transformer</a></li></ul></section></div>
+</article>
+<dialog id="photo-dialog" aria-labelledby="photo-title"><div class="player-head"><h2 id="photo-title">Component photograph</h2><form method="dialog"><button aria-label="Close photograph">×</button></form></div><div class="photo-tools"><button type="button" id="photo-zoom" aria-pressed="false">Zoom in</button><a href="/components/photos/voltage-regulator.webp">Open full image</a></div><div id="zoom-area" class="zoom-area" tabindex="0" aria-label="Photograph viewing area"></div></dialog></main>
+<footer class="shell footer"><p>Real components. Tamil and English explanations.</p><nav aria-label="Related sections"><a href="/">CircuitScope</a> · <a href="/electro/">ELECTRO Lab</a></nav></footer></body></html>

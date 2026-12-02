@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCB Identification Lab | CircuitScope</title>
+<meta name="description" content="Identify parts on a real Arduino Uno R3 printed circuit board, compare through-hole and surface-mount parts, and check what you learned.">
+<link rel="canonical" href="https://circuitscope.pages.dev/electro/pcb/">
+<link rel="icon" href="/favicon.ico"><script src="/theme.js?v=ist-edition-2"></script>
+<link rel="stylesheet" href="/style.css?v=component-nav-1"><link rel="stylesheet" href="pcb.css">
+<script type="module" src="pcb.mjs"></script>
+</head>
+<body class="home">
+<a class="skip" href="#pcb-content">Skip to PCB lab</a>
+<header class="shell top"><div class="header-signature">
+  <div class="signature-wordmark"><a href="/" aria-label="CircuitScope"><img src="/media/brand/circuitscope-logo.webp" width="560" height="149" alt="CircuitScope"></a></div>
+  <svg class="signature-circuit" viewBox="0 0 124 58" fill="none" aria-hidden="true" focusable="false">
+    <path class="signature-route" d="M3 29h12l10-13h12m-12 13 10 13h12m31-26h12l11 13h19M89 42l12-13" pathLength="100"/>
+    <g class="signature-part signature-resistor">
+      <path d="M37 16h5l4-6 6 12 6-12 6 12 5-6h9"/>
+    </g>
+    <g class="signature-part signature-capacitor">
+      <path d="M47 42h9m0-7v14m6-14v14m0-7h8"/>
+    </g>
+    <g class="signature-part signature-chip">
+      <rect x="72" y="35" width="17" height="14" rx="3"/>
+      <path d="M77 32v3m7-3v3m-7 14v3m7-3v3"/>
+    </g>
+    <circle class="signature-node" cx="120" cy="29" r="3"/>
+  </svg>
+</div><nav aria-label="Main"><a href="/#explore">Field guide</a><a href="/components/">Component Library</a><a href="/electro/">ELECTRO Lab</a><a href="https://www.instagram.com/circuitscope.tech/" rel="me">Instagram</a><a href="/#about">About</a></nav><span class="lang"><span lang="ta">தமிழ்</span> · English subtitles</span></header>
+<main class="shell pcb-lab" id="pcb-content" tabindex="-1">
+<p class="eyebrow">ELECTRO LAB / VISUAL INSPECTION</p>
+<h1>PCB Identification Lab</h1>
+<p class="lead">Find six parts on a real Arduino UNO R3, then check what a photograph can and can’t tell you.</p>
+<p lang="ta">உண்மையான Arduino UNO R3 பலகையில் ஆறு கூறுகளை அடையாளம் காணுங்கள். படத்தில் தெரியும் அடையாளங்களையும், படத்தை மட்டும் வைத்து முடிவு செய்ய முடியாதவற்றையும் வேறுபடுத்துங்கள்.</p>
+<p class="pcb-notice"><strong>Visual exercise only.</strong> If using a training board, disconnect its power and cables. This image is not a fault diagnosis or a solder-joint acceptance check.</p>
+<section aria-labelledby="board-title">
+<h2 id="board-title">Explore the board</h2>
+<p>Choose a numbered marker or its matching entry below.</p>
+<div class="pcb-layout">
+<figure>
+<div class="pcb-photo">
+<img src="uno-r3.webp" width="1400" height="972" fetchpriority="high" alt="Component side of a through-hole Arduino UNO R3; USB connector at left and main DIP microcontroller at lower right.">
+<a class="pcb-marker" style="--x:22.5%;--y:13.3%" href="#part-1" aria-label="1. Reset push button">1</a>
+<a class="pcb-marker" style="--x:13%;--y:27%" href="#part-2" aria-label="2. USB Type-B connector">2</a>
+<a class="pcb-marker" style="--x:37.8%;--y:37.3%" href="#part-3" aria-label="3. Surface-mount USB-interface IC">3</a>
+<a class="pcb-marker" style="--x:66%;--y:67.1%" href="#part-4" aria-label="4. Through-hole main microcontroller">4</a>
+<a class="pcb-marker" style="--x:35.3%;--y:80.5%" href="#part-5" aria-label="5. Polarized electrolytic capacitors">5</a>
+<a class="pcb-marker" style="--x:89.4%;--y:48.1%" href="#part-6" aria-label="6. Main ICSP header">6</a>
+</div>
+<figcaption><a href="uno-r3.webp">Open the full photograph</a> · <a href="https://commons.wikimedia.org/wiki/File:Arduino_Uno_Rev3_with_Atmega328P.jpg">Original photograph by HonCode</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a> · Cropped, resized and converted to WebP.</figcaption>
+</figure>
+<div class="pcb-parts" aria-label="Component observations"><details id="part-1"><summary>1. Reset push button</summary><p>The small push button at the upper left requests a reset. Do not mistake it for a power switch.</p><p lang="ta">மேல் இடதுபுறப் பொத்தான் மைக்ரோகண்ட்ரோலரை மீட்டமைக்கிறது; அது மின் சுவிட்ச் அல்ல.</p></details>
+<details id="part-2"><summary>2. USB Type-B connector</summary><p>The large metal connector is the USB port. The metal shell and the small signal contacts serve different roles. Inspect the shell and mounting points separately.</p><p lang="ta">பெரிய உலோக இணைப்பி USB போர்ட். அதன் உலோக உறையும் சிக்னல் முனைகளும் வெவ்வேறு பணிகளைச் செய்கின்றன.</p></details>
+<details id="part-3"><summary>3. Surface-mount USB-interface IC</summary><p>The small square ATmega16U2 handles the USB interface. Its terminals solder to surface pads; it is not the main sketch processor.</p><p lang="ta">சிறிய சதுர ATmega16U2 USB தொடர்பைக் கையாளுகிறது. அதன் முனைகள் பலகையின் மேற்பரப்புப் பேட்களில் சால்டர் செய்யப்பட்டுள்ளன.</p></details>
+<details id="part-4"><summary>4. Through-hole main microcontroller</summary><p>The long ATmega328P DIP package sits in a socket. Its leads enter the socket, whose pins pass through the PCB. For pin 1, confirm the intended package notch or dot against the datasheet; not every circular mold mark is a pin marker.</p><p lang="ta">நீளமான ATmega328P சாக்கெட்டில் பொருத்தப்பட்டுள்ளது. அதன் முதல் முனையை அறிய, குறியையும் தரவுத்தாளையும் சரிபார்க்கவும்.</p></details>
+<details id="part-5"><summary>5. Polarized electrolytic capacitors</summary><p>These cylindrical capacitors are polarized. On an actual inspection compare both the part marking and the board documentation. Do not infer polarity from the score lines on top.</p><p lang="ta">இந்த உருளை வடிவ மின்தேக்கிகளுக்குத் துருவம் உண்டு. கூறின் அடையாளத்தையும் பலகை ஆவணத்தையும் ஒப்பிடுங்கள்.</p></details>
+<details id="part-6"><summary>6. Main ICSP header</summary><p>This six-pin header near the main MCU is its programming header; the board has another header for the USB interface. Use the official schematic to confirm which header belongs to which device.</p><p lang="ta">இந்த ஆறு முனை ICSP இணைப்பி முதன்மை மைக்ரோகண்ட்ரோலருக்கானது; USB சிப்பிற்கு வேறு இணைப்பி உள்ளது.</p></details></div>
+</div>
+</section>
+<section aria-labelledby="inspection-title">
+<h2 id="inspection-title">What to record</h2>
+<ol><li>Record the board revision and which side you can see.</li><li>Separate what you can identify from what you can’t verify. For example, the DIP package and the SMD IC are visible; most underside solder joints are not.</li><li>Use the schematic or assembly drawing to confirm designators. Prefixes such as R, C and U often denote a resistor, capacitor and integrated circuit, but conventions and numbering differ.</li></ol>
+<p>Where a footprint is empty, orientation looks unusual, or a pad seems damaged, record the observation and compare it with a known-good board or assembly drawing before calling it a defect.</p>
+<p>References: <a href="https://docs.arduino.cc/hardware/uno-rev3/">Arduino UNO R3 documentation</a> · <a href="https://docs.arduino.cc/resources/schematics/A000066-schematics.pdf">Official schematic (PDF)</a>.</p>
+</section>
+<section aria-labelledby="quiz-title"><h2 id="quiz-title">Check your observations</h2>
+<form id="pcb-quiz"><fieldset><legend>1. Which component is the main sketch processor on this board?</legend><label><input type="radio" name="q1" value="0" required> The square USB-interface IC</label><label><input type="radio" name="q1" value="1" required data-correct> The long ATmega328P DIP</label><label><input type="radio" name="q1" value="2" required> The metal USB connector</label></fieldset>
+<fieldset><legend>2. What is the best way to identify pin 1 on an unfamiliar IC?</legend><label><input type="radio" name="q2" value="0" required data-correct> Compare the intended package mark with the exact datasheet</label><label><input type="radio" name="q2" value="1" required> Use the largest circular mark</label><label><input type="radio" name="q2" value="2" required> Assume the closest pin to the USB port</label></fieldset>
+<fieldset><legend>3. What can this top-side photo prove about underside solder joints?</legend><label><input type="radio" name="q3" value="0" required> Every joint is sound</label><label><input type="radio" name="q3" value="1" required> All through-hole joints are broken</label><label><input type="radio" name="q3" value="2" required data-correct> It cannot prove the condition of joints that are not visible</label></fieldset><div class="pcb-quiz-actions" hidden><button type="submit" class="primary">Check answers</button><button type="reset" class="channel-button">Reset answers</button></div><p id="pcb-score" role="status"></p></form>
+<details id="pcb-answers"><summary>Read the answer explanations</summary><ol><li>The ATmega328P runs the sketch; the smaller ATmega16U2 handles the USB interface.</li>
+<li>Match the manufacturer’s package drawing to the intended orientation mark.</li>
+<li>Record visual evidence that is actually visible. An underside joint needs its own inspection.</li></ol></details>
+</section>
+</main>
+<footer class="shell footer"><a href="/electro/">Back to ELECTRO Lab</a> · <a href="/components/">Component Library</a></footer>
+</body></html>

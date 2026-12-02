@@ -23,7 +23,8 @@ The deployed site is not modified by this branch. Base: fd9bf1c. Cloudflare Page
 - [ ] Expand photo viewer to multi-image galleries and swipe navigation when profiles have multiple approved images.
 - [ ] Expand predefined comparisons, ratings, symbols, diagrams, vetted links to existing CircuitScope videos and worked examples.
 - [ ] Audit existing ELECTRO Lab features and add checked calculators, virtual instruments and a properly modelled circuit simulator without breaking the current lab.
-- [ ] Add industrial training, PCB identification, experiments and quizzes as separate tested stages.
+- [x] Ship the first PCB identification exercise with a real board, six hotspots, bilingual observations and a three-question check.
+- [ ] Extend PCB inspection with vetted defect photographs and fault quizzes; add industrial training experiments.
 - [ ] Review representative content across all categories, accessibility and performance; measure Lighthouse if available.
 - [ ] Assemble review PR, obtain production approval, test the resulting Cloudflare deployment.
 

@@ -1,8 +1,22 @@
 import * as engine from './engine.mjs';
 const $=id=>document.getElementById(id);
 const raw='https://raw.githubusercontent.com/nandurpm/electro/bc4b161dad7aeeacef7ed95c31f8cdccb1a21a2f/app/src/main/assets/';
-const ui={nav:$('lab-nav'),list:$('lab-items'),search:$('lab-search'),status:$('lab-status'),detail:$('lab-detail')};
+const ui={nav:$('lab-nav'),list:$('lab-items'),search:$('lab-search'),status:$('lab-status'),detail:$('lab-detail'),listTitle:$('lab-list-title')};
 const sections=['Tools','Learn','Pinouts','Resources','Parts','Components','Saved'];
+const sectionLabels={Tools:'Calculators',Learn:'Lessons',Pinouts:'Pinouts',Resources:'References',Parts:'Parts',Components:'Components',Saved:'Saved'};
+const popularIds=['c4','c1','c13','c7','c21','c17'];
+const beginnerIds=['c4','c1','c7','c13'];
+const descriptions={
+ c1:'Read resistor bands and calculate resistance.',
+ c4:'Find voltage, current, resistance, or power.',
+ c7:'Calculate the output from two resistors.',
+ c13:'Choose a safe resistor for an LED.',
+ c17:'Estimate how long a battery can power a load.',
+ c21:'Work out watts, volts, amps, or resistance.',
+ c24:'Search the formulas behind the calculators.',
+ p1:'Identify USB pins before connecting a cable.',
+ m1:'Search component specifications and families.'
+};
 let entries=[],section='Tools',active='',attempt=0,lang='en';
 const dataCache=new Map();
 const state=(()=>{try{const s=JSON.parse(localStorage.getItem('cs-electro-lab-v1'));return s?.saved&&s?.inputs&&Array.isArray(s.recent)&&Array.isArray(s.snapshots)?s:{saved:{},inputs:{},recent:[],snapshots:[]}}catch{return {saved:{},inputs:{},recent:[],snapshots:[]}}})();
@@ -12,16 +26,30 @@ function button(label,parent,f,attrs={}){const b=el('button',label,{type:'button
 function safeLink(url,title,parent){try{const u=new URL(url);if(u.protocol==='https:')el('a',title,{href:u.href},parent)}catch{}}
 function normalization(x){return String(x).normalize('NFC').toLocaleLowerCase().trim()}
 async function json(path){if(!dataCache.has(path)){const task=fetch(path,{signal:AbortSignal.timeout(16000)}).then(r=>{if(!r.ok)throw Error('Could not load resource');return r.json()}).catch(e=>{dataCache.delete(path);throw e});dataCache.set(path,task)}return dataCache.get(path)}
-const navButtons=sections.map(s=>button(s,ui.nav,()=>switchSection(s)));
-function switchSection(s,clear=true){section=s;if(clear)ui.search.value='';navButtons.forEach((b,i)=>b.setAttribute('aria-pressed',sections[i]===s));displayList()}
+const navButtons=sections.map(s=>button(sectionLabels[s],ui.nav,()=>switchSection(s)));
+ function toolDescription(e){return descriptions[e.id]||e.description||(e.group==='Learn'?'Short lesson with examples and Tamil support.':e.group==='Pinouts'?'Connector reference with orientation notes.':e.group==='Components'?'Component overview, uses, and testing notes.':e.group==='Resources'?'Quick reference table for everyday work.':e.group==='Parts'?'Offline part and specification database.':'Practical electronics calculation tool.')}
+function toolButton(e,parent,className='tool-list-button'){
+ const b=el('button',null,{type:'button',class:className,'aria-current':e.id===active?'true':'false'},parent);
+ el('span',e.title,{class:'tool-title'},b);el('span',toolDescription(e),{class:'tool-description'},b);el('span',sectionLabels[e.group]||e.group,{class:'tool-meta'},b);
+ b.addEventListener('click',()=>open(e,true));return b;
+}
+function switchSection(s,clear=true){section=s;if(clear)ui.search.value='';active='';attempt++;navButtons.forEach((b,i)=>b.setAttribute('aria-pressed',sections[i]===s));displayList();if(entries.length)showHome()}
 function displayList(){
  const q=normalization(ui.search.value).split(/\s+/u).filter(Boolean);
- const filtered=entries.filter(e=>(section==='Saved'?state.saved[e.id]:e.group===section)&&q.every(w=>normalization(e.title+' '+(e.keywords||'')).includes(w)));
- ui.list.replaceChildren(); ui.status.textContent=filtered.length===1?'1 item':filtered.length+' items';
- filtered.forEach(e=>button(e.title,el('li',null,{},ui.list),()=>open(e,true),{'aria-current':e.id===active?'true':'false'}));
+ const filtered=entries.filter(e=>(section==='Saved'?state.saved[e.id]:e.group===section)&&q.every(w=>normalization(e.title+' '+(e.keywords||'')+' '+toolDescription(e)).includes(w)));
+ ui.list.replaceChildren();ui.listTitle.textContent=sectionLabels[section]||section;ui.status.textContent=filtered.length===1?'1 item':filtered.length+' items';
+ filtered.forEach(e=>toolButton(e,el('li',null,{},ui.list)));
  if(!filtered.length)el('li',section==='Saved'?'Bookmark a tool or reference to see it here.':'No matches. Try a shorter search.',{},ui.list);
 }
-function showHome(){ui.detail.replaceChildren();el('h2','Choose a tool or reference',{id:'detail-title'},ui.detail);el('p','Calculations stay in this browser. Bookmarks, recent items and saved results are stored on this device only.',{},ui.detail);if(state.recent.length){el('h3','Recent items',{},ui.detail);const recent=el('div',null,{class:'lab-actions'},ui.detail);state.recent.forEach(id=>{const e=entries.find(v=>v.id===id);if(e)button(e.title,recent,()=>open(e,true))})}if(state.snapshots.length){el('h3','Saved calculation results',{},ui.detail);state.snapshots.slice(0,8).forEach((s,i)=>{const d=el('details',null,{},ui.detail);el('summary',s.title,{},d);el('pre',s.text,{class:'lab-output'},d);button('Remove saved result',d,()=>{state.snapshots.splice(i,1);persist();showHome()})})}}
+function popularCard(e,parent){const card=el('div',null,{class:'lab-popular-card'},parent);el('h3',e.title,{},card);el('p',toolDescription(e),{},card);button('Open '+e.title,card,()=>open(e,true),{class:'lab-card-action'})}
+function showHome(){
+ ui.detail.replaceChildren();
+ const intro=el('div',null,{class:'lab-welcome'},ui.detail);el('p','YOUR NEXT STEP',{class:'lab-kicker'},intro);el('h2','Pick a starting point',{id:'detail-title'},intro);el('p','Choose a popular tool, follow the beginner path, or use the section list to explore the full ELECTRO library. Everything runs in this browser; no account is required.',{},intro);
+ const popular=el('section',null,{'aria-labelledby':'popular-title'},intro);el('h3','Popular tools',{id:'popular-title'},popular);const grid=el('div',null,{class:'lab-popular-grid'},popular);popularIds.map(id=>entries.find(e=>e.id===id)).filter(Boolean).forEach(e=>popularCard(e,grid));
+ const beginner=el('section',null,{'aria-labelledby':'beginner-title'},intro);el('h3','New to electronics? Start here',{id:'beginner-title'},beginner);el('p','A simple route from fundamentals to practical LED and circuit calculations.',{},beginner);const steps=el('ol',null,{class:'lab-step-list'},beginner);beginnerIds.map(id=>entries.find(e=>e.id===id)).filter(Boolean).forEach((e,i)=>{const li=el('li',null,{},steps);el('strong',String(i+1).padStart(2,'0')+' · '+e.title,{},li);button('Open',li,()=>open(e,true),{class:'lab-card-action'});});
+ if(state.recent.length){el('h3','Recent items',{},intro);const recent=el('div',null,{class:'lab-actions'},intro);state.recent.map(id=>entries.find(v=>v.id===id)).filter(Boolean).forEach(e=>button(e.title,recent,()=>open(e,true)))}
+ if(state.snapshots.length){el('h3','Saved calculation results',{},intro);state.snapshots.slice(0,8).forEach((s,i)=>{const d=el('details',null,{},intro);el('summary',s.title,{},d);el('pre',s.text,{class:'lab-output'},d);button('Remove saved result',d,()=>{state.snapshots.splice(i,1);persist();showHome()})})}
+}
 function actions(e){const row=el('div',null,{class:'lab-actions'},ui.detail);let b=button(state.saved[e.id]?'Bookmarked':'Bookmark',row,()=>{if(state.saved[e.id])delete state.saved[e.id];else state.saved[e.id]=true;persist();b.textContent=state.saved[e.id]?'Bookmarked':'Bookmark';b.setAttribute('aria-pressed',!!state.saved[e.id]);displayList()},{'aria-pressed':!!state.saved[e.id]});button('Lab overview',row,()=>{active='';attempt++;showHome();displayList()})}
 async function open(e,focus=false){
  const ticket=++attempt;active=e.id;state.recent=[e.id,...state.recent.filter(x=>x!==e.id)].slice(0,8);persist();displayList();
@@ -136,6 +164,7 @@ function meter(root){el('p','Virtual multimeter · simulation only',{class:'lab-
 function lesson(l,root){if(l.id==='multimeter')meter(root);const row=el('div',null,{class:'lab-actions'},root);const e=button('English',row,()=>switchLang('en'));const t=button('தமிழ்',row,()=>switchLang('ta'),{lang:'ta'});const body=el('div',null,{},root);function switchLang(code){lang=code; e.setAttribute('aria-pressed',lang==='en');t.setAttribute('aria-pressed',lang==='ta');body.replaceChildren();l.sections.forEach(([title,en,ta])=>{el('h3',title,{},body);el('p',lang==='ta'?ta:en,{lang},body)})}switchLang(lang);if(l.sources.length){el('h3','Sources',{},root);for(const url of l.sources){const p=el('p',null,{},root);safeLink(url,url,p)}}}
 async function init(){
  ui.search.addEventListener('input',displayList);
+ document.querySelectorAll('[data-lab-section]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();switchSection(link.dataset.labSection);document.querySelector('#lab-board')?.scrollIntoView({behavior:'smooth',block:'start'})}));
  try{
   const [reg,lessons]=await Promise.all([json('./registry.json'),json('./lessons.json')]);
   entries=reg.map(x=>({...x,type:x.screenType,group:{CALCULATORS:'Tools','PIN-OUTS':'Pinouts',RESOURCES:'Resources',PLUGINS:'Parts'}[x.tab]}));

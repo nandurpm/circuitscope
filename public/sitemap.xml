@@ -11,10 +11,12 @@
   <url><loc>https://circuitscope.pages.dev/components/capacitor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/fuse/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/diode/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/contactor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/relay/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/inductor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/ldr/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/led/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/push-button/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/mosfet/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/ntc-thermistor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/optocoupler/</loc></url>
@@ -23,6 +25,7 @@
   <url><loc>https://circuitscope.pages.dev/components/rcbo/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/resistor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/bridge-rectifier/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/toggle-switch/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/transformer/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/voltage-regulator/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/zener-diode/</loc></url>

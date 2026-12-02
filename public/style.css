@@ -318,7 +318,10 @@ dialog:not([open]) { display: none; }
 .home #explore,.home #about { scroll-margin-block-start: .8rem; }
 
 @media (min-width: 48rem) and (min-height: 32rem) {
-  .home .hero { min-block-size: calc(100svh - var(--header-height)); }
+  /* Let the opening fit its content instead of centering it in a full viewport. */
+  .home .hero {
+    padding-block: clamp(1.5rem,2.8vw,3.5rem) clamp(2rem,3.8vw,4.5rem);
+  }
   .home .instrument { width: min(100%,57rem,calc(105svh - 7rem)); }
 }
 @media (min-width: 48rem) {

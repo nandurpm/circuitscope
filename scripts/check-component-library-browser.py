@@ -1,0 +1,56 @@
+from playwright.sync_api import sync_playwright,expect
+from pathlib import Path
+from os import environ
+base=environ.get('CIRCUITSCOPE_TEST_URL','http://127.0.0.1:8824').rstrip('/')
+out=Path(environ['CIRCUITSCOPE_QA_SCREENSHOTS']) if environ.get('CIRCUITSCOPE_QA_SCREENSHOTS') else None
+if out: out.mkdir(parents=True,exist_ok=True)
+with sync_playwright() as p:
+  b=p.chromium.launch(executable_path=environ.get('CIRCUITSCOPE_TEST_CHROMIUM'),args=['--no-sandbox'])
+  page=b.new_page(viewport={'width':1440,'height':1050})
+  bad=[]
+  page.on('pageerror',lambda ex:bad.append(str(ex)))
+  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(7)
+  if out: page.screenshot(path=out/'component-library-desktop.png')
+  page.locator('#query').fill('மின்தடை');expect(page.locator('.component-card:visible')).to_have_count(1)
+  page.locator('#query').fill('RCD');expect(page.locator('.component-card:visible')).to_have_count(2)
+  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(7)
+  page.locator('#category').select_option('3');expect(page.locator('.component-card:visible')).to_have_count(2)
+  page.locator('#subcategory').select_option('Residual-current protection');expect(page.locator('.component-card:visible')).to_have_count(2)
+  page.locator('#level').select_option('Beginner');expect(page.locator('#results')).to_contain_text('No matching')
+  page.get_by_role('button',name='Reset filters').click()
+  page.locator('#layout').select_option('list');expect(page.locator('#component-grid')).to_have_class('component-grid list-view')
+  page.get_by_role('button',name='Bookmark Resistor').click()
+  page.reload();page.locator('#saved-only').check();expect(page.locator('.component-card:visible')).to_have_count(1)
+  page.get_by_role('link',name='Resistor',exact=True).click()
+  expect(page.locator('h1')).to_have_text('Resistor')
+  page.locator('#photo-open').click()
+  expect(page.locator('#photo-dialog')).to_be_visible()
+  page.locator('#photo-zoom').click();expect(page.locator('#photo-zoom')).to_have_attribute('aria-pressed','true')
+  page.keyboard.press('Escape');expect(page.locator('#photo-dialog')).not_to_be_visible()
+  page.get_by_role('link',name='Component Library').last.click()
+  expect(page.locator('#recent-list')).to_contain_text('Resistor')
+  page.get_by_role('button',name='RCCB vs RCBO').click()
+  expect(page.locator('#compare-dialog')).to_be_visible()
+  expect(page.locator('table thead th')).to_have_count(3)
+  page.keyboard.press('Escape')
+  page.locator('[data-id="resistor"] [data-compare]').check()
+  page.get_by_role('button',name='Compare (3/3)').click()
+  expect(page.locator('table thead th')).to_have_count(4);page.keyboard.press('Escape')
+  ids=page.locator('.component-card').evaluate_all('cards => cards.map(x=>x.dataset.id)')
+  for slug in ids:
+    assert page.goto(base+'/components/'+slug+'/').status==200
+    assert page.locator('#photo-open img').evaluate('async img => {await img.decode();return img.naturalWidth>0;}')
+  for width in (320,390,768,1024,1440,2560):
+    page.set_viewport_size({'width':width,'height':1180})
+    for route in ('/','/electro/','/components/','/components/rcbo/'):
+      assert page.goto(base+route).status==200
+      assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),(width,route)
+      assert page.locator('header nav a[href="/components/"]').is_visible()
+      if out and width==390 and route=='/components/':page.screenshot(path=out/'component-library-mobile.png')
+  assert not bad,bad
+  nojs=b.new_page(java_script_enabled=False)
+  nojs.goto(base+'/components/')
+  expect(nojs.locator('.component-card:visible')).to_have_count(7)
+  assert nojs.get_by_role('link',name='Resistor',exact=True).is_visible()
+  b.close()
+print('Browser QA passed: 6 widths, 4 routes, 7 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')

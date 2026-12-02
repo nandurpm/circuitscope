@@ -520,7 +520,7 @@ dialog:not([open]) { display: none; }
   }
   .home .top nav {
     display: grid;
-    grid-template-columns: 1fr 1.16fr 1.04fr .69fr;
+    grid-template-columns: 1fr 1.12fr 1fr .9fr .66fr;
     gap: 0;
     margin: 0;
     padding: 2px;
@@ -590,4 +590,11 @@ dialog:not([open]) { display: none; }
 @media screen and (max-width: 19.999rem) {
   .home .top nav { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .home .hero-tagline { font-size: clamp(1.55rem,1rem + 5vw,2rem); }
+}
+
+/* Give all five shared navigation labels room on narrow phones. */
+@media screen and (max-width: 26.25rem) {
+  .home .top nav { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .home .top nav a { grid-column: span 2; overflow-wrap: normal; }
+  .home .top nav a:nth-last-child(-n+2) { grid-column: span 3; }
 }

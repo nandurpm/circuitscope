@@ -83,7 +83,17 @@ controls.addEventListener('reset',event=>{
   grid.append(...cards);update();
 });
 $('compare-open').onclick=showCompare;
-$('compare-preset').onclick=()=>{compare.clear();compare.add('rccb');compare.add('rcbo');updateCompare();showCompare();};
+for (const button of document.querySelectorAll('[data-compare-preset]')) {
+  const ids = [...new Set(button.dataset.comparePreset.trim().split(/\s+/))];
+  if (ids.length < 2 || ids.length > 3 || ids.some(id=>!record.has(id))) {
+    button.hidden = true;
+    continue;
+  }
+  button.onclick=()=>{
+    compare.clear();for(const id of ids) compare.add(id);
+    updateCompare();showCompare();
+  };
+}
 $('compare-reset').onclick=()=>{compare.clear();updateCompare();};
 for(const id of [...new Set(load('recent'))].slice(0,6)){
   const row=record.get(id); if(!row)continue;

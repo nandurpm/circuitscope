@@ -1,4 +1,4 @@
-import {divider,rcStep,bridgeAt,halfWaveAt,switchDebounce,logicAt} from './circuit-models.mjs?v=half-wave-1';
+import {divider,rcStep,bridgeAt,halfWaveAt,schmittDemo,switchDebounce,logicAt} from './circuit-models.mjs?v=schmitt-1';
 
 const fmt=new Intl.NumberFormat('en',{maximumFractionDigits:4});
 const format=(n,unit='')=>(n!==0&&Math.abs(n)<1e-4?n.toExponential(2):fmt.format(n))+(unit?' '+unit:'');
@@ -36,6 +36,32 @@ const configs={
   trace:v=>{
    const p={vin:v.vin,resistance:v.resistance*1000,capacitance:v.capacitance/1e6,mode:v.mode},tau=p.resistance*p.capacitance;
    return {duration:5*tau,marker:v.time/5,min:0,max:v.vin||1,series:[['Capacitor voltage',t=>rcStep({...p,time:t}).voltage]]};
+  }
+ },
+ 'schmitt-hysteresis':{
+  fields:[['width','Hysteresis width (V)',.7,0,1.4],['cursorMs','Readout cursor (ms)',8,0,19]],
+  objective:'Compare two inverting logic models driven by the same noisy input.',
+  tamil:'ஒரே மின்னழுத்த வரம்பை இரைச்சல் மீண்டும் மீண்டும் கடக்கும்போது வெளியீடு பலமுறை மாறும். ஷ்மிட் ட்ரிக்கர் இரண்டு வரம்புகளைப் பயன்படுத்துவதால், அவற்றுக்கு இடையில் வெளியீடு முந்தைய நிலையிலேயே இருக்கும்.',
+  parts:'A virtual 3.3 V logic supply and a fixed noisy teaching waveform feeding a single-threshold inverter and an inverting Schmitt trigger.',
+  formula:'Both start HIGH. The single-threshold output goes LOW at or above 1.65 V. With hysteresis, the output goes LOW at or above the upper threshold and returns HIGH at or below the lower threshold. The thresholds are 1.65 V ± half the width. Width 0 is identical to the single-threshold case. Decisions use samples one millisecond apart; lines between input samples show interpolation, not extra switching decisions. These settings are illustrative, not specific IC ratings.',
+  steps:'Run with 0 V width, then restore 0.7 V. Compare the transition counts. Read the outputs at 8, 9 and 18 ms to see when the two-threshold circuit changes state.',
+  expected:'At 0.7 V width the thresholds are 1.30 V and 2.00 V. The single threshold gives ten transitions; the Schmitt model gives two, at 9 ms and 18 ms.',
+  question:'Can a Schmitt trigger reject noise that crosses both of its thresholds?',
+  answer:'Not in general. Hysteresis rejects chatter only while the noise fails to cross the opposite threshold after a transition.',
+  links:[['Schmitt-trigger inverter profile','/components/schmitt-trigger/'],['Compare time-based debounce','#tools/simulations/switch-debounce'],['Texas Instruments: Schmitt-trigger inverter datasheet','https://www.ti.com/lit/ds/symlink/sn74hc14.pdf']],
+  values:v=>{
+   const {durationMs,upper,lower,samples,plain,filtered}=schmittDemo(v);
+   if(!Number.isFinite(v.cursorMs)||v.cursorMs<0||v.cursorMs>durationMs)throw new RangeError('Use a cursor from 0 to 19 ms.');
+   const t=Math.floor(v.cursorMs), level=edges=>edges.filter(e=>e.time<=v.cursorMs).at(-1)?.level??1;
+   const input=samples[t]+(v.cursorMs-t)*((samples[t+1]??samples[t])-samples[t]);
+   const label=edges=>level(edges)?'HIGH':'LOW';
+   return [['Upper threshold',format(upper,'V')],['Lower threshold',format(lower,'V')],['Single-threshold transitions',String(plain.length)],['Schmitt transitions',String(filtered.length)],['Input at cursor',format(input,'V')],['Single-threshold output',label(plain)],['Schmitt output',label(filtered)]];
+  },
+  trace:v=>{
+   const {durationMs,samples,plain,filtered}=schmittDemo(v);
+   const input=t=>{const i=Math.floor(t);return samples[i]+(t-i)*((samples[i+1]??samples[i])-samples[i]);};
+   const steps=edges=>edges.map(({time,level})=>({time,value:level*3.3}));
+   return {duration:durationMs,marker:v.cursorMs/durationMs,min:0,max:3.3,timeUnit:'ms',series:[['Noisy input',input],['Single threshold',null,steps(plain),3.3],['Schmitt output',null,steps(filtered),3.3]]};
   }
  },
  'switch-debounce':{
@@ -115,10 +141,10 @@ function schematic(root,id){
   'half-wave-rectifier':['Sine source → diode anode','Diode cathode → Vout → load resistor → return'],
   'bridge-rectifier':['Sine source → AC terminals (~, ~)','Bridge DC terminals (+, −) → load resistor','Two diodes conduct in each half-cycle']
  };
- if(id==='switch-debounce'){
+ if(id==='switch-debounce'||id==='schmitt-hysteresis'){
   const diagram=el(root,'figure',null,{class:'circuit-schematic'});
   el(diagram,'figcaption','Signal flow · simplified');
-  el(diagram,'code','Virtual button → raw logic input → stable-time filter → debounced output');
+  el(diagram,'code',id==='schmitt-hysteresis'?'Same noisy input → single-threshold inverter and Schmitt inverter → separate logic outputs':'Virtual button → raw logic input → stable-time filter → debounced output');
   return;
  }
  const diagram=el(root,'figure',null,{class:'circuit-schematic'});
@@ -162,9 +188,9 @@ function plot(root,trace){
  svg(chart,'path',{d:`M34 ${y(0)}H320`,class:'scope-zero'});
  svg(chart,'path',{d:`M${x(marker)} 17V127`,class:'scope-cursor'});
  const legend=el(section,'ul',null,{class:'scope-legend'});
- series.forEach(([label,fn,steps],i)=>{
+ series.forEach(([label,fn,steps,initial=0],i)=>{
   if(steps){
-   let d=`M${x(0)} ${y(0)}`;
+   let d=`M${x(0)} ${y(initial)}`;
    for(const {time,value} of steps)d+=` H${x(time/duration).toFixed(2)} V${y(value).toFixed(2)}`;
    d+=` H${x(1)}`;
    svg(chart,'path',{d,class:'scope-trace trace-'+i});

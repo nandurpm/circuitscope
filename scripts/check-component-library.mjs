@@ -47,7 +47,7 @@ for(const r of rows){
   found.add(id);
  }
 }
-assert.deepEqual([...found].sort(),['bridge-rectifier','half-wave-rectifier','loaded-divider','rc-step','switch-debounce']);
+assert.deepEqual([...found].sort(),['bridge-rectifier','half-wave-rectifier','loaded-divider','rc-step','schmitt-hysteresis','switch-debounce']);
 for (const [id,creator,license] of [['digital-multimeter','Whiteknight','CC BY-SA 4.0'],['clamp-meter','Shriram','CC BY-SA 3.0'],['oscilloscope','Draconichiaro','CC BY-SA 4.0']]) {
  const photo=rows.find(r=>r.id===id).photo;
  assert.deepEqual([photo.credit,photo.license[0]],[creator,license]);

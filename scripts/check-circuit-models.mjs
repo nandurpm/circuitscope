@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {divider,rcStep,bridgeAt,halfWaveAt,switchDebounce,logicAt} from '../public/electro/circuit-models.mjs';
+import {divider,rcStep,bridgeAt,halfWaveAt,schmittDemo,switchDebounce,logicAt} from '../public/electro/circuit-models.mjs';
 const near=(a,b,eps=1e-9)=>assert.ok(Math.abs(a-b)<=eps,`${a} != ${b}`);
 const d={vin:3,rTop:10_000,rBottom:10_000,load:null};
 near(divider(d).voltage,1.5);near(divider(d).loadCurrent,0);
@@ -53,3 +53,16 @@ assert.throws(()=>switchDebounce({bounceMs:8,stableMs:-1}),RangeError);
 assert.throws(()=>switchDebounce({bounceMs:21,stableMs:12}),RangeError);
 assert.throws(()=>switchDebounce({bounceMs:8,stableMs:31}),RangeError);
 console.log('Independent loaded-divider, RC step, full-wave bridge, half-wave rectifier and switch debounce cases passed.');
+
+const hysteresis=schmittDemo({width:.7});
+near(hysteresis.upper,2);near(hysteresis.lower,1.3);
+assert.equal(hysteresis.durationMs,19);
+assert.equal(hysteresis.plain.length,10);
+assert.deepEqual(hysteresis.filtered,[{time:9,level:0},{time:18,level:1}]);
+const withoutHysteresis=schmittDemo({width:0});
+assert.deepEqual(withoutHysteresis.filtered,withoutHysteresis.plain);
+assert.deepEqual(schmittDemo({width:1.4}).filtered,[{time:10,level:0},{time:19,level:1}]);
+assert.throws(()=>schmittDemo({width:1.41}),RangeError);
+assert.throws(()=>schmittDemo({width:-.01}),RangeError);
+assert.throws(()=>schmittDemo({width:NaN}),RangeError);
+console.log('Schmitt hysteresis sample transitions and edge cases passed.');

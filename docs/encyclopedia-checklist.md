@@ -1,0 +1,22 @@
+# Encyclopedia and ELECTRO Lab upgrade checklist
+
+The deployed site is not modified by this branch. Base: fd9bf1c. Cloudflare Pages serves the static public directory from main; changes require review before production.
+
+- [x] Inspect homepage, existing navigation, photos, field notes, ELECTRO entry point and build-free hosting structure.
+- [x] Record the 360 raw inventory slots in 14 base categories; retain category mappings and separately track ESP32-S3 N16R8; record VVVF Drive as a VFD alias rather than a second page.
+- [x] Separate research inventory, audited profiles, generated static HTML and small interaction modules. Do not expose the inventory as placeholder profiles.
+- [x] Ship the initial component catalog and individual stable URLs, bilingual starters, real photographs with attribution, and manufacturer references.
+- [x] Add instant search, category/subcategory/level, alphabetical order, grid/list, bookmarks, recent topics and two/three-way comparison. The first predefined comparison is RCCB vs RCBO.
+- [ ] Remaining component profiles, linked references, coverage review and additional categories. Keep separate counts for inventory slots, completed profiles and verified images. Expand to additional photo angles as suitable licenses permit.
+- [ ] Expand photo viewer to multi-image galleries and swipe navigation when profiles have multiple approved images.
+- [ ] Expand predefined comparisons, ratings, symbols, diagrams, vetted links to existing CircuitScope videos and worked examples.
+- [ ] Audit existing ELECTRO Lab features and add checked calculators, virtual instruments and a properly modelled circuit simulator without breaking the current lab.
+- [ ] Add industrial training, PCB identification, experiments and quizzes as separate tested stages.
+- [ ] Review representative content across all categories, accessibility and performance; measure Lighthouse if available.
+- [ ] Assemble review PR, obtain production approval, test the resulting Cloudflare deployment.
+
+## Editorial checks
+
+A profile is not published until its real photo subject, rights, caption, Tamil text and primary technical source are checked. Do not confuse a representative example with an exact manufacturer part number. Only link verified CircuitScope videos. Label educational circuit examples; do not provide live-work or safety-bypass steps. Manufacturer specs are model-specific.
+
+Regenerate the website output with `node scripts/build-component-library.mjs`. The generated HTML is checked in because production has no build step.

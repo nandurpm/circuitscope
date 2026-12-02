@@ -25,6 +25,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 Open <http://127.0.0.1:8000/>. The field guide supports Tamil and English search and category filters. Each topic opens a full field note with a stable URL. Notes work independently of the video feed. Run the reel check without `--offline` to check Behold against the live service.
 
+The initial Component Library adds photo-led bilingual profiles. Edit the sources under `data/`, regenerate using `node scripts/build-component-library.mjs`, and run `node scripts/check-component-library.mjs`. See the [implementation checklist](docs/encyclopedia-checklist.md).
+
 ## Where things live
 
 | Path | Purpose |

@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import rows from '../data/component-profiles.mjs';
+const get = path => readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const exists = path => existsSync(new URL('../'+path,import.meta.url));
+const inventory = JSON.parse(get('data/component-inventory.json'));
+assert.equal(inventory.categories.length,14);
+assert.equal(inventory.categories.reduce((n,c)=>n+c.topics.length,0),360);
+assert.equal(new Set(rows.map(x=>x.id)).size,rows.length);
+const index=get('public/components/index.html');
+const sitemap=get('public/sitemap.xml');
+for(const r of rows){
+ assert.match(r.id,/^[a-z][a-z0-9-]*$/);
+ assert.ok(inventory.categories.find(c=>c.id===r.category).topics.includes(r.topic),r.topic);
+ assert.match(r.tamil,/\p{Script=Tamil}/u);
+ assert.match(r.ref[1],/^https:\/\//);
+ assert.match(r.photo.url,/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+ assert.ok(r.photo.credit&&r.photo.license.length===2&&r.photo.alt);
+ for(const sign of ['','-card'])assert.ok(exists('public/components/photos/'+r.id+sign+'.webp'));
+ assert.ok(index.includes('href="/components/'+r.id+'/'));
+ assert.ok(sitemap.includes('/components/'+r.id+'/</loc>'));
+ assert.match(get('public/components/'+r.id+'/index.html'),/Real photograph.*Original.*WebP/);
+ for(const x of r.related)assert.ok(x!==r.id&&rows.some(t=>t.id===x));
+}
+for(const nav of ['public/index.html','public/electro/index.html']) assert.ok(get(nav).includes('href="/components/">Component Library'));
+assert.equal(new Set(rows.map(x=>x.photo.url)).size,rows.length);
+console.log(`Component Library verified: 360 inventory slots, ${rows.length} live-ready profiles, matching real photo attribution and routes.`);

@@ -30,8 +30,9 @@ const navLinks = [...mainNav.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
   .map(([, href, label]) => [href, label]);
 assert.deepEqual(navLinks, [
   ['#explore', 'Field guide'],
+  ['/components/', 'Component Library'],
   ['/electro/', 'ELECTRO Lab'],
   ['https://www.instagram.com/circuitscope.tech/', 'Instagram'],
   ['#about', 'About']
-], 'all four main destinations remain direct, visible links without a menu script');
+], 'all five main destinations remain direct, visible links without a menu script');
 console.log('Direct main navigation links passed.');

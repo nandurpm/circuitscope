@@ -520,7 +520,7 @@ dialog:not([open]) { display: none; }
   }
   .home .top nav {
     display: grid;
-    grid-template-columns: 1fr 1.16fr 1.04fr .69fr;
+    grid-template-columns: 1fr 1.12fr 1fr .9fr .66fr;
     gap: 0;
     margin: 0;
     padding: 2px;

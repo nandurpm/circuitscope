@@ -57,4 +57,7 @@ assert.match(index,/data-compare-preset="digital-multimeter clamp-meter oscillos
 assert.match(index,/data-compare-preset="ldr ntc-thermistor potentiometer"/);
 assert.match(index,/data-compare-preset="mcb rccb rcbo"/);
 assert.deepEqual(rows.find(r=>r.id==='crystal-oscillator').photo.license,['CC BY 3.0','https://creativecommons.org/licenses/by/3.0/']);
+assert.match(index,/data-compare-preset="timer-555 schmitt-trigger crystal-oscillator"/);
+assert.equal(rows.find(r=>r.id==='timer-555').photo.credit,'Swift.Hg');
+assert.equal(rows.find(r=>r.id==='schmitt-trigger').photo.credit,'© Raimond Spekking (via Wikimedia Commons)');
 console.log(`Component Library verified: 360 inventory slots, ${rows.length} live-ready profiles, matching real photo attribution and routes.`);

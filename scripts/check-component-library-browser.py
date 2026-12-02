@@ -9,11 +9,11 @@ with sync_playwright() as p:
   page=b.new_page(viewport={'width':1440,'height':1050})
   bad=[]
   page.on('pageerror',lambda ex:bad.append(str(ex)))
-  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(31)
+  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(33)
   if out: page.screenshot(path=out/'component-library-desktop.png')
   page.locator('#query').fill('fixed resistor');expect(page.locator('.component-card:visible')).to_have_count(1)
   page.locator('#query').fill('RCD');expect(page.locator('.component-card:visible')).to_have_count(2)
-  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(31)
+  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(33)
   page.locator('#category').select_option('3');expect(page.locator('.component-card:visible')).to_have_count(3)
   page.locator('#subcategory').select_option('Residual-current protection');expect(page.locator('.component-card:visible')).to_have_count(2)
   page.locator('#level').select_option('Beginner');expect(page.locator('#results')).to_contain_text('No matching')
@@ -31,6 +31,8 @@ with sync_playwright() as p:
   expect(page.locator('#recent-list')).to_contain_text('Resistor')
   page.locator('#query').fill('IRF630');expect(page.locator('.component-card:visible')).to_have_count(1)
   expect(page.locator('.component-card:visible')).to_have_attribute('data-id','mosfet')
+  page.locator('#query').fill('NE555');expect(page.locator('.component-card:visible')).to_have_attribute('data-id','timer-555')
+  page.locator('#query').fill('MC74HC14');expect(page.locator('.component-card:visible')).to_have_attribute('data-id','schmitt-trigger')
   page.get_by_role('button',name='Reset filters').click()
   for label, ids_expected in [
       ('Inductor vs Transformer',['inductor','transformer']),
@@ -39,6 +41,7 @@ with sync_playwright() as p:
       ('LDR vs NTC vs potentiometer',['ldr','ntc-thermistor','potentiometer']),
       ('Toggle vs push button vs contactor',['toggle-switch','push-button','contactor']),
       ('DMM vs clamp meter vs oscilloscope',['digital-multimeter','clamp-meter','oscilloscope']),
+      ('555 vs Schmitt trigger vs crystal oscillator',['timer-555','schmitt-trigger','crystal-oscillator']),
       ('MCB vs RCCB vs RCBO',['mcb','rccb','rcbo']),
   ]:
     page.get_by_role('button',name=label,exact=True).click()
@@ -83,7 +86,7 @@ with sync_playwright() as p:
   assert not bad,bad
   nojs=b.new_page(java_script_enabled=False)
   nojs.goto(base+'/components/')
-  expect(nojs.locator('.component-card:visible')).to_have_count(31)
+  expect(nojs.locator('.component-card:visible')).to_have_count(33)
   assert nojs.get_by_role('link',name='Resistor',exact=True).is_visible()
   b.close()
-print('Browser QA passed: 6 widths, 5 routes, 31 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')
+print('Browser QA passed: 6 widths, 5 routes, 33 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')

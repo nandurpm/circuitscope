@@ -494,3 +494,100 @@ dialog:not([open]) { display: none; }
 }
 .guide-search-status p { margin: 0; font-size: .9rem; }
 .guide-search-status button { min-block-size: 44px; font-family: inherit; }
+
+/* Phone opening: one balanced masthead, then persistent, tappable navigation. */
+@media screen and (max-width: 37.999rem) {
+  .home .top {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    align-content: start;
+    gap: .4rem;
+    min-block-size: 0;
+    padding-block: .4rem .55rem;
+    border-bottom-color: var(--line);
+  }
+  .home .header-signature {
+    justify-content: space-between;
+    min-inline-size: 0;
+    gap: .75rem;
+  }
+  .home .header-signature .signature-wordmark {
+    width: min(65%,clamp(9.75rem,46vw,11.75rem));
+  }
+  .home .header-signature .signature-circuit {
+    width: min(22%,3.85rem);
+    margin-inline-end: .35rem;
+  }
+  .home .top nav {
+    display: grid;
+    grid-template-columns: 1fr 1.16fr 1.04fr .69fr;
+    gap: 0;
+    margin: 0;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: .6rem;
+    background: var(--surface);
+  }
+  .home .top nav a {
+    justify-content: center;
+    min-inline-size: 0;
+    padding: .3rem .2rem;
+    border-radius: .42rem;
+    font-size: .83rem;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .home .top nav a[href="/electro/"] {
+    background: var(--control);
+    color: var(--ink);
+  }
+  .home .top nav a:is(:hover,:focus-visible) {
+    background: var(--wash);
+    color: var(--ink);
+    text-decoration: underline;
+  }
+  .home .top nav a:focus-visible {
+    outline-offset: -2px;
+  }
+  .home .hero {
+    gap: 1.1rem;
+    padding-block: clamp(1.15rem,5vw,1.65rem) 1.45rem;
+  }
+  .home .hero .eyebrow { margin-bottom: .55rem; }
+  .home .hero-tagline {
+    font-size: clamp(2rem,1.25rem + 4.3vw,2.75rem);
+    line-height: 1.04;
+  }
+  .home .hero-tagline em { display: block; }
+  .home .hero .sub { margin-top: .65rem; font-size: 1.05rem; }
+  .home .hero .lead { margin-block: .4rem .9rem; }
+  .home .hero .primary {
+    min-block-size: 44px;
+    padding: .6rem .9rem;
+    border-radius: .45rem;
+  }
+  .home .hero .social-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,5.6rem),1fr));
+    max-width: 24rem;
+    margin-top: .65rem;
+    gap: .35rem;
+  }
+  .home .hero .channel-button {
+    gap: .28rem;
+    min-inline-size: 0;
+    padding-inline: .25rem;
+    font-size: .8rem;
+  }
+  .home .hero .channel-icon { width: .95rem; height: .95rem; flex-basis: .95rem; }
+}
+@media screen and (max-width: 22.5rem) {
+  .home .top nav a { padding-inline: .15rem; font-size: .76rem; }
+  .home .hero .channel-button { padding-inline: .2rem; gap: .22rem; font-size: .75rem; }
+  .home .hero .channel-icon { width: .85rem; height: .85rem; flex-basis: .85rem; }
+}
+@media screen and (max-width: 19.999rem) {
+  .home .top nav { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .home .hero-tagline { font-size: clamp(1.55rem,1rem + 5vw,2rem); }
+}

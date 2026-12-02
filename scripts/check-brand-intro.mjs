@@ -24,3 +24,14 @@ console.log('Single logo per page passed; navigation and favicon preserved.');
 assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
 assert.match(html, /id="hero-title" class="hero-tagline">Everyday machines\. <em>Under the surface\.<\/em><\/h2>/);
 assert.match(html, /<nav aria-label="Main">[^<]*(?:<a[^>]+>[^<]+<\/a>)*<a href="https:\/\/www\.instagram\.com\/circuitscope\.tech\/" rel="me">Instagram<\/a>/);
+
+const mainNav = html.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1] ?? '';
+const navLinks = [...mainNav.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
+  .map(([, href, label]) => [href, label]);
+assert.deepEqual(navLinks, [
+  ['#explore', 'Field guide'],
+  ['/electro/', 'ELECTRO Lab'],
+  ['https://www.instagram.com/circuitscope.tech/', 'Instagram'],
+  ['#about', 'About']
+], 'all four main destinations remain direct, visible links without a menu script');
+console.log('Direct main navigation links passed.');

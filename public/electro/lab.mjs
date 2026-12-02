@@ -2,8 +2,34 @@ import * as engine from './engine.mjs';
 const $=id=>document.getElementById(id);
 const raw='https://raw.githubusercontent.com/nandurpm/electro/bc4b161dad7aeeacef7ed95c31f8cdccb1a21a2f/app/src/main/assets/';
 const ui={nav:$('lab-nav'),list:$('lab-items'),search:$('lab-search'),status:$('lab-status'),detail:$('lab-detail'),listTitle:$('lab-list-title')};
-const sections=['Tools','Learn','Pinouts','Resources','Parts','Components','Saved'];
-const sectionLabels={Tools:'Calculators',Learn:'Lessons',Pinouts:'Pinouts',Resources:'References',Parts:'Parts',Components:'Components',Saved:'Saved'};
+const navTabs=[
+ ['home','Home','home'],['tools/calculators','Tools','calculator'],['learn/lessons','Learn','book'],['saved','Favorites','star'],['profile','Profile','user']
+];
+const categories={
+ tools:[['calculators','Calculators','calculator',e=>e.type==='calculator'],['utilities','Utilities','bolt',e=>e.type==='utility'||e.type==='converter'],['pinouts','Pinouts','plug',e=>e.group==='Pinouts'],['references','References','library',e=>e.group==='Resources'],['parts','Parts & data','chip',e=>e.group==='Parts']],
+ learn:[['lessons','Lessons','book',e=>e.group==='Learn'],['components','Components','chip',e=>e.group==='Components']]
+};
+const launcher=[
+ ['tools/calculators','Calculators','Ohm’s law, LEDs, and more','calculator'],['learn/components','Components','Identify parts and how they work','chip'],
+ ['tools/pinouts','Pinouts','Connector diagrams and wiring references','plug'],['tools/utilities','Utilities','Practical electrical tools','bolt'],
+ ['learn/lessons','Learn','Electronics in English and Tamil','book'],['tools/utilities/converter','Unit converter','Convert electrical and everyday units','arrows']
+];
+const glyphs={
+ home:'M3 10 12 3l9 7v10H3Zm6 10v-7h6v7',
+ calculator:'M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 4h8M8 12h1m6 0h1m-8 4h1m6 0h1',
+ book:'M12 6C9 3 6 3 3 4v15c4-1 6-1 9 1 3-2 5-2 9-1V4c-3-1-6-1-9 2Zm0 0v14',
+ star:'m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z',
+ user:'M20 21H4v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5Zm-8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
+ chip:'M7 7h10v10H7zM10 10h4v4h-4zM4 9h3m-3 6h3m10-6h3m-3 6h3M9 4v3m6-3v3m-6 10v3m6-3v3',
+ plug:'M7 3v5m10-5v5M5 8h14v3a7 7 0 0 1-14 0Zm7 10v4',
+ bolt:'m13 2-9 12h7l-1 8 10-12h-7Z',
+ arrows:'M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4',
+ library:'M4 4h4v16H4zm6 0h4v16h-4zm6 1 4-1 3 15-4 1Z',
+ arrow:'M5 12h14m-5-5 5 5-5 5',
+ moon:'M20 15a8.5 8.5 0 0 1-11-11A8.6 8.6 0 1 0 20 15Z',
+ sun:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',
+ search:'M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15ZM16 16l5 5'
+};
 const popularIds=['c4','c1','c13','c7','c21','c17'];
 const beginnerIds=['c4','c1','c7','c13'];
 const descriptions={
@@ -17,7 +43,8 @@ const descriptions={
  p1:'Identify USB pins before connecting a cable.',
  m1:'Search component specifications and families.'
 };
-let entries=[],section='Tools',active='',attempt=0,lang='en';
+let entries=[],attempt=0,lang='en',view=null,ready=false,loadFailed=false,componentsFailed=false;
+const queries=new Map();
 const dataCache=new Map();
 const state=(()=>{try{const s=JSON.parse(localStorage.getItem('cs-electro-lab-v1'));return s?.saved&&s?.inputs&&Array.isArray(s.recent)&&Array.isArray(s.snapshots)?s:{saved:{},inputs:{},recent:[],snapshots:[]}}catch{return {saved:{},inputs:{},recent:[],snapshots:[]}}})();
 function persist(){try{localStorage.setItem('cs-electro-lab-v1',JSON.stringify(state));return true}catch{return false}}
@@ -26,22 +53,174 @@ function button(label,parent,f,attrs={}){const b=el('button',label,{type:'button
 function safeLink(url,title,parent){try{const u=new URL(url);if(u.protocol==='https:')el('a',title,{href:u.href},parent)}catch{}}
 function normalization(x){return String(x).normalize('NFC').toLocaleLowerCase().trim()}
 async function json(path){if(!dataCache.has(path)){const task=fetch(path,{signal:AbortSignal.timeout(16000)}).then(r=>{if(!r.ok)throw Error('Could not load resource');return r.json()}).catch(e=>{dataCache.delete(path);throw e});dataCache.set(path,task)}return dataCache.get(path)}
-const navButtons=sections.map(s=>button(sectionLabels[s],ui.nav,()=>switchSection(s)));
- function toolDescription(e){return descriptions[e.id]||e.description||(e.group==='Learn'?'Short lesson with examples and Tamil support.':e.group==='Pinouts'?'Connector reference with orientation notes.':e.group==='Components'?'Component overview, uses, and testing notes.':e.group==='Resources'?'Quick reference table for everyday work.':e.group==='Parts'?'Offline part and specification database.':'Practical electronics calculation tool.')}
-function toolButton(e,parent,className='tool-list-button'){
- const b=el('button',null,{type:'button',class:className,'aria-current':e.id===active?'true':'false'},parent);
- el('span',e.title,{class:'tool-title'},b);el('span',toolDescription(e),{class:'tool-description'},b);el('span',sectionLabels[e.group]||e.group,{class:'tool-meta'},b);
- b.addEventListener('click',()=>open(e,true));return b;
+function icon(name,parent){
+ const n=svg('svg',parent,{viewBox:'0 0 24 24','aria-hidden':'true',class:'lab-icon',fill:'none',stroke:'currentColor','stroke-width':'1.75','stroke-linecap':'round','stroke-linejoin':'round'});
+ svg('path',n,{d:glyphs[name]||glyphs.arrow});return n;
 }
-function switchSection(s,clear=true){section=s;if(clear)ui.search.value='';active='';attempt++;navButtons.forEach((b,i)=>b.setAttribute('aria-pressed',sections[i]===s));displayList();if(entries.length)showHome()}
+function routeLink(path,label,parent,{symbol,className}={}){
+ const a=el('a',null,{href:'#'+path,...(className?{class:className}:{})},parent);
+ if(symbol)icon(symbol,a);
+ el('span',label,{},a);
+ a.addEventListener('click',event=>{
+  if(event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();go(path);
+ });return a;
+}
+const navLinks=navTabs.map(([path,label,symbol])=>routeLink(path,label,ui.nav,{symbol,className:'app-nav-link'}));
+function setTheme(){
+ const toggle=$('lab-theme'), system=matchMedia('(prefers-color-scheme: dark)');let preference;
+ try{preference=localStorage.getItem('cs-electro-appearance')}catch{}
+ function theme(){
+  const dark=preference==='dark'||(!preference&&system.matches);
+  document.documentElement.dataset.appearance=dark?'dark':'light';toggle.replaceChildren();icon(dark?'sun':'moon',toggle);
+  const label=dark?'Switch to light appearance':'Switch to dark appearance';
+  toggle.setAttribute('aria-label',label);toggle.title=label;
+ }
+ toggle.addEventListener('click',()=>{preference=document.documentElement.dataset.appearance==='dark'?'light':'dark';try{localStorage.setItem('cs-electro-appearance',preference)}catch{}theme()});
+ system.addEventListener('change',theme);theme();toggle.hidden=false;
+}
+function readView(){
+ let [tab,cat,id]=location.hash.slice(1).split('/');
+ if(!['home','search','tools','learn','saved','profile'].includes(tab))tab='home';
+ const category=categories[tab]?.find(c=>c[0]===cat)||categories[tab]?.[0];
+ if(!category)id=cat;
+ const path=tab+(category?'/'+category[0]:'');
+ return {tab,path,category,id:/^[a-z0-9_-]+$/i.test(id||'')?id:'',screen: !['home','profile'].includes(tab)};
+}
+function go(path){
+ if(location.hash!=='#'+path)history.pushState(null,'','#'+path);
+ render(true);
+}
+function goEntry(e){go(view.path+'/'+e.id)}
+function entryPath(e){
+ for(const [tab,options] of Object.entries(categories)){
+  const category=options.find(c=>c[3](e));
+  if(category)return tab+'/'+category[0]+'/'+e.id;
+ }
+ return 'search/'+e.id;
+}
+function toolDescription(e){
+ return descriptions[e.id]||e.description||
+ ({Learn:'Bilingual lesson with worked examples.',Pinouts:'Connector diagrams and orientation notes.',Components:'Identification, specifications, and testing notes.',Resources:'Quick engineering reference table.',Parts:'Searchable part and specification database.'})[e.group]||
+ (e.type==='converter'?'Convert voltage, current, resistance, temperature, and more.':'Practical electronics calculation.');
+}
+function entryIcon(e){
+ return e.type==='converter'?'arrows':e.type==='utility'?'bolt':({Learn:'book',Pinouts:'plug',Components:'chip',Resources:'library',Parts:'chip'})[e.group]||'calculator';
+}
 function displayList(){
- const q=normalization(ui.search.value).split(/\s+/u).filter(Boolean);
- const filtered=entries.filter(e=>(section==='Saved'?state.saved[e.id]:e.group===section)&&q.every(w=>normalization(e.title+' '+(e.keywords||'')+' '+toolDescription(e)).includes(w)));
- ui.list.replaceChildren();ui.listTitle.textContent=sectionLabels[section]||section;ui.status.textContent=filtered.length===1?'1 item':filtered.length+' items';
- filtered.forEach(e=>toolButton(e,el('li',null,{},ui.list)));
- if(!filtered.length)el('li',section==='Saved'?'Bookmark a tool or reference to see it here.':'No matches. Try a shorter search.',{},ui.list);
+ if(!view?.screen)return;
+ const terms=normalization(ui.search.value).split(/\s+/u).filter(Boolean);
+ const accepts=view.category?.[3]||(view.tab==='saved'?e=>state.saved[e.id]:()=>true);
+ const matches=entries.filter(e=>accepts(e)&&terms.every(w=>normalization([e.title,e.keywords,toolDescription(e)].join(' ')).includes(w)));
+ ui.list.replaceChildren();
+ ui.status.textContent=!ready?'Loading the workbench…':loadFailed?'Could not load the workbench. Refresh to retry.':
+ view.category?.[0]==='components'&&componentsFailed?'The component catalogue could not load. Refresh to retry.':`${matches.length} ${matches.length===1?'item':'items'}`;
+ matches.forEach(e=>{
+  const li=el('li',null,{},ui.list);
+  const link=el('a',null,{href:'#'+view.path+'/'+e.id,class:'entry-link',...(e.id===view.id?{'aria-current':'page'}:{})},li);
+  const tile=el('span',null,{class:'app-tile-icon'},link);icon(entryIcon(e),tile);
+  const text=el('span',null,{class:'entry-text'},link);
+  el('strong',e.title,{},text);el('small',toolDescription(e),{},text);icon('arrow',link);
+  link.addEventListener('click',event=>{if(!event.button&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();goEntry(e)}});
+ });
+ if(ready&&!matches.length&&!loadFailed&&!(view.category?.[0]==='components'&&componentsFailed)){
+  const message=terms.length?'No matches. Try a shorter search.':view.tab==='saved'?'Bookmark tools and lessons to find them here.':view.category?.[0]==='components'?'Loading the component catalogue…':'No entries in this section.';
+  el('li',message,{class:'lab-empty'},ui.list);
+ }
 }
-function popularCard(e,parent){const card=el('div',null,{class:'lab-popular-card'},parent);el('h3',e.title,{},card);el('p',toolDescription(e),{},card);button('Open '+e.title,card,()=>open(e,true),{class:'lab-card-action'})}
+function addHomeSearch(parent){
+ const form=el('form',null,{class:'home-search',role:'search'},parent);
+ icon('search',form);const id='lab-global-search';el('label','Search all tools and lessons',{for:id,class:'sr-only'},form);
+ const input=el('input',null,{id,type:'search',placeholder:'Find tools and lessons',autocomplete:'off'},form);
+ el('button','Search',{type:'submit'},form);
+ form.addEventListener('submit',event=>{event.preventDefault();queries.set('search',input.value);go('search');ui.search.focus()});
+}
+function renderHome(){
+ const host=$('lab-launcher');host.replaceChildren();host.hidden=false;
+ if(loadFailed){el('p','Could not load the workbench. Refresh to retry.',{role:'status'},host);return}
+ addHomeSearch(host);
+ const quick=el('section',null,{'aria-labelledby':'quick-title'},host);
+ el('h2','Quick access',{id:'quick-title',class:'dashboard-heading'},quick);
+ const grid=el('div',null,{class:'quick-grid'},quick);
+ for(const [path,label,description,symbol] of launcher){
+  const a=routeLink(path,label,grid,{className:'quick-tile'});const title=a.firstChild;a.removeChild(title);
+  const tile=el('span',null,{class:'app-tile-icon'},a);icon(symbol,tile);
+  const body=el('div',null,{},a);const strong=el('strong',null,{},body);strong.append(title);el('small',description,{},body);
+  icon('arrow',a);
+ }
+ const recent=state.recent.map(id=>entries.find(e=>e.id===id)).filter(Boolean);
+ if(recent.length)dashboardLinks(host,'Recently opened',recent.slice(0,4));
+ dashboardLinks(host,'Popular tools',popularIds.map(id=>entries.find(e=>e.id===id)).filter(Boolean));
+ const starter=el('section',null,{class:'starter-panel','aria-labelledby':'beginner-title'},host);
+ el('h2','New to electronics?',{id:'beginner-title',class:'dashboard-heading'},starter);
+ el('p','Start with Ohm’s law, then work up to a voltage divider or an LED circuit.',{},starter);
+ const steps=el('ol',null,{class:'lab-step-list'},starter);
+ beginnerIds.map(id=>entries.find(e=>e.id===id)).filter(Boolean).forEach((e,i)=>{
+  const li=el('li',null,{},steps);el('span',String(i+1).padStart(2,'0'),{class:'step-number'},li);routeLink(entryPath(e),e.title,li);
+ });
+ practicePanel(starter);
+}
+function dashboardLinks(parent,title,items){
+ const section=el('section',null,{},parent);el('h2',title,{class:'dashboard-heading'},section);
+ const grid=el('div',null,{class:'dashboard-grid'},section);
+ for(const e of items){
+  const link=routeLink(entryPath(e),e.title,grid,{symbol:entryIcon(e),className:'dash-link'});
+  icon('arrow',link);
+ }
+}
+function placeholder(){
+ ui.detail.replaceChildren();
+ if(view.tab==='saved'){
+  el('h2','Saved calculations',{id:'detail-title'},ui.detail);
+  el('p','Results are stored in this browser only.',{},ui.detail);
+  if(!state.snapshots.length)el('p','Open a calculator and choose Save result to keep a copy here.',{},ui.detail);
+  state.snapshots.forEach((s,i)=>{
+   const d=el('details',null,{},ui.detail);el('summary',s.title,{},d);el('pre',s.text,{class:'lab-output'},d);
+   button('Remove saved result',d,()=>{state.snapshots.splice(i,1);persist();placeholder();ui.detail.querySelector('summary, h2')?.focus()});
+  });
+  return;
+ }
+ ui.detail.classList.add('empty-detail');
+ icon(view.category?.[2]||'search',ui.detail);
+ el('h2',view.id?'Entry not available':'Open an item',{id:'detail-title'},ui.detail);
+ el('p',view.id?'Go back to the list to choose another entry.':'Choose from the list to open it here.',{},ui.detail);
+ if(view.id)routeLink(view.path,'Back to list',ui.detail,{className:'detail-back'});
+}
+function render(focus=false){
+ attempt++;view=readView();
+ const pageTitle=view.category?.[1]||({saved:'Favorites',search:'Search'})[view.tab]||'Tools';
+ ui.nav.hidden=false;navLinks.forEach((a,i)=>{
+  const current=navTabs[i][0].split('/')[0]===view.tab;
+  if(current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+ });
+ $('lab-home').hidden=view.tab!=='home';$('lab-profile').hidden=view.tab!=='profile';$('lab-catalog').hidden=!view.screen;
+ if(view.tab==='home'){
+  if(ready)renderHome();
+  if(focus){document.querySelector('#lab-home h1').setAttribute('tabindex','-1');document.querySelector('#lab-home h1').focus({preventScroll:true})}
+ }else if(view.tab==='profile'){
+  if(focus)$('profile-title').focus({preventScroll:true});
+ }else{
+  const categoryLinks=$('lab-categories');categoryLinks.replaceChildren();categoryLinks.hidden=!categories[view.tab];
+  for(const [name,label] of categories[view.tab]||[]){
+   const a=routeLink(view.tab+'/'+name,label,categoryLinks);
+   if(name===view.category?.[0])a.setAttribute('aria-current','page');
+  }
+  $('lab-context').textContent=({tools:'WORKBENCH',learn:'LEARNING LIBRARY',saved:'ON THIS DEVICE',search:'ALL SECTIONS'})[view.tab];
+  ui.listTitle.textContent=pageTitle;
+  ui.search.placeholder=view.tab==='search'?'Search all tools and lessons':'Search '+pageTitle.toLowerCase();
+  ui.search.value=queries.get(view.path)||'';
+  const item=entries.find(e=>e.id===view.id);
+  const allowed=item&&(!view.category||view.category[3](item));
+  $('lab-board').classList.toggle('has-detail',!!allowed||!!view.id);
+  ui.detail.classList.remove('empty-detail');ui.detail.replaceChildren();
+  displayList();
+  if(allowed)open(item,focus);
+  else if(view.id&&!ready)el('h2','Opening entry…',{id:'detail-title'},ui.detail);
+  else placeholder();
+  if(!allowed&&focus)ui.listTitle.focus({preventScroll:true});
+ }
+ if(focus)scrollTo(0,0);
+}
 function practicePanel(root){
  const panel=el('section',null,{class:'lab-practice','aria-labelledby':'practice-title'},root);el('h3','Practice mode',{id:'practice-title'},panel);el('p','Try one short calculation, then check your answer. Use the hint when you get stuck.',{},panel);
  const question=el('p','',{class:'lab-practice-question','aria-live':'polite'},panel),answer=field('Your answer','',panel,{type:'number',max:32});answer.inputMode='decimal';
@@ -52,24 +231,24 @@ function practicePanel(root){
   ()=>{const c=2000,i=100;return {q:`A ${c} mAh battery supplies ${i} mA continuously. Ideal runtime?`,a:c/i,h:'Hours = capacity ÷ current.',u:'hours'}},
   ()=>{const v=5,vf=2,i=.015;return {q:`For a ${v} V supply, ${vf} V LED and ${i*1000} mA target, find R.`,a:(v-vf)/i,h:'R = (Vs − Vf) ÷ If.',u:'Ω'}}
  ];
- function next(){current=templates[Math.floor(Math.random()*templates.length)]();question.textContent=current.q;answer.value='';feedback.textContent='';answer.focus()}
+ function next(focus=true){current=templates[Math.floor(Math.random()*templates.length)]();question.textContent=current.q;answer.value='';feedback.textContent='';if(focus)answer.focus()}
  button('Check answer',actionsRow,()=>{if(!current||answer.value===''){feedback.textContent='Enter a number first.';return}const n=Number(answer.value),ok=Math.abs(n-current.a)<=Math.max(Math.abs(current.a)*.03,.05);feedback.textContent=ok?`Correct — about ${formatNumber(current.a)} ${current.u}.`:`Not quite. Try again or use the hint.`},{class:'run'});
- button('Hint',actionsRow,()=>{feedback.textContent=current?.h||''});button('New question',actionsRow,next);next();
+ button('Hint',actionsRow,()=>{feedback.textContent=current?.h||''});button('New question',actionsRow,()=>next());next(false);
 }
-function showHome(){
- ui.detail.replaceChildren();
- const intro=el('div',null,{class:'lab-welcome'},ui.detail);el('p','YOUR NEXT STEP',{class:'lab-kicker'},intro);el('h2','Pick a starting point',{id:'detail-title'},intro);el('p','Choose a popular tool, follow the beginner path, or use the section list to explore the full ELECTRO library. Everything runs in this browser; no account is required.',{},intro);
- const popular=el('section',null,{'aria-labelledby':'popular-title'},intro);el('h3','Popular tools',{id:'popular-title'},popular);const grid=el('div',null,{class:'lab-popular-grid'},popular);popularIds.map(id=>entries.find(e=>e.id===id)).filter(Boolean).forEach(e=>popularCard(e,grid));
- practicePanel(intro);
- const beginner=el('section',null,{'aria-labelledby':'beginner-title'},intro);el('h3','New to electronics? Start here',{id:'beginner-title'},beginner);el('p','A simple route from fundamentals to practical LED and circuit calculations.',{},beginner);const steps=el('ol',null,{class:'lab-step-list'},beginner);beginnerIds.map(id=>entries.find(e=>e.id===id)).filter(Boolean).forEach((e,i)=>{const li=el('li',null,{},steps);el('strong',String(i+1).padStart(2,'0')+' · '+e.title,{},li);button('Open',li,()=>open(e,true),{class:'lab-card-action'});});
- if(state.recent.length){el('h3','Recent items',{},intro);const recent=el('div',null,{class:'lab-actions'},intro);state.recent.map(id=>entries.find(v=>v.id===id)).filter(Boolean).forEach(e=>button(e.title,recent,()=>open(e,true)))}
- if(state.snapshots.length){el('h3','Saved calculation results',{},intro);state.snapshots.slice(0,8).forEach((s,i)=>{const d=el('details',null,{},intro);el('summary',s.title,{},d);el('pre',s.text,{class:'lab-output'},d);button('Remove saved result',d,()=>{state.snapshots.splice(i,1);persist();showHome()})})}
+function actions(e){
+ const row=el('div',null,{class:'lab-actions'},ui.detail);
+ let b=button(state.saved[e.id]?'Bookmarked':'Bookmark',row,()=>{
+  if(state.saved[e.id])delete state.saved[e.id];else state.saved[e.id]=true;
+  const stored=persist();b.textContent=state.saved[e.id]?'Bookmarked':'Bookmark';b.setAttribute('aria-pressed',!!state.saved[e.id]);
+  if(!stored)el('p','This browser did not save the bookmark.',{role:'status'},row);
+  displayList();
+ },{'aria-pressed':!!state.saved[e.id]});
 }
-function actions(e){const row=el('div',null,{class:'lab-actions'},ui.detail);let b=button(state.saved[e.id]?'Bookmarked':'Bookmark',row,()=>{if(state.saved[e.id])delete state.saved[e.id];else state.saved[e.id]=true;persist();b.textContent=state.saved[e.id]?'Bookmarked':'Bookmark';b.setAttribute('aria-pressed',!!state.saved[e.id]);displayList()},{'aria-pressed':!!state.saved[e.id]});button('Lab overview',row,()=>{active='';attempt++;showHome();displayList()})}
 async function open(e,focus=false){
- const ticket=++attempt;active=e.id;state.recent=[e.id,...state.recent.filter(x=>x!==e.id)].slice(0,8);persist();displayList();
+ const ticket=++attempt;state.recent=[e.id,...state.recent.filter(x=>x!==e.id)].slice(0,8);persist();displayList();
  ui.detail.replaceChildren();
- const h=el('h2',e.title,{id:'detail-title',tabindex:'-1'},ui.detail);if(focus)h.focus();
+ routeLink(view.path,view.tab==='saved'?'Back to favorites':'Back to list',ui.detail,{className:'detail-back'});
+ const h=el('h2',e.title,{id:'detail-title',tabindex:'-1'},ui.detail);if(focus)h.focus({preventScroll:true});
  actions(e);const target=el('div',null,{},ui.detail);const id=e.contentId;
  try{
   if(e.type==='calculator')calculator(e,target);
@@ -108,7 +287,7 @@ function plot(points,root){if(points.length<2)return;const n=svg('svg',root,{cla
  const save=button('Save result',root,()=>{if(!last)return;state.snapshots=[{title:e.title,text:last.text},...state.snapshots].slice(0,25);live.firstChild.textContent=last.text+(persist()?'\nSaved on this device.':'\nCould not save in this browser.');});save.hidden=true;
  const remember=()=>{state.inputs[e.id]={mode:mode?.selectedIndex||0,values:children.map(n=>n.value)};persist()};
  form.addEventListener('input',()=>{remember();if(liveIds.has(e.id))calculateNow()});form.addEventListener('change',()=>{remember();if(liveIds.has(e.id))calculateNow()});
- function calculateNow(){const values=children.map(n=>n.value),r=run(values,mode?.selectedIndex||0);last=r.ok?r:null;live.replaceChildren();graph.replaceChildren();recommendation.replaceChildren();recommendation.hidden=!r.ok;el('pre',r.text,{class:'lab-output'},live);if(r.ok){plot(r.plot||[],graph);const note=ledRecommendation(e,values);if(note){el('strong','Parts recommendation',{},recommendation);el('p',note,{},recommendation)}}save.hidden=!r.ok}
+ function calculateNow(){const values=children.map(n=>n.value),r=run(values,mode?.selectedIndex||0);last=r.ok?r:null;live.replaceChildren();graph.replaceChildren();recommendation.replaceChildren();recommendation.hidden=!r.ok;el('pre',r.text,{class:'lab-output','data-type':r.ok?'result':'error'},live);if(r.ok){plot(r.plot||[],graph);const note=ledRecommendation(e,values);if(note){el('strong','Parts recommendation',{},recommendation);el('p',note,{},recommendation)}}save.hidden=!r.ok}
  form.addEventListener('submit',ev=>{ev.preventDefault();remember();calculateNow()});
  if(liveIds.has(e.id))calculateNow();
  }
@@ -184,14 +363,24 @@ function meter(root){el('p','Virtual multimeter · simulation only',{class:'lab-
 }
 function lesson(l,root){if(l.id==='multimeter')meter(root);const row=el('div',null,{class:'lab-actions'},root);const e=button('English',row,()=>switchLang('en'));const t=button('தமிழ்',row,()=>switchLang('ta'),{lang:'ta'});const body=el('div',null,{},root);function switchLang(code){lang=code; e.setAttribute('aria-pressed',lang==='en');t.setAttribute('aria-pressed',lang==='ta');body.replaceChildren();l.sections.forEach(([title,en,ta])=>{el('h3',title,{},body);el('p',lang==='ta'?ta:en,{lang},body)})}switchLang(lang);if(l.sources.length){el('h3','Sources',{},root);for(const url of l.sources){const p=el('p',null,{},root);safeLink(url,url,p)}}}
 async function init(){
- ui.search.addEventListener('input',displayList);
- document.querySelectorAll('[data-lab-section]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();switchSection(link.dataset.labSection);document.querySelector('#lab-board')?.scrollIntoView({behavior:'smooth',block:'start'})}));
+ setTheme();
+ ui.search.addEventListener('input',()=>{queries.set(view.path,ui.search.value);displayList()});
+ document.querySelector('.skip').addEventListener('click',event=>{event.preventDefault();$('workspace').focus();$('workspace').scrollIntoView()});
+ window.addEventListener('hashchange',()=>{
+  if(location.hash!=='#workspace'&&location.hash!=='#lab-board'&&location.hash!=='#lab-nav')render(true);
+ });
+ render();
  try{
   const [reg,lessons]=await Promise.all([json('./registry.json'),json('./lessons.json')]);
   entries=reg.map(x=>({...x,type:x.screenType,group:{CALCULATORS:'Tools','PIN-OUTS':'Pinouts',RESOURCES:'Resources',PLUGINS:'Parts'}[x.tab]}));
   entries.push({id:'converter',title:'Unit converter',type:'converter',group:'Tools'},...engine.utilities().map(u=>({id:'util-'+u.id,title:u.title,type:'utility',group:'Tools',data:u})),...lessons.map(l=>({id:l.id,title:l.title,type:'lesson',group:'Learn',data:l,keywords:l.sections.map(x=>x.join(' ')).join(' ')})));
-  switchSection('Tools');showHome();
-  try{const components=await json(raw+'components.json');entries.push(...components.map(c=>({id:'component-'+c.id,title:c.name,type:'component',group:'Components',data:c,keywords:c.category+' '+c.family})));displayList()}catch{navButtons[sections.indexOf('Components')].addEventListener('click',()=>{ui.status.textContent='Could not load component index. Reload to retry.'})}
- } catch { ui.status.textContent='Could not load the workbench. Reload to retry.'; }
+  ready=true;render();
+ }catch{ready=true;loadFailed=true;render();return}
+ try{
+  const components=await json(raw+'components.json');
+  entries.push(...components.map(c=>({id:'component-'+c.id,title:c.name,type:'component',group:'Components',data:c,keywords:c.category+' '+c.family})));
+  if(view.category?.[0]==='components'&&view.id&&entries.some(e=>e.id===view.id&&e.type==='component'))render();
+  else displayList();
+ }catch{componentsFailed=true;displayList()}
 }
 init();

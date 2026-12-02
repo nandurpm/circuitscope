@@ -1,9 +1,10 @@
 import * as engine from './engine.mjs';
+import { mountPractice } from './practice.mjs';
 const $=id=>document.getElementById(id);
 const raw='https://raw.githubusercontent.com/nandurpm/electro/bc4b161dad7aeeacef7ed95c31f8cdccb1a21a2f/app/src/main/assets/';
 const ui={nav:$('lab-nav'),list:$('lab-items'),search:$('lab-search'),status:$('lab-status'),detail:$('lab-detail'),listTitle:$('lab-list-title')};
 const navTabs=[
- ['home','Home','home'],['tools/calculators','Tools','calculator'],['learn/lessons','Learn','book'],['saved','Favorites','star'],['profile','Profile','user']
+ ['home','Home','home'],['tools/calculators','Tools','calculator'],['learn/lessons','Learn','book'],['saved','Favorites','star'],['profile','About lab','user']
 ];
 const categories={
  tools:[['calculators','Calculators','calculator',e=>e.type==='calculator'],['utilities','Utilities','bolt',e=>e.type==='utility'||e.type==='converter'],['pinouts','Pinouts','plug',e=>e.group==='Pinouts'],['references','References','library',e=>e.group==='Resources'],['parts','Parts & data','chip',e=>e.group==='Parts']],
@@ -26,8 +27,6 @@ const glyphs={
  arrows:'M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4',
  library:'M4 4h4v16H4zm6 0h4v16h-4zm6 1 4-1 3 15-4 1Z',
  arrow:'M5 12h14m-5-5 5 5-5 5',
- moon:'M20 15a8.5 8.5 0 0 1-11-11A8.6 8.6 0 1 0 20 15Z',
- sun:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',
  search:'M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15ZM16 16l5 5'
 };
 const popularIds=['c4','c1','c13','c7','c21','c17'];
@@ -67,18 +66,6 @@ function routeLink(path,label,parent,{symbol,className}={}){
  });return a;
 }
 const navLinks=navTabs.map(([path,label,symbol])=>routeLink(path,label,ui.nav,{symbol,className:'app-nav-link'}));
-function setTheme(){
- const toggle=$('lab-theme'), system=matchMedia('(prefers-color-scheme: dark)');let preference;
- try{preference=localStorage.getItem('cs-electro-appearance')}catch{}
- function theme(){
-  const dark=preference==='dark'||(!preference&&system.matches);
-  document.documentElement.dataset.appearance=dark?'dark':'light';toggle.replaceChildren();icon(dark?'sun':'moon',toggle);
-  const label=dark?'Switch to light appearance':'Switch to dark appearance';
-  toggle.setAttribute('aria-label',label);toggle.title=label;
- }
- toggle.addEventListener('click',()=>{preference=document.documentElement.dataset.appearance==='dark'?'light':'dark';try{localStorage.setItem('cs-electro-appearance',preference)}catch{}theme()});
- system.addEventListener('change',theme);theme();toggle.hidden=false;
-}
 function readView(){
  let [tab,cat,id]=location.hash.slice(1).split('/');
  if(!['home','search','tools','learn','saved','profile'].includes(tab))tab='home';
@@ -221,20 +208,12 @@ function render(focus=false){
  }
  if(focus)scrollTo(0,0);
 }
-function practicePanel(root){
- const panel=el('section',null,{class:'lab-practice','aria-labelledby':'practice-title'},root);el('h3','Practice mode',{id:'practice-title'},panel);el('p','Try one short calculation, then check your answer. Use the hint when you get stuck.',{},panel);
- const question=el('p','',{class:'lab-practice-question','aria-live':'polite'},panel),answer=field('Your answer','',panel,{type:'number',max:32});answer.inputMode='decimal';
- const actionsRow=el('div',null,{class:'lab-actions'},panel),feedback=el('p','',{class:'lab-practice-feedback','aria-live':'polite'},panel);let current=null;
- const templates=[
-  ()=>{const v=6,i=0.02;return {q:`A ${v} V supply drives ${i*1000} mA. What resistor is needed?`,a:v/i,h:'Use R = V ÷ I.',u:'Ω'}},
-  ()=>{const vin=12,r1=10000,r2=10000;return {q:`A divider has ${vin} V in, R1 = ${r1/1000} kΩ and R2 = ${r2/1000} kΩ. What is Vout?`,a:vin*r2/(r1+r2),h:'Vout = Vin × R2 ÷ (R1 + R2).',u:'V'}},
-  ()=>{const c=2000,i=100;return {q:`A ${c} mAh battery supplies ${i} mA continuously. Ideal runtime?`,a:c/i,h:'Hours = capacity ÷ current.',u:'hours'}},
-  ()=>{const v=5,vf=2,i=.015;return {q:`For a ${v} V supply, ${vf} V LED and ${i*1000} mA target, find R.`,a:(v-vf)/i,h:'R = (Vs − Vf) ÷ If.',u:'Ω'}}
- ];
- function next(focus=true){current=templates[Math.floor(Math.random()*templates.length)]();question.textContent=current.q;answer.value='';feedback.textContent='';if(focus)answer.focus()}
- button('Check answer',actionsRow,()=>{if(!current||answer.value===''){feedback.textContent='Enter a number first.';return}const n=Number(answer.value),ok=Math.abs(n-current.a)<=Math.max(Math.abs(current.a)*.03,.05);feedback.textContent=ok?`Correct — about ${formatNumber(current.a)} ${current.u}.`:`Not quite. Try again or use the hint.`},{class:'run'});
- button('Hint',actionsRow,()=>{feedback.textContent=current?.h||''});button('New question',actionsRow,()=>next());next(false);
+function practicePanel(parent){
+ const panel=el('section',null,{class:'lab-practice','aria-labelledby':'practice-title'},parent);
+ void mountPractice(panel);
+ if(location.hash==='#practice-title')requestAnimationFrame(()=>$('practice-title')?.scrollIntoView({block:'start'}));
 }
+
 function actions(e){
  const row=el('div',null,{class:'lab-actions'},ui.detail);
  let b=button(state.saved[e.id]?'Bookmarked':'Bookmark',row,()=>{
@@ -363,11 +342,11 @@ function meter(root){el('p','Virtual multimeter · simulation only',{class:'lab-
 }
 function lesson(l,root){if(l.id==='multimeter')meter(root);const row=el('div',null,{class:'lab-actions'},root);const e=button('English',row,()=>switchLang('en'));const t=button('தமிழ்',row,()=>switchLang('ta'),{lang:'ta'});const body=el('div',null,{},root);function switchLang(code){lang=code; e.setAttribute('aria-pressed',lang==='en');t.setAttribute('aria-pressed',lang==='ta');body.replaceChildren();l.sections.forEach(([title,en,ta])=>{el('h3',title,{},body);el('p',lang==='ta'?ta:en,{lang},body)})}switchLang(lang);if(l.sources.length){el('h3','Sources',{},root);for(const url of l.sources){const p=el('p',null,{},root);safeLink(url,url,p)}}}
 async function init(){
- setTheme();
  ui.search.addEventListener('input',()=>{queries.set(view.path,ui.search.value);displayList()});
- document.querySelector('.skip').addEventListener('click',event=>{event.preventDefault();$('workspace').focus();$('workspace').scrollIntoView()});
+ document.querySelector('.skip')?.addEventListener('click',event=>{event.preventDefault();$('workspace').focus();$('workspace').scrollIntoView()});
  window.addEventListener('hashchange',()=>{
-  if(location.hash!=='#workspace'&&location.hash!=='#lab-board'&&location.hash!=='#lab-nav')render(true);
+  if(location.hash==='#practice-title'){if(view.tab!=='home')render();return}
+  if(!['#workspace','#lab-board','#lab-nav'].includes(location.hash))render(true);
  });
  render();
  try{

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as engine from '../public/electro/engine.mjs';
+import {PRACTICE_QUESTIONS} from '../public/electro/practice-questions.mjs';
+import {createPracticeSession, gradePracticeAnswer, makePracticeDeck, parsePracticeAnswer} from '../public/electro/practice.mjs';
 const read = name => readFileSync(new URL('../public/electro/'+name,import.meta.url),'utf8');
 const registry=JSON.parse(read('registry.json'));
 const lessons=JSON.parse(read('lessons.json'));
@@ -30,3 +32,74 @@ if(baseline)for(const row of readFileSync(baseline,'utf8').trim().split('\n')){
  assert.equal(result.plot.length,Number(n),id+' mode '+mode+' plot');
 }
 console.log('ELECTRO catalogue, Tamil sections, calculators, utilities and conversions passed.');
+
+const bank=PRACTICE_QUESTIONS;
+assert(bank.length>=100);
+assert.equal(new Set(bank.map(q=>q.id)).size,bank.length);
+assert.equal(new Set(bank.map(q=>q.question.toLowerCase().replace(/\s+/g,' ').trim())).size,bank.length);
+const byCategory=new Map();
+for(const q of bank){
+ for(const field of ['id','category','question','hint','explanation']) assert(typeof q[field]==='string'&&q[field].trim(),q.id+' '+field);
+ assert.match(q.id,/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+ assert(['beginner','intermediate'].includes(q.difficulty),q.id+' difficulty');
+ assert(typeof q.unit==='string',q.id+' unit');
+ assert(Number.isFinite(q.acceptedTolerance)&&q.acceptedTolerance>=0&&q.acceptedTolerance<=.1,q.id+' tolerance');
+ byCategory.set(q.category,(byCategory.get(q.category)||0)+1);
+ if(q.choices){
+  assert(q.choices.length>=3&&new Set(q.choices).size===q.choices.length,q.id+' choices');
+  assert(q.choices.includes(q.answer),q.id+' answer must match a choice');
+  assert.equal(gradePracticeAnswer(q,q.choices.find(a=>a!==q.answer)).kind,'incorrect',q.id);
+ }else assert(Number.isFinite(q.answer),q.id+' numeric answer');
+ assert.equal(gradePracticeAnswer(q,q.answer).kind,'correct',q.id);
+}
+assert.equal(byCategory.size,19);
+assert(Math.max(...byCategory.values())-Math.min(...byCategory.values())<=1);
+function rng(seed){return ()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/2**32}
+const first=makePracticeDeck(bank,'',rng(2026)),second=makePracticeDeck(bank,'',rng(42));
+assert.equal(new Set(first.map(q=>q.id)).size,bank.length);
+assert.equal(new Set(first.slice(0,19).map(q=>q.category)).size,19);
+assert.notDeepEqual(first.map(q=>q.id),second.map(q=>q.id));
+assert.notEqual(makePracticeDeck(bank,first[0].id,rng(2026))[0].id,first[0].id);
+const session=createPracticeSession(bank,rng(42)),seen=new Set();
+assert.equal(session.read().attempted,0);
+assert.equal(session.submit('').kind,'invalid');
+assert.equal(session.read().attempted,0);
+session.showHint();
+assert.equal(session.read().hint,true);
+session.setDraft('scratch');
+assert.equal(session.read().draft,'scratch');
+assert.equal(session.submit(session.read().question.answer).kind,'correct');
+session.submit(session.read().question.answer);
+assert.equal(session.read().attempted,1);
+assert.equal(session.read().correct,1);
+assert.equal(session.read().percent,100);
+for(let i=0;i<bank.length;i++){
+ const state=session.read();
+ assert.equal(state.position,i+1);
+ assert(!seen.has(state.question.id));
+ if(i)assert(!state.hint && !state.draft && !state.result);
+ seen.add(state.question.id);
+ session.next();
+ assert.notEqual(session.read().question.id,state.question.id);
+}
+assert.equal(session.read().position,1);
+session.reset();
+assert.equal(session.read().correct,0);
+assert.equal(session.read().attempted,0);
+assert.equal(session.read().position,1);
+assert.equal(session.read().hint,false);
+const numeric={answer:12,unit:'mA',acceptedTolerance:.03};
+assert.equal(gradePracticeAnswer(numeric,'0.012 A').kind,'correct');
+assert.equal(gradePracticeAnswer(numeric,'12mA').kind,'correct');
+assert.equal(gradePracticeAnswer(numeric,'12000 μA').kind,'correct');
+assert.equal(gradePracticeAnswer(numeric,'12.6 mA').kind,'almost');
+assert.equal(gradePracticeAnswer(numeric,'10 mA').kind,'incorrect');
+assert.equal(gradePracticeAnswer(numeric,'12 V').kind,'invalid');
+assert.equal(gradePracticeAnswer(numeric,'12 cats').kind,'invalid');
+assert.equal(gradePracticeAnswer(numeric,'12 + 4 mA').kind,'invalid');
+assert.deepEqual(parsePracticeAnswer('1,000 Ω','kΩ'),{value:1});
+assert.deepEqual(parsePracticeAnswer('500 nF','µF'),{value:.5});
+assert.deepEqual(parsePracticeAnswer('90 min','hours'),{value:1.5});
+assert.deepEqual(parsePracticeAnswer('1e3 mV','V'),{value:1});
+assert.equal(gradePracticeAnswer({answer:.014,unit:'A',acceptedTolerance:.03},'0.020 A').kind,'incorrect');
+console.log(bank.length+' unique practice questions across '+byCategory.size+' balanced topics; units, tolerance, shuffle, scoring, hints, and reset passed.');

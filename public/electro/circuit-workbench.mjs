@@ -1,4 +1,4 @@
-import {divider,rcStep,bridgeAt,switchDebounce,logicAt} from './circuit-models.mjs?v=switch-debounce-1';
+import {divider,rcStep,bridgeAt,halfWaveAt,switchDebounce,logicAt} from './circuit-models.mjs?v=half-wave-1';
 
 const fmt=new Intl.NumberFormat('en',{maximumFractionDigits:4});
 const format=(n,unit='')=>(n!==0&&Math.abs(n)<1e-4?n.toExponential(2):fmt.format(n))+(unit?' '+unit:'');
@@ -62,6 +62,23 @@ const configs={
    return {duration:durationMs,marker:v.cursorMs/durationMs,min:0,max:3.3,timeUnit:'ms',series:[['Raw switch input',null,volts(raw)],['Debounced output',null,volts(filtered)]]};
   }
  },
+ 'half-wave-rectifier':{
+  fields:[['peak','AC input peak (V; not RMS)',5,0,24],['frequency','Input frequency (Hz)',50,1,1000],['drop','Forward drop of the diode (V)',0.7,0,2],['resistance','Load resistor (Ω)',1000,10,1000000],['angle','Readout angle (°)',90,0,360]],
+  objective:'Use the virtual oscilloscope to see what one diode does to the two halves of an AC signal.',
+  tamil:'உள்ளீட்டு மின்னழுத்தம் டையோடின் முன்னோக்கு மின்னழுத்த வீழ்ச்சியை விட அதிகமாக இருக்கும்போது மட்டுமே சுமையில் மின்னோட்டம் பாயும். எதிர்மறை அரைச் சுழற்சி தடுக்கப்படுகிறது. அதனால் ஒரு சுழற்சிக்கு ஒரே ஒரு வெளியீட்டுத் துடிப்பு கிடைக்கும்.',
+  parts:'Ideal isolated sine source, one constant-drop diode and a resistive load. The scope shows input and load voltage.',
+  formula:'Vin = Vpeak × sin(2πft); Vout = max(0, Vin − Vf); Iload = Vout / R. This model has no smoothing capacitor, source impedance, reverse leakage, or switching effects.',
+  steps:'Run with the default 5 V peak and 50 Hz. Check 90°, then move the cursor to 270° and run again. Reduce the source peak below the diode drop to see both halves blocked. Then open the bridge simulation and compare the same settings.',
+  expected:'At 90°: 4.3 V across the 1 kΩ load and 4.3 mA through it. At 270°: −5 V at the input and 0 V at the load. The unsmoothed pulses repeat at 50 Hz when the diode conducts.',
+  question:'Why does the full-wave bridge give two pulses per input cycle, while this circuit gives one?',
+  answer:'The single diode blocks the negative half-cycle. A bridge routes both half-cycles through the load in the same direction, with two diode drops instead of one.',
+  links:[['Compare with the full-wave bridge','#tools/simulations/bridge-rectifier'],['Diode profile','/components/diode/'],['IIT Kharagpur Virtual Labs: half-wave theory','https://be-iitkgp.vlabs.ac.in/exp/half-wave-rectification/theory.html']],
+  values:v=>{
+   const r=halfWaveAt({...v,time:v.angle/360/v.frequency});
+   return [['Input at cursor',format(r.input,'V')],['Load at cursor',format(r.voltage,'V')],['Load current',format(r.current*1000,'mA')],['Peak output',format(r.peakOut,'V')],['Pulse repetition',r.peakOut>0?format(r.frequencyOut,'Hz'):'No conduction']];
+  },
+  trace:v=>({duration:2/v.frequency,marker:v.angle/720,min:-(v.peak||1),max:v.peak||1,series:[['AC input',t=>halfWaveAt({...v,time:t}).input],['Half-wave output',t=>halfWaveAt({...v,time:t}).voltage]]})
+ },
  'bridge-rectifier':{
   fields:[['peak','AC input peak (V; not RMS)',5,0,24],['frequency','Input frequency (Hz)',50,1,1000],['drop','Forward drop per diode (V)',0.7,0,2],['resistance','Load resistor (Ω)',1000,10,1000000],['angle','Readout angle (°)',90,0,360]],
   objective:'See how a bridge inverts the negative half-cycle at the load.',
@@ -72,7 +89,7 @@ const configs={
   expected:'3.6 V at both peaks with 0.7 V per diode. The rectified pulses repeat at 100 Hz when the diodes conduct.',
   question:'Why is the output peak 3.6 V and not 4.3 V?',
   answer:'There are two conducting diodes in series with the load on each half-cycle. Each drops 0.7 V in this model.',
-  links:[['Bridge rectifier profile','/components/bridge-rectifier/'],['Diode profile','/components/diode/']],
+  links:[['Compare with a half-wave rectifier','#tools/simulations/half-wave-rectifier'],['Bridge rectifier profile','/components/bridge-rectifier/'],['Diode profile','/components/diode/']],
   values:v=>{
    const r=bridgeAt({...v,time:v.angle/360/v.frequency});
    return [['Input at cursor',format(r.input,'V')],['Load at cursor',format(r.voltage,'V')],['Load current',format(r.current*1000,'mA')],['Peak output',format(r.peakOut,'V')],['Pulse repetition',r.peakOut>0?format(r.frequencyOut,'Hz'):'No conduction']];
@@ -95,6 +112,7 @@ function schematic(root,id){
  const circuits={
   'loaded-divider':['DC source → Rtop → Vout','Vout → Rbottom → return','Vout → optional Rload → return'],
   'rc-step':['Charge: DC source → R → Vc; Vc → C → return','Discharge: C discharges through R; DC source disconnected'],
+  'half-wave-rectifier':['Sine source → diode anode','Diode cathode → Vout → load resistor → return'],
   'bridge-rectifier':['Sine source → AC terminals (~, ~)','Bridge DC terminals (+, −) → load resistor','Two diodes conduct in each half-cycle']
  };
  if(id==='switch-debounce'){
@@ -119,6 +137,10 @@ function schematic(root,id){
   path('M33 34H88 M145 34H216V60 M216 73V101H33 M199 60h34 M199 73h34');
   box(88,26,57,16);point(33,34);point(33,101);point(216,34);
   text(8,21,'Step input');text(111,21,'R');text(206,21,'Vc');text(243,70,'C');text(10,116,'Return');text(82,119,'Charging configuration');
+ }else if(id==='half-wave-rectifier'){
+  path('M31 38H83 M83 27L103 38L83 49Z M104 27V49 M104 38H218V58 M218 82V103H31');
+  box(210,58,16,24);point(31,38);point(31,103);point(218,38);
+  text(8,22,'AC in');text(75,21,'Diode');text(204,22,'Vout');text(236,74,'Load');text(9,120,'Return');
  }else {
   box(71,22,127,82);path('M27 43H71 M27 82H71 M198 43H239V54 M239 78V82H198');
   box(231,54,16,24);point(27,43);point(27,82);

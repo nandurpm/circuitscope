@@ -276,3 +276,28 @@
   .quick-tile > .lab-icon:last-child { grid-row:1; grid-column:2; margin:.4rem 0 0; }
   .dashboard-grid,.lab-step-list { grid-template-columns:minmax(0,1fr); }
 }
+
+.circuit-schematic,.circuit-scope,.circuit-experiment {
+ margin: 1rem 0; padding: clamp(.65rem,2vw,1rem); border: 1px solid currentColor;
+ border-radius: .75rem; min-width: 0;
+}
+.circuit-schematic figcaption,.circuit-experiment summary { font-weight: 700; }
+.circuit-schematic code { display: block; overflow-wrap: anywhere; margin-block-start: .3rem; }
+.circuit-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.65rem; margin:1rem 0; }
+.circuit-metrics div { border:1px solid currentColor; padding:.65rem; border-radius:.55rem; }
+.circuit-metrics dt { font-size:.85rem; }
+.circuit-metrics dd { margin:0; font-size:1.12rem; font-weight:700; }
+.circuit-scope svg { width:100%; max-width:39rem; display:block; margin:auto; overflow:visible; }
+.circuit-scope svg text { fill:currentColor; font-size:9px; }
+.scope-grid,.scope-zero,.scope-cursor { stroke:currentColor; fill:none; }
+.scope-grid { opacity:.22; }
+.scope-zero { opacity:.55; }
+.scope-cursor { stroke-dasharray:4 3; opacity:.8; }
+.scope-trace { fill:none; stroke:currentColor; stroke-width:2; }
+.scope-trace.trace-1 { stroke-dasharray:5 3; }
+.scope-legend { display:flex; gap:1rem; flex-wrap:wrap; padding:0; list-style:none; }
+.trace-key::before { content:""; display:inline-block; width:1.4rem; margin-inline-end:.35rem; border-top:2px solid currentColor; vertical-align:middle; }
+.trace-key.trace-1::before { border-top-style:dashed; }
+.circuit-caption { font-size:.9rem; }
+.circuit-diagram { display:block; width:min(100%,25rem); height:auto; margin:.3rem auto; }
+.circuit-diagram text { fill:currentColor; font-size:10px; }

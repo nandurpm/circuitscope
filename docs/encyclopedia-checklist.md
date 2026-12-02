@@ -8,6 +8,8 @@ The deployed site is not modified by this branch. Base: fd9bf1c. Cloudflare Page
 - [x] Ship the initial component catalog and individual stable URLs, bilingual starters, real photographs with attribution, and manufacturer references.
 - [x] Add instant search, category/subcategory/level, alphabetical order, grid/list, bookmarks, recent topics and two/three-way comparison. Preset comparisons: RCCB vs RCBO, Inductor vs Transformer, BJT vs MOSFET vs regulator, and Diode vs Zener.
 - [x] Expand the catalogue to 13 profiles using distinct photographs and test explicit image license links.
+- [x] Add LDR, NTC thermistor and bridge rectifier profiles, taking the tested total to 16.
+- [x] Add three guided simulations and a virtual voltage waveform view, while preserving the Android-derived tools.
 - [ ] Remaining component profiles, linked references, coverage review and additional categories. Keep separate counts for inventory slots, completed profiles and verified images. Expand to additional photo angles as suitable licenses permit.
 - [ ] Expand photo viewer to multi-image galleries and swipe navigation when profiles have multiple approved images.
 - [ ] Expand predefined comparisons, ratings, symbols, diagrams, vetted links to existing CircuitScope videos and worked examples.

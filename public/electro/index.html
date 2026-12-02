@@ -2,104 +2,76 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Learn electronics and use clear, practical calculators, lessons, pinouts, and component references in the ELECTRO Lab.">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="ELECTRO Lab is a browser workbench for electronics calculators, bilingual lessons, pinouts, and component references.">
+  <meta name="theme-color" content="#020d18">
   <title>ELECTRO Lab | CircuitScope</title>
-  <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="./electro-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./lab.css">
-  <script src="/theme.js"></script>
   <script type="module" src="./lab.mjs"></script>
 </head>
 <body>
   <a class="skip" href="#workspace">Skip to lab</a>
-  <header class="shell lab-top">
-    <a href="/">← CircuitScope</a>
-    <a href="https://github.com/nandurpm/electro/releases">Android app</a>
+  <header class="app-bar">
+    <div class="app-bar-inner">
+      <a class="app-brand" href="./" aria-label="ELECTRO Lab home">
+        <img src="./electro-mark.svg" alt="" width="40" height="40">
+        <span><b>ELECTRO <em>Lab</em></b><small>by CircuitScope</small></span>
+      </a>
+      <div class="app-bar-actions">
+        <a class="app-origin" href="/">CircuitScope</a>
+        <button class="app-theme" type="button" id="lab-theme" aria-label="Switch to dark appearance" hidden></button>
+      </div>
+    </div>
   </header>
-
-  <main class="shell" id="workspace">
-    <section class="lab-hero" aria-labelledby="lab-title">
-      <div>
-        <p class="lab-kicker">CIRCUITSCOPE / INTERACTIVE WORKBENCH</p>
-        <h1 id="lab-title">ELECTRO <em>Lab</em></h1>
-        <p class="lab-hero-lead">Learn electronics. Calculate confidently. Build with better information.</p>
-        <p>Practical calculators, guided lessons, pinouts, and component references for students, hobbyists, and technicians.</p>
-        <p lang="ta">மின்னணுவியலைக் கற்றுக்கொள்ளுங்கள். கணக்கிடுங்கள். பயிற்சி செய்யுங்கள்.</p>
-        <div class="lab-hero-actions" aria-label="Main actions">
-          <a class="lab-primary" href="#lab-board">Explore the lab <span aria-hidden="true">→</span></a>
-          <a class="lab-secondary" href="#lab-nav">Browse sections</a>
-        </div>
-      </div>
-      <aside aria-hidden="true">
-        <svg viewBox="0 0 240 138"><path d="M8 104h36V70h34m86 0h44V33h25M121 114v16h70l15-15h27M121 26V13H53"/><rect x="77" y="26" width="87" height="88" rx="13"/><path d="M89 48h63v22H89zm16 44h30"/><circle cx="44" cy="104" r="4"/><circle cx="207" cy="33" r="4"/><circle cx="206" cy="115" r="4"/><circle cx="53" cy="13" r="4"/></svg>
-        <span>CALCULATE · LEARN · REFERENCE</span>
-      </aside>
-    </section>
-
-    <section class="lab-orientation" aria-labelledby="orientation-title">
-      <div class="lab-section-intro">
-        <p class="lab-kicker">START HERE</p>
-        <h2 id="orientation-title">What do you need today?</h2>
-        <p>Choose a path and get to the right tool without scanning the whole library.</p>
-      </div>
-      <div class="lab-route-grid">
-        <a class="lab-route" href="#lab-board" data-lab-section="Learn">
-          <span class="lab-route-number">01</span>
-          <strong>Learn the basics</strong>
-          <span>Build a foundation with short, bilingual lessons.</span>
-          <span class="lab-route-link">Open lessons <span aria-hidden="true">→</span></span>
-        </a>
-        <a class="lab-route" href="#lab-board" data-lab-section="Tools">
-          <span class="lab-route-number">02</span>
-          <strong>Calculate a value</strong>
-          <span>Work out voltage, current, resistance, power, and more.</span>
-          <span class="lab-route-link">Open calculators <span aria-hidden="true">→</span></span>
-        </a>
-        <a class="lab-route" href="#lab-board" data-lab-section="Components">
-          <span class="lab-route-number">03</span>
-          <strong>Find a component</strong>
-          <span>Browse parts, families, specifications, and applications.</span>
-          <span class="lab-route-link">Browse components <span aria-hidden="true">→</span></span>
-        </a>
-        <a class="lab-route" href="#lab-board" data-lab-section="Pinouts">
-          <span class="lab-route-number">04</span>
-          <strong>Check a pinout</strong>
-          <span>Look up connector names and wiring references before you connect.</span>
-          <span class="lab-route-link">Open pinouts <span aria-hidden="true">→</span></span>
-        </a>
-      </div>
-    </section>
-
-    <nav id="lab-nav" aria-label="Lab sections"></nav>
-
-    <section class="lab-board" id="lab-board" aria-label="Workbench">
-      <div class="lab-list">
-        <div class="lab-list-head">
-          <div>
-            <p class="lab-kicker">YOUR TOOLBOX</p>
-            <h2 id="lab-list-title">Calculators</h2>
+  <div class="app-frame">
+    <nav class="app-nav" id="lab-nav" aria-label="Lab navigation" hidden></nav>
+    <main class="app-main" id="workspace" tabindex="-1">
+      <section id="lab-home" aria-label="ELECTRO home">
+        <div class="app-hero">
+          <div class="app-hero-copy">
+            <p class="app-eyebrow"><span></span> THE POCKET WORKBENCH</p>
+            <h1>Electrical &amp;<br><em>electronics lab</em></h1>
+            <p>Calculate, identify components, and learn the circuits behind them.</p>
+            <a class="hero-cta" href="#tools/calculators">Open calculators <span aria-hidden="true">→</span></a>
           </div>
-          <p id="lab-status" role="status">Loading the workbench…</p>
+          <div class="hero-meter" aria-hidden="true"><img src="./meter.webp" alt="" width="360" height="360"></div>
         </div>
-        <label for="lab-search">Search this section</label>
-        <input id="lab-search" type="search" placeholder="Search calculators, pinouts, or topics">
-        <p class="lab-search-hint">Try: LED · resistor · battery · voltage · USB</p>
-        <ul id="lab-items"></ul>
-      </div>
-      <article id="lab-detail" class="lab-detail" aria-labelledby="detail-title">
-        <h2 id="detail-title">Choose a starting point</h2>
-      </article>
-    </section>
-
-    <noscript>
-      <p>The interactive lab requires JavaScript. <a href="https://github.com/nandurpm/electro/releases">Open the ELECTRO Android app instead.</a></p>
-    </noscript>
-  </main>
-
-  <footer class="shell lab-footer">
-    <span>For learning and estimation. Check exact datasheets and equipment manuals for real work.</span>
-    <a href="./NOTICE.txt">Source and licenses</a>
-  </footer>
+        <div id="lab-launcher" hidden></div>
+        <noscript><p>The interactive lab requires JavaScript. <a href="https://github.com/nandurpm/electro/releases">Open the ELECTRO Android app instead.</a></p></noscript>
+      </section>
+      <section id="lab-catalog" hidden aria-labelledby="lab-list-title">
+        <div class="screen-title">
+          <p class="app-eyebrow" id="lab-context">WORKBENCH</p>
+          <h1 id="lab-list-title" tabindex="-1">Tools</h1>
+        </div>
+        <nav id="lab-categories" aria-label="Browse categories"></nav>
+        <div class="lab-board" id="lab-board">
+          <section class="lab-list" aria-label="Find a tool or reference">
+            <label class="sr-only" for="lab-search">Search this section</label>
+            <input id="lab-search" type="search" placeholder="Search this section" autocomplete="off">
+            <p id="lab-status" role="status"></p>
+            <ul id="lab-items"></ul>
+          </section>
+          <article id="lab-detail" class="lab-detail" aria-labelledby="detail-title"></article>
+        </div>
+      </section>
+      <section id="lab-profile" aria-labelledby="profile-title" hidden>
+        <div class="screen-title">
+          <p class="app-eyebrow">ELECTRO LAB</p>
+          <h1 id="profile-title" tabindex="-1">About &amp; settings</h1>
+        </div>
+        <div class="lab-detail app-info">
+          <h2>Built from the ELECTRO app</h2>
+          <p>Use the calculators without an account. Previous inputs, favorites, and results stay in this browser. The component catalogue, pinout tables, and other reference data need an internet connection when first loaded.</p>
+          <p><a href="https://github.com/nandurpm/electro/releases">Get ELECTRO for Android</a> · <a href="/">Back to CircuitScope</a> · <a href="./NOTICE.txt">Source and licenses</a></p>
+        </div>
+      </section>
+      <footer class="lab-footer">
+        <span>For learning and estimation. Check the component datasheet and equipment manual for real work.</span>
+        <a href="./NOTICE.txt">Source and licenses</a>
+      </footer>
+    </main>
+  </div>
 </body>
 </html>

@@ -27,3 +27,7 @@ https://github.com/nandurpm/electro/tree/bc4b161dad7aeeacef7ed95c31f8cdccb1a21a2
 Calculator engine: Kotlin/JS standard library (Apache License 2.0).
 See KOTLIN-LICENSE.txt and KOTLIN-NOTICE.txt in this directory.
 Component illustrations are not verified product photographs.
+
+The ELECTRO launcher vector (electro-mark.svg) and multimeter illustration
+(meter.webp, resized from digital_multimeter.png) are adapted from the same
+ELECTRO repository revision listed above.

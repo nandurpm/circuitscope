@@ -73,8 +73,14 @@ controls.addEventListener('input',e=>{
   }
   update();
 });
-controls.addEventListener('reset',()=>{
-  queueMicrotask(()=>{grid.append(...cards);for(const opt of $('subcategory').options) opt.hidden=false;update();});
+controls.addEventListener('submit',event=>event.preventDefault());
+controls.addEventListener('reset',event=>{
+  event.preventDefault();
+  $('query').value='';
+  $('saved-only').checked=false;
+  for(const select of controls.querySelectorAll('select')) select.selectedIndex=0;
+  for(const opt of $('subcategory').options) opt.hidden=false;
+  grid.append(...cards);update();
 });
 $('compare-open').onclick=showCompare;
 $('compare-preset').onclick=()=>{compare.clear();compare.add('rccb');compare.add('rcbo');updateCompare();showCompare();};

@@ -54,3 +54,7 @@
 .zoom-area.zoomed img{width:175%;max-width:none;max-height:none}
 @media(max-width:790px){.catalog-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.component-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.component-grid,.detail-hero,.detail-sections{grid-template-columns:minmax(0,1fr)}.card-photo{aspect-ratio:16/10}.top nav{flex-wrap:wrap}.table-scroll{max-height:67dvh}}
+
+/* Native select labels must not force two-column controls wider than a phone. */
+.catalog-controls label:not(.saved-only){grid-template-columns:minmax(0,1fr)}
+.catalog-controls :is(input[type="search"],select){inline-size:100%;min-inline-size:0}

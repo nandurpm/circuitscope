@@ -1,6 +1,6 @@
 import * as engine from './engine.mjs';
 import { mountPractice } from './practice.mjs';
-import { workbenchEntries } from './circuit-registry.mjs';
+import { workbenchEntries } from './circuit-registry.mjs?v=switch-debounce-1';
 const $=id=>document.getElementById(id);
 const raw='https://raw.githubusercontent.com/nandurpm/electro/bc4b161dad7aeeacef7ed95c31f8cdccb1a21a2f/app/src/main/assets/';
 const ui={nav:$('lab-nav'),list:$('lab-items'),search:$('lab-search'),status:$('lab-status'),detail:$('lab-detail'),listTitle:$('lab-list-title')};
@@ -235,7 +235,7 @@ async function open(e,focus=false){
  try{
   if(e.type==='calculator')calculator(e,target);
   else if(e.type==='simulation'){
-   const { mountWorkbench }=await import('./circuit-workbench.mjs');if(ticket!==attempt)return;mountWorkbench(target,id||e.id);
+   const { mountWorkbench }=await import('./circuit-workbench.mjs?v=switch-debounce-1');if(ticket!==attempt)return;mountWorkbench(target,id||e.id);
   }
   else if(e.type==='utility')utility(e,target);
   else if(e.type==='converter')converter(e,target);

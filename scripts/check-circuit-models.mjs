@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {divider,rcStep,bridgeAt} from '../public/electro/circuit-models.mjs';
+import {divider,rcStep,bridgeAt,switchDebounce,logicAt} from '../public/electro/circuit-models.mjs';
 const near=(a,b,eps=1e-9)=>assert.ok(Math.abs(a-b)<=eps,`${a} != ${b}`);
 const d={vin:3,rTop:10_000,rBottom:10_000,load:null};
 near(divider(d).voltage,1.5);near(divider(d).loadCurrent,0);
@@ -22,4 +22,25 @@ near(bridgeAt({...b,time:.015}).input,-5);near(bridgeAt({...b,time:.015}).voltag
 near(bridgeAt({...b,time:0}).voltage,0);near(bridgeAt({...b,peak:1}).peakOut,0);
 near(bridgeAt({...b,drop:0}).peakOut,5);near(bridgeAt(b).frequencyOut,100);
 assert.throws(()=>bridgeAt({...b,frequency:0}),RangeError);
-console.log('Independent loaded-divider, RC step and full-wave bridge cases passed.');
+const sw=switchDebounce({bounceMs:8,stableMs:12});
+assert.equal(sw.durationMs,120);
+assert.equal(sw.raw.length,10);
+assert.deepEqual(sw.filtered,[{time:25,level:1},{time:85,level:0}]);
+assert.equal(logicAt(sw.raw,15),1);
+assert.equal(logicAt(sw.filtered,15),0);
+assert.equal(logicAt(sw.filtered,25),1);
+assert.equal(logicAt(sw.filtered,85),0);
+const bypass=switchDebounce({bounceMs:8,stableMs:0});
+assert.deepEqual(bypass.filtered,bypass.raw);
+const clean=switchDebounce({bounceMs:0,stableMs:12});
+assert.deepEqual(clean.raw,[{time:5,level:1},{time:65,level:0}]);
+assert.deepEqual(clean.filtered,[{time:17,level:1},{time:77,level:0}]);
+const tie=switchDebounce({bounceMs:8,stableMs:1});
+assert.equal(tie.filtered[0].time,8.4); // competing raw edge at 6 ms wins over acceptance
+assert.equal(switchDebounce({bounceMs:8,stableMs:.5}).filtered.length,10);
+assert.deepEqual(switchDebounce({bounceMs:20,stableMs:30}).filtered,[{time:55,level:1},{time:115,level:0}]);
+assert.throws(()=>switchDebounce({bounceMs:NaN,stableMs:12}),RangeError);
+assert.throws(()=>switchDebounce({bounceMs:8,stableMs:-1}),RangeError);
+assert.throws(()=>switchDebounce({bounceMs:21,stableMs:12}),RangeError);
+assert.throws(()=>switchDebounce({bounceMs:8,stableMs:31}),RangeError);
+console.log('Independent loaded-divider, RC step, full-wave bridge and switch debounce cases passed.');

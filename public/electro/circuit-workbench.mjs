@@ -1,4 +1,4 @@
-import {divider,rcStep,bridgeAt} from './circuit-models.mjs';
+import {divider,rcStep,bridgeAt,switchDebounce,logicAt} from './circuit-models.mjs?v=switch-debounce-1';
 
 const fmt=new Intl.NumberFormat('en',{maximumFractionDigits:4});
 const format=(n,unit='')=>(n!==0&&Math.abs(n)<1e-4?n.toExponential(2):fmt.format(n))+(unit?' '+unit:'');
@@ -38,6 +38,30 @@ const configs={
    return {duration:5*tau,marker:v.time/5,min:0,max:v.vin||1,series:[['Capacitor voltage',t=>rcStep({...p,time:t}).voltage]]};
   }
  },
+ 'switch-debounce':{
+  fields:[['bounceMs','Bounce duration per action (ms)',8,0,20],['stableMs','Debounce stable window (ms)',12,0,30],['cursorMs','Readout cursor (ms)',25,0,120]],
+  objective:'Compare a bouncing switch input with a stable-time software filter on an ideal 3.3 V digital input.',
+  tamil:'ஒரு பொத்தானை ஒருமுறை அழுத்தினாலும், அதன் தொடர்புகள் துள்ளுவதால் உள்ளீடு பலமுறை மாறலாம். உள்ளீட்டு நிலை குறிப்பிட்ட நேரம் மாறாமல் இருந்தால் மட்டுமே மென்பொருள் அதை ஏற்கும்.',
+  parts:'Simulated 3.3 V logic input, active-high button and pull-down, and a software filter. No real circuit is required.',
+  formula:'Press starts at 5 ms, release at 65 ms. Each action alternates at fixed fractions (0%, 12.5%, 30%, 55%, 100%) of the chosen bounce duration; 0 ms gives one clean edge per action. An edge is accepted after the input stays unchanged for the chosen stable window. If the next raw edge lands exactly at that deadline, it wins and the pending edge is not accepted. This ideal, continuous-time model does not simulate analog thresholds, measured contact behavior, or firmware sampling.',
+  steps:'Run the 8 ms bounce with a 0 ms stable window, then try 12 ms. Move the cursor to 15 ms and 25 ms to see the difference. A longer window rejects more chatter but delays the response.',
+  expected:'At 8 ms bounce and 12 ms stable time, ten raw transitions become two filtered transitions. The first accepted press is at 25 ms (5 + 8 + 12).',
+  question:'Why does increasing the stable window delay a clean press?',
+  answer:'The filter must wait for the new level to remain unchanged for the full window, even when the input has no bounce.',
+  links:[['Push-button profile','/components/push-button/'],['Microchip: switch-input lesson and debouncing','https://ww1.microchip.com/downloads/en/DeviceDoc/41370A.pdf#page=33']],
+  values:v=>{
+   const {durationMs,raw,filtered}=switchDebounce(v);
+   if(!Number.isFinite(v.cursorMs)||v.cursorMs<0||v.cursorMs>durationMs)throw new RangeError('Use a cursor from 0 to 120 ms.');
+   const level=(events)=>logicAt(events,v.cursorMs)?'3.3 V (HIGH)':'0 V (LOW)';
+   const first=filtered.find(edge=>edge.level===1);
+   return [['Raw transitions',String(raw.length)],['Filtered transitions',String(filtered.length)],['First accepted press',first?format(first.time,'ms'):'None'],['Cursor time',format(v.cursorMs,'ms')],['Raw input at cursor',level(raw)],['Filtered output at cursor',level(filtered)]];
+  },
+  trace:v=>{
+   const {durationMs,raw,filtered}=switchDebounce(v);
+   const volts=edges=>edges.map(({time,level})=>({time,value:level*3.3}));
+   return {duration:durationMs,marker:v.cursorMs/durationMs,min:0,max:3.3,timeUnit:'ms',series:[['Raw switch input',null,volts(raw)],['Debounced output',null,volts(filtered)]]};
+  }
+ },
  'bridge-rectifier':{
   fields:[['peak','AC input peak (V; not RMS)',5,0,24],['frequency','Input frequency (Hz)',50,1,1000],['drop','Forward drop per diode (V)',0.7,0,2],['resistance','Load resistor (Ω)',1000,10,1000000],['angle','Readout angle (°)',90,0,360]],
   objective:'See how a bridge inverts the negative half-cycle at the load.',
@@ -73,6 +97,12 @@ function schematic(root,id){
   'rc-step':['Charge: DC source → R → Vc; Vc → C → return','Discharge: C discharges through R; DC source disconnected'],
   'bridge-rectifier':['Sine source → AC terminals (~, ~)','Bridge DC terminals (+, −) → load resistor','Two diodes conduct in each half-cycle']
  };
+ if(id==='switch-debounce'){
+  const diagram=el(root,'figure',null,{class:'circuit-schematic'});
+  el(diagram,'figcaption','Signal flow · simplified');
+  el(diagram,'code','Virtual button → raw logic input → stable-time filter → debounced output');
+  return;
+ }
  const diagram=el(root,'figure',null,{class:'circuit-schematic'});
  el(diagram,'figcaption','Circuit connections · simplified');
  const art=svg(diagram,'svg',{viewBox:'0 0 290 126',role:'img','aria-label':circuits[id].join('. '),class:'circuit-diagram'});
@@ -97,7 +127,7 @@ function schematic(root,id){
  for(const line of circuits[id])el(diagram,'code',line);
 }
 function plot(root,trace){
- const {duration,marker,min,max,series}=trace;
+ const {duration,marker,min,max,series,timeUnit='s'}=trace;
  const section=el(root,'section',null,{class:'circuit-scope','aria-label':'Virtual oscilloscope'});
  el(section,'h3','Virtual oscilloscope');
  const caption=el(section,'p','Simulated voltage versus time. Dashed vertical line marks the readout.');
@@ -110,12 +140,19 @@ function plot(root,trace){
  svg(chart,'path',{d:`M34 ${y(0)}H320`,class:'scope-zero'});
  svg(chart,'path',{d:`M${x(marker)} 17V127`,class:'scope-cursor'});
  const legend=el(section,'ul',null,{class:'scope-legend'});
- series.forEach(([label,fn],i)=>{
-  const points=Array.from({length:241},(_,k)=>`${x(k/240).toFixed(2)},${y(fn(duration*k/240)).toFixed(2)}`).join(' ');
-  svg(chart,'polyline',{points,class:'scope-trace trace-'+i});
+ series.forEach(([label,fn,steps],i)=>{
+  if(steps){
+   let d=`M${x(0)} ${y(0)}`;
+   for(const {time,value} of steps)d+=` H${x(time/duration).toFixed(2)} V${y(value).toFixed(2)}`;
+   d+=` H${x(1)}`;
+   svg(chart,'path',{d,class:'scope-trace trace-'+i});
+  }else{
+   const points=Array.from({length:241},(_,k)=>`${x(k/240).toFixed(2)},${y(fn(duration*k/240)).toFixed(2)}`).join(' ');
+   svg(chart,'polyline',{points,class:'scope-trace trace-'+i});
+  }
   el(legend,'li',label,{class:'trace-key trace-'+i});
  });
- for(const [xx,yy,label] of [[34,146,'0 s'],[320,146,format(duration,'s')],[26,22,format(max,'V')],[26,129,format(min,'V')]]){
+ for(const [xx,yy,label] of [[34,146,'0 '+timeUnit],[320,146,format(duration,timeUnit)],[26,22,format(max,'V')],[26,129,format(min,'V')]]){
   svg(chart,'text',{x:xx,y:yy,'text-anchor':xx===34?'start':'end'}).textContent=label;
  }
  caption.className='circuit-caption';

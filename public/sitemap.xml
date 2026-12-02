@@ -8,9 +8,12 @@
   <url><loc>https://circuitscope.pages.dev/components/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/battery/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/bjt/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/brushed-dc-motor/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/buzzer/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/capacitor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/fuse/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/clamp-meter/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/crystal-oscillator/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/digital-multimeter/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/oscilloscope/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/diode/</loc></url>
@@ -19,6 +22,7 @@
   <url><loc>https://circuitscope.pages.dev/components/inductor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/ldr/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/led/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/mcb/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/push-button/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/mosfet/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/ntc-thermistor/</loc></url>
@@ -27,6 +31,7 @@
   <url><loc>https://circuitscope.pages.dev/components/rccb/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/rcbo/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/resistor/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/terminal-block/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/bridge-rectifier/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/toggle-switch/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/transformer/</loc></url>

@@ -9,12 +9,12 @@ with sync_playwright() as p:
   page=b.new_page(viewport={'width':1440,'height':1050})
   bad=[]
   page.on('pageerror',lambda ex:bad.append(str(ex)))
-  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(26)
+  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(31)
   if out: page.screenshot(path=out/'component-library-desktop.png')
   page.locator('#query').fill('fixed resistor');expect(page.locator('.component-card:visible')).to_have_count(1)
   page.locator('#query').fill('RCD');expect(page.locator('.component-card:visible')).to_have_count(2)
-  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(26)
-  page.locator('#category').select_option('3');expect(page.locator('.component-card:visible')).to_have_count(2)
+  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(31)
+  page.locator('#category').select_option('3');expect(page.locator('.component-card:visible')).to_have_count(3)
   page.locator('#subcategory').select_option('Residual-current protection');expect(page.locator('.component-card:visible')).to_have_count(2)
   page.locator('#level').select_option('Beginner');expect(page.locator('#results')).to_contain_text('No matching')
   page.get_by_role('button',name='Reset filters').click()
@@ -39,12 +39,13 @@ with sync_playwright() as p:
       ('LDR vs NTC vs potentiometer',['ldr','ntc-thermistor','potentiometer']),
       ('Toggle vs push button vs contactor',['toggle-switch','push-button','contactor']),
       ('DMM vs clamp meter vs oscilloscope',['digital-multimeter','clamp-meter','oscilloscope']),
+      ('MCB vs RCCB vs RCBO',['mcb','rccb','rcbo']),
   ]:
     page.get_by_role('button',name=label,exact=True).click()
     expect(page.locator('#compare-dialog')).to_be_visible()
     assert page.locator('table thead th a').evaluate_all("xs => xs.map(e=>e.href.split('/').at(-2))")==ids_expected
     page.keyboard.press('Escape')
-  page.get_by_role('button',name='RCCB vs RCBO').click()
+  page.get_by_role('button',name='RCCB vs RCBO',exact=True).click()
   expect(page.locator('#compare-dialog')).to_be_visible()
   expect(page.locator('table thead th')).to_have_count(3)
   page.keyboard.press('Escape')
@@ -61,6 +62,7 @@ with sync_playwright() as p:
       ('resistor','Loaded voltage divider','loaded-divider'),
       ('capacitor','RC charging and discharging','rc-step'),
       ('bridge-rectifier','Full-wave bridge rectifier','bridge-rectifier'),
+      ('push-button','Switch bounce and debounce','switch-debounce'),
   ]:
     page.goto(base+'/components/'+topic+'/')
     page.get_by_role('link',name=label,exact=True).click()
@@ -81,7 +83,7 @@ with sync_playwright() as p:
   assert not bad,bad
   nojs=b.new_page(java_script_enabled=False)
   nojs.goto(base+'/components/')
-  expect(nojs.locator('.component-card:visible')).to_have_count(26)
+  expect(nojs.locator('.component-card:visible')).to_have_count(31)
   assert nojs.get_by_role('link',name='Resistor',exact=True).is_visible()
   b.close()
-print('Browser QA passed: 6 widths, 5 routes, 26 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')
+print('Browser QA passed: 6 widths, 5 routes, 31 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')

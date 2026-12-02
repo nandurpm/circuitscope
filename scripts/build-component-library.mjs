@@ -27,6 +27,19 @@ const card = row => `<article class="component-card" data-id="${row.id}" data-na
 <div class="card-photo">${image(row,true)}</div><div class="card-copy">
 <p class="label">${esc(row.sub)} · ${row.level}</p><h3>${a(path(row.id),name(row))}</h3><p>${esc(row.detail)}</p><p class="card-use">${esc(row.use)}</p>
 <div class="card-actions" hidden><button type="button" data-save aria-pressed="false" aria-label="Bookmark ${esc(name(row))}">Save</button><label><input type="checkbox" data-compare> Compare <span class="sr-only">${esc(name(row))}</span></label></div></div></article>`;
+const labLinks = {
+ resistor:[['Loaded voltage divider','loaded-divider'],['RC charging and discharging','rc-step']],
+ potentiometer:[['Loaded voltage divider','loaded-divider']],
+ ldr:[['Loaded voltage divider','loaded-divider']],
+ 'ntc-thermistor':[['Loaded voltage divider','loaded-divider']],
+ capacitor:[['RC charging and discharging','rc-step']],
+ diode:[['Full-wave bridge rectifier','bridge-rectifier']],
+ 'bridge-rectifier':[['Full-wave bridge rectifier','bridge-rectifier']],
+};
+const labSection = id => labLinks[id]
+ ? '<section><h2>Try it in ELECTRO Lab</h2><p>Change the inputs and see how the circuit responds. Simulation only.</p><p lang="ta">உள்ளீடுகளை மாற்றி, சுற்றின் வெளியீடு எப்படி மாறுகிறது என்று பாருங்கள்.</p><ul>'
+   + labLinks[id].map(([label,key])=>'<li>'+a('/electro/#tools/simulations/'+key,label)+'</li>').join('')+'</ul></section>\n'
+ : '';
 const option = (value,label=value) => '<option value="'+esc(value)+'">'+esc(label)+'</option>';
 rows.sort((a,b)=>name(a).localeCompare(name(b),'en'));
 const groups = [...new Set(rows.map(x=>x.category))].sort((a,b)=>a-b);
@@ -45,7 +58,7 @@ write('public/components/index.html',shell('', 'Electrical & Electronics Encyclo
 <label class="saved-only"><input id="saved-only" type="checkbox"> Bookmarked only</label><button type="reset">Reset filters</button>
 </form>
 <div class="catalog-status"><p id="results" role="status"></p><p id="bookmark-status" role="status"></p></div>
-<div id="compare-controls" class="compare-controls" hidden><button id="compare-open" type="button" disabled>Compare (0/3)</button><button type="button" data-compare-preset="rccb rcbo">RCCB vs RCBO</button><button type="button" data-compare-preset="inductor transformer">Inductor vs Transformer</button><button type="button" data-compare-preset="bjt mosfet voltage-regulator">BJT vs MOSFET vs regulator</button><button type="button" data-compare-preset="diode zener-diode">Diode vs Zener</button><button id="compare-reset" type="button" disabled>Clear comparison</button><p id="compare-status" role="status"></p></div>
+<div id="compare-controls" class="compare-controls" hidden><button id="compare-open" type="button" disabled>Compare (0/3)</button><button type="button" data-compare-preset="rccb rcbo">RCCB vs RCBO</button><button type="button" data-compare-preset="inductor transformer">Inductor vs Transformer</button><button type="button" data-compare-preset="bjt mosfet voltage-regulator">BJT vs MOSFET vs regulator</button><button type="button" data-compare-preset="diode zener-diode">Diode vs Zener</button><button type="button" data-compare-preset="ldr ntc-thermistor potentiometer">LDR vs NTC vs potentiometer</button><button id="compare-reset" type="button" disabled>Clear comparison</button><p id="compare-status" role="status"></p></div>
 <div class="component-grid" id="component-grid">${rows.map(card).join('\n')}</div>
 <section id="recent-section" hidden><h2>Recently viewed</h2><ul id="recent-list"></ul></section>
 </section>
@@ -61,7 +74,7 @@ for (const row of rows) {
 <figure><a id="photo-open" class="detail-photo" href="${path()}photos/${row.id}.webp" aria-label="Enlarge photograph: ${esc(name(row))}">${image(row,false)}</a><figcaption>Real photograph · ${esc(row.photo.credit)} · ${a(row.photo.url,'Original')} · ${a(row.photo.license[1],row.photo.license[0])} · ${esc(row.photo.edits)}</figcaption></figure></div>
 <div class="detail-sections"><section><h2>Identify it</h2><p>${esc(row.identify)}</p>${row.symbol?`<figure class="symbol"><svg viewBox="0 0 120 56" role="img" aria-label="Schematic symbol for ${esc(row.topic)}" fill="none" stroke="currentColor" stroke-width="2.5">${row.symbol}</svg><figcaption>Illustrated schematic symbol</figcaption></figure>`:''}</section>
 <section><h2>How it works</h2><p>${esc(row.principle)}</p><details><summary>Selection checks and limitations</summary><p>${esc(row.choose)}</p><p>${esc(row.limits)}</p></details></section>
-<section class="safe-note"><h2>Safe learning</h2><p>${esc(row.safety)}</p></section>
+${labSection(row.id)}<section class="safe-note"><h2>Safe learning</h2><p>${esc(row.safety)}</p></section>
 <section><h2>References &amp; related topics</h2><ul><li>${a(row.ref[1],row.ref[0])}</li>${row.related.map(id=>'<li>'+a(path(id),name(lookup.get(id)))+'</li>').join('')}${(row.notes??[]).map(([label,url])=>'<li>'+a(url,label)+'</li>').join('')}</ul></section></div>
 </article>
 <dialog id="photo-dialog" aria-labelledby="photo-title"><div class="player-head"><h2 id="photo-title">Component photograph</h2><form method="dialog"><button aria-label="Close photograph">×</button></form></div><div class="photo-tools"><button type="button" id="photo-zoom" aria-pressed="false">Zoom in</button>${a(path()+'photos/'+row.id+'.webp','Open full image')}</div><div id="zoom-area" class="zoom-area" tabindex="0" aria-label="Photograph viewing area"></div></dialog>`, '<script type="module" src="/components/detail.mjs"></script>',path()+'photos/'+row.id+'.webp'));

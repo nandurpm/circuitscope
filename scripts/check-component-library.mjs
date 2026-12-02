@@ -35,4 +35,15 @@ for(const r of rows){
 }
 for(const nav of ['public/index.html','public/electro/index.html']) assert.ok(get(nav).includes('href="/components/">Component Library'));
 assert.equal(new Set(rows.map(x=>x.photo.url)).size,rows.length);
+const labSource=get('public/electro/circuit-registry.mjs');
+const found=new Set();
+for(const r of rows){
+ const page=get('public/components/'+r.id+'/index.html');
+ for(const [,id] of page.matchAll(/href="\/electro\/#tools\/simulations\/([a-z-]+)"/g)){
+  assert.ok(labSource.includes("id:'"+id+"'"),id);
+  found.add(id);
+ }
+}
+assert.deepEqual([...found].sort(),['bridge-rectifier','loaded-divider','rc-step']);
+assert.match(index,/data-compare-preset="ldr ntc-thermistor potentiometer"/);
 console.log(`Component Library verified: 360 inventory slots, ${rows.length} live-ready profiles, matching real photo attribution and routes.`);

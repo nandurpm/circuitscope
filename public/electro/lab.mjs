@@ -42,10 +42,25 @@ function displayList(){
  if(!filtered.length)el('li',section==='Saved'?'Bookmark a tool or reference to see it here.':'No matches. Try a shorter search.',{},ui.list);
 }
 function popularCard(e,parent){const card=el('div',null,{class:'lab-popular-card'},parent);el('h3',e.title,{},card);el('p',toolDescription(e),{},card);button('Open '+e.title,card,()=>open(e,true),{class:'lab-card-action'})}
+function practicePanel(root){
+ const panel=el('section',null,{class:'lab-practice','aria-labelledby':'practice-title'},root);el('h3','Practice mode',{id:'practice-title'},panel);el('p','Try one short calculation, then check your answer. Use the hint when you get stuck.',{},panel);
+ const question=el('p','',{class:'lab-practice-question','aria-live':'polite'},panel),answer=field('Your answer','',panel,{type:'number',max:32});answer.inputMode='decimal';
+ const actionsRow=el('div',null,{class:'lab-actions'},panel),feedback=el('p','',{class:'lab-practice-feedback','aria-live':'polite'},panel);let current=null;
+ const templates=[
+  ()=>{const v=6,i=0.02;return {q:`A ${v} V supply drives ${i*1000} mA. What resistor is needed?`,a:v/i,h:'Use R = V ÷ I.',u:'Ω'}},
+  ()=>{const vin=12,r1=10000,r2=10000;return {q:`A divider has ${vin} V in, R1 = ${r1/1000} kΩ and R2 = ${r2/1000} kΩ. What is Vout?`,a:vin*r2/(r1+r2),h:'Vout = Vin × R2 ÷ (R1 + R2).',u:'V'}},
+  ()=>{const c=2000,i=100;return {q:`A ${c} mAh battery supplies ${i} mA continuously. Ideal runtime?`,a:c/i,h:'Hours = capacity ÷ current.',u:'hours'}},
+  ()=>{const v=5,vf=2,i=.015;return {q:`For a ${v} V supply, ${vf} V LED and ${i*1000} mA target, find R.`,a:(v-vf)/i,h:'R = (Vs − Vf) ÷ If.',u:'Ω'}}
+ ];
+ function next(){current=templates[Math.floor(Math.random()*templates.length)]();question.textContent=current.q;answer.value='';feedback.textContent='';answer.focus()}
+ button('Check answer',actionsRow,()=>{if(!current||answer.value===''){feedback.textContent='Enter a number first.';return}const n=Number(answer.value),ok=Math.abs(n-current.a)<=Math.max(Math.abs(current.a)*.03,.05);feedback.textContent=ok?`Correct — about ${formatNumber(current.a)} ${current.u}.`:`Not quite. Try again or use the hint.`},{class:'run'});
+ button('Hint',actionsRow,()=>{feedback.textContent=current?.h||''});button('New question',actionsRow,next);next();
+}
 function showHome(){
  ui.detail.replaceChildren();
  const intro=el('div',null,{class:'lab-welcome'},ui.detail);el('p','YOUR NEXT STEP',{class:'lab-kicker'},intro);el('h2','Pick a starting point',{id:'detail-title'},intro);el('p','Choose a popular tool, follow the beginner path, or use the section list to explore the full ELECTRO library. Everything runs in this browser; no account is required.',{},intro);
  const popular=el('section',null,{'aria-labelledby':'popular-title'},intro);el('h3','Popular tools',{id:'popular-title'},popular);const grid=el('div',null,{class:'lab-popular-grid'},popular);popularIds.map(id=>entries.find(e=>e.id===id)).filter(Boolean).forEach(e=>popularCard(e,grid));
+ practicePanel(intro);
  const beginner=el('section',null,{'aria-labelledby':'beginner-title'},intro);el('h3','New to electronics? Start here',{id:'beginner-title'},beginner);el('p','A simple route from fundamentals to practical LED and circuit calculations.',{},beginner);const steps=el('ol',null,{class:'lab-step-list'},beginner);beginnerIds.map(id=>entries.find(e=>e.id===id)).filter(Boolean).forEach((e,i)=>{const li=el('li',null,{},steps);el('strong',String(i+1).padStart(2,'0')+' · '+e.title,{},li);button('Open',li,()=>open(e,true),{class:'lab-card-action'});});
  if(state.recent.length){el('h3','Recent items',{},intro);const recent=el('div',null,{class:'lab-actions'},intro);state.recent.map(id=>entries.find(v=>v.id===id)).filter(Boolean).forEach(e=>button(e.title,recent,()=>open(e,true)))}
  if(state.snapshots.length){el('h3','Saved calculation results',{},intro);state.snapshots.slice(0,8).forEach((s,i)=>{const d=el('details',null,{},intro);el('summary',s.title,{},d);el('pre',s.text,{class:'lab-output'},d);button('Remove saved result',d,()=>{state.snapshots.splice(i,1);persist();showHome()})})}
@@ -80,17 +95,23 @@ function field(label,value,root,{type='text',max=180}={}){const l=el('label',lab
 function fieldSelect(label,choices,parent){return select(choices,el('label',label,{},parent))}
 function svg(tag,parent,attrs){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));parent.append(n);return n}
 function plot(points,root){if(points.length<2)return;const n=svg('svg',root,{class:'lab-plot',viewBox:'0 0 300 120',role:'img','aria-label':'Normalized response curve'});svg('path',n,{d:'M20 15v85h265',stroke:'currentColor',fill:'none',opacity:'.45'});svg('polyline',n,{points:points.map((p,i)=>(20+260*i/(points.length-1))+','+(100-80*p)).join(' '),fill:'none',stroke:'currentColor','stroke-width':2})}
-function resultForm(e,root,spec,run){const stored=state.inputs[e.id]||{};const form=el('form',null,{},root);
+ function formatNumber(n){return new Intl.NumberFormat('en-US',{maximumSignificantDigits:5}).format(n)}
+ function parseEngineering(value){const m=String(value).trim().replace(/Ω/gu,'').match(/^([-+]?\d*\.?\d+)([kKmMuUnNpP]?)/);if(!m)return NaN;return Number(m[1])*({k:1e3,K:1e3,M:1e6,m:1e-3,u:1e-6,n:1e-9,p:1e-12}[m[2]]||1)}
+ function nearestE24(value){const series=[10,11,12,13,15,16,18,20,22,24,27,30,33,36,39,43,47,51,56,62,68,75,82,91];if(!(value>0))return null;let best=null;for(let decade=-1;decade<7;decade++)for(const base of series){const candidate=base*10**decade;if(candidate>=value&&(!best||candidate<best))best=candidate}return best}
+ function ledRecommendation(e,values){if(e.id!=='c13')return null;const v=parseEngineering(values[0]),vf=parseEngineering(values[1]),i=parseEngineering(values[2]),n=parseEngineering(values[3]);if(![v,vf,i,n].every(Number.isFinite))return null;const required=(v-n*vf)/i;if(!(required>0))return null;const chosen=nearestE24(required);return chosen?`Choose at least ${formatNumber(chosen)} Ω (E24). The calculated minimum is ${formatNumber(required)} Ω; use one resistor per parallel string and verify LED current at Vf extremes.`:null}
+ function resultForm(e,root,spec,run){const stored=state.inputs[e.id]||{};const form=el('form',null,{},root);
  const mode=spec.modes?.length>1?fieldSelect('Mode',spec.modes,form):null;if(mode&&Number.isInteger(stored.mode)&&stored.mode<spec.modes.length)mode.selectedIndex=stored.mode;
  const grid=el('div',null,{class:'lab-fields'},form);
  const children=spec.fields.map((f,i)=>field(f.label+(f.unit?' ('+f.unit+')':''),stored.values?.[i]??f.initial??'',grid,{max:256}));
- el('button','Calculate',{type:'submit',class:'run'},form);el('p',spec.formula,{class:'lab-notice'},root);if(spec.limitation)el('p',spec.limitation,{},root);
- const live=el('div',null,{role:'status'},root);const graph=el('div',null,{},root);let last=null;
+ el('button','Calculate',{type:'submit',class:'run'},form);const liveIds=new Set(['c4','c7','c13','c17','c21']);if(liveIds.has(e.id))el('p','Live preview — results update as you edit.',{class:'lab-live-hint'},form);el('p',spec.formula,{class:'lab-notice'},root);if(spec.limitation)el('p',spec.limitation,{},root);
+ const live=el('div',null,{role:'status'},root);const graph=el('div',null,{},root);const recommendation=el('div',null,{class:'lab-recommendation',hidden:true},root);let last=null;
  const save=button('Save result',root,()=>{if(!last)return;state.snapshots=[{title:e.title,text:last.text},...state.snapshots].slice(0,25);live.firstChild.textContent=last.text+(persist()?'\nSaved on this device.':'\nCould not save in this browser.');});save.hidden=true;
  const remember=()=>{state.inputs[e.id]={mode:mode?.selectedIndex||0,values:children.map(n=>n.value)};persist()};
- form.addEventListener('input',remember);form.addEventListener('change',remember);
- form.addEventListener('submit',ev=>{ev.preventDefault();remember();const r=run(children.map(n=>n.value),mode?.selectedIndex||0);last=r.ok?r:null;live.replaceChildren();graph.replaceChildren();el('pre',r.text,{class:'lab-output'},live);if(r.ok)plot(r.plot||[],graph);save.hidden=!r.ok});
-}
+ form.addEventListener('input',()=>{remember();if(liveIds.has(e.id))calculateNow()});form.addEventListener('change',()=>{remember();if(liveIds.has(e.id))calculateNow()});
+ function calculateNow(){const values=children.map(n=>n.value),r=run(values,mode?.selectedIndex||0);last=r.ok?r:null;live.replaceChildren();graph.replaceChildren();recommendation.replaceChildren();recommendation.hidden=!r.ok;el('pre',r.text,{class:'lab-output'},live);if(r.ok){plot(r.plot||[],graph);const note=ledRecommendation(e,values);if(note){el('strong','Parts recommendation',{},recommendation);el('p',note,{},recommendation)}}save.hidden=!r.ok}
+ form.addEventListener('submit',ev=>{ev.preventDefault();remember();calculateNow()});
+ if(liveIds.has(e.id))calculateNow();
+ }
 const bandColors=['Black','Brown','Red','Orange','Yellow','Green','Blue','Violet','Gray','White','Gold','Silver'];
 function bandTool(e,root,inductor){
  const s=state.inputs[e.id]||{};

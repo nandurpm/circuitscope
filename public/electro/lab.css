@@ -476,6 +476,39 @@
   background: var(--paper);
 }
 
+.lab-live-hint {
+  margin: .55rem 0;
+  color: var(--lab-accent);
+  font-size: .82rem;
+  font-weight: 650;
+}
+
+.lab-recommendation,
+.lab-practice {
+  margin: 1rem 0;
+  padding: .85rem;
+  border: 1px solid var(--lab-border);
+  border-radius: .7rem;
+  background: linear-gradient(135deg, var(--lab-accent-soft), var(--lab-surface));
+}
+
+.lab-recommendation strong,
+.lab-practice strong {
+  color: var(--lab-accent);
+}
+
+.lab-practice-question {
+  margin: .5rem 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.lab-practice-feedback {
+  min-height: 1.4em;
+  margin: .5rem 0 0;
+  color: var(--muted);
+}
+
 .lab-table {
   max-width: 100%;
   overflow: auto;
@@ -551,6 +584,10 @@
 @media (max-width: 46rem) {
   .lab-board {
     grid-template-columns: 1fr;
+  }
+
+  .lab-detail {
+    order: -1;
   }
 
   .lab-list ul {

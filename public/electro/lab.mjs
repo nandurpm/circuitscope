@@ -1,5 +1,6 @@
 import * as engine from './engine.mjs';
 import { mountPractice } from './practice.mjs';
+import { workbenchEntries } from './circuit-registry.mjs';
 const $=id=>document.getElementById(id);
 const raw='https://raw.githubusercontent.com/nandurpm/electro/bc4b161dad7aeeacef7ed95c31f8cdccb1a21a2f/app/src/main/assets/';
 const ui={nav:$('lab-nav'),list:$('lab-items'),search:$('lab-search'),status:$('lab-status'),detail:$('lab-detail'),listTitle:$('lab-list-title')};
@@ -7,15 +8,17 @@ const navTabs=[
  ['home','Home','home'],['tools/calculators','Tools','calculator'],['learn/lessons','Learn','book'],['saved','Favorites','star'],['profile','About lab','user']
 ];
 const categories={
- tools:[['calculators','Calculators','calculator',e=>e.type==='calculator'],['utilities','Utilities','bolt',e=>e.type==='utility'||e.type==='converter'],['pinouts','Pinouts','plug',e=>e.group==='Pinouts'],['references','References','library',e=>e.group==='Resources'],['parts','Parts & data','chip',e=>e.group==='Parts']],
+ tools:[['calculators','Calculators','calculator',e=>e.type==='calculator'],['simulations','Simulations','scope',e=>e.type==='simulation'],['utilities','Utilities','bolt',e=>e.type==='utility'||e.type==='converter'],['pinouts','Pinouts','plug',e=>e.group==='Pinouts'],['references','References','library',e=>e.group==='Resources'],['parts','Parts & data','chip',e=>e.group==='Parts']],
  learn:[['lessons','Lessons','book',e=>e.group==='Learn'],['components','Components','chip',e=>e.group==='Components']]
 };
 const launcher=[
  ['tools/calculators','Calculators','Ohm’s law, LEDs, and more','calculator'],['learn/components','Components','Identify parts and how they work','chip'],
+ ['tools/simulations','Circuit simulations','Test virtual circuits and read waveforms','scope'],
  ['tools/pinouts','Pinouts','Connector diagrams and wiring references','plug'],['tools/utilities','Utilities','Practical electrical tools','bolt'],
  ['learn/lessons','Learn','Electronics in English and Tamil','book'],['tools/utilities/converter','Unit converter','Convert electrical and everyday units','arrows']
 ];
 const glyphs={
+ scope:'M3 4h18v16H3zM5 12h3l3-5 3 10 3-5h2',
  home:'M3 10 12 3l9 7v10H3Zm6 10v-7h6v7',
  calculator:'M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 4h8M8 12h1m6 0h1m-8 4h1m6 0h1',
  book:'M12 6C9 3 6 3 3 4v15c4-1 6-1 9 1 3-2 5-2 9-1V4c-3-1-6-1-9 2Zm0 0v14',
@@ -92,7 +95,7 @@ function toolDescription(e){
  (e.type==='converter'?'Convert voltage, current, resistance, temperature, and more.':'Practical electronics calculation.');
 }
 function entryIcon(e){
- return e.type==='converter'?'arrows':e.type==='utility'?'bolt':({Learn:'book',Pinouts:'plug',Components:'chip',Resources:'library',Parts:'chip'})[e.group]||'calculator';
+ return e.type==='simulation'?'scope':e.type==='converter'?'arrows':e.type==='utility'?'bolt':({Learn:'book',Pinouts:'plug',Components:'chip',Resources:'library',Parts:'chip'})[e.group]||'calculator';
 }
 function displayList(){
  if(!view?.screen)return;
@@ -231,6 +234,9 @@ async function open(e,focus=false){
  actions(e);const target=el('div',null,{},ui.detail);const id=e.contentId;
  try{
   if(e.type==='calculator')calculator(e,target);
+  else if(e.type==='simulation'){
+   const { mountWorkbench }=await import('./circuit-workbench.mjs');if(ticket!==attempt)return;mountWorkbench(target,id||e.id);
+  }
   else if(e.type==='utility')utility(e,target);
   else if(e.type==='converter')converter(e,target);
   else if(e.type==='lesson')lesson(e.data,target);
@@ -353,6 +359,7 @@ async function init(){
   const [reg,lessons]=await Promise.all([json('./registry.json'),json('./lessons.json')]);
   entries=reg.map(x=>({...x,type:x.screenType,group:{CALCULATORS:'Tools','PIN-OUTS':'Pinouts',RESOURCES:'Resources',PLUGINS:'Parts'}[x.tab]}));
   entries.push({id:'converter',title:'Unit converter',type:'converter',group:'Tools'},...engine.utilities().map(u=>({id:'util-'+u.id,title:u.title,type:'utility',group:'Tools',data:u})),...lessons.map(l=>({id:l.id,title:l.title,type:'lesson',group:'Learn',data:l,keywords:l.sections.map(x=>x.join(' ')).join(' ')})));
+  entries.push(...workbenchEntries);
   ready=true;render();
  }catch{ready=true;loadFailed=true;render();return}
  try{

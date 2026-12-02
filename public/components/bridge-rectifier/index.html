@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Single-phase bridge rectifier | CircuitScope</title><meta name="description" content="Converts both AC half-cycles to the same output polarity.">
+<link rel="canonical" href="https://circuitscope.pages.dev/components/bridge-rectifier/">
+<meta property="og:type" content="article"><meta property="og:title" content="Single-phase bridge rectifier | CircuitScope"><meta property="og:description" content="Converts both AC half-cycles to the same output polarity."><meta property="og:image" content="https://circuitscope.pages.dev/components/photos/bridge-rectifier.webp"><meta property="og:url" content="https://circuitscope.pages.dev/components/bridge-rectifier/">
+<link rel="icon" href="/favicon.ico"><script src="/theme.js?v=ist-edition-2"></script><link rel="stylesheet" href="/style.css?v=component-nav-1"><link rel="stylesheet" href="/components/library.css">
+<script type="module" src="/components/detail.mjs"></script></head><body class="home component-library"><a class="skip" href="#library-content">Skip to content</a><header class="shell top"><div class="header-signature">
+  <div class="signature-wordmark"><a href="/" aria-label="CircuitScope"><img src="/media/brand/circuitscope-logo.webp" width="560" height="149" alt="CircuitScope"></a></div>
+  <svg class="signature-circuit" viewBox="0 0 124 58" fill="none" aria-hidden="true" focusable="false">
+    <path class="signature-route" d="M3 29h12l10-13h12m-12 13 10 13h12m31-26h12l11 13h19M89 42l12-13" pathLength="100"/>
+    <g class="signature-part signature-resistor">
+      <path d="M37 16h5l4-6 6 12 6-12 6 12 5-6h9"/>
+    </g>
+    <g class="signature-part signature-capacitor">
+      <path d="M47 42h9m0-7v14m6-14v14m0-7h8"/>
+    </g>
+    <g class="signature-part signature-chip">
+      <rect x="72" y="35" width="17" height="14" rx="3"/>
+      <path d="M77 32v3m7-3v3m-7 14v3m7-3v3"/>
+    </g>
+    <circle class="signature-node" cx="120" cy="29" r="3"/>
+  </svg>
+</div><nav aria-label="Main"><a href="/#explore">Field guide</a><a href="/components/">Component Library</a><a href="/electro/">ELECTRO Lab</a><a href="https://www.instagram.com/circuitscope.tech/" rel="me">Instagram</a><a href="/#about">About</a></nav><span class="lang"><span lang="ta">தமிழ்</span> · English subtitles</span></header>
+<main class="shell encyclopedia" id="library-content" tabindex="-1">
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/components/">Component Library</a> / <span aria-current="page">Bridge Rectifier</span></nav>
+<article data-component-id="bridge-rectifier" data-component-name="Single-phase bridge rectifier">
+<div class="detail-hero"><div><p class="eyebrow">Electronic Components · Beginner</p><h1>Single-phase bridge rectifier</h1><p class="lead">Converts both AC half-cycles to the same output polarity.</p><p lang="ta">பிரிட்ஜ் ரெக்டிஃபையரில் நான்கு டையோடுகள் இருக்கும். ஏசி உள்ளீட்டின் இரு அரைச் சுழற்சிகளிலும் சுமை வழியாக மின்னோட்டம் ஒரே திசையில் பாயும்.</p><p class="detail-use"><strong>Typical use:</strong> Producing pulsating DC from an AC source before filtering or regulation.</p></div>
+<figure><a id="photo-open" class="detail-photo" href="/components/photos/bridge-rectifier.webp" aria-label="Enlarge photograph: Single-phase bridge rectifier"><img src="/components/photos/bridge-rectifier.webp" alt="Four-lead bridge rectifier with a D25XB60-marked molded package"></a><figcaption>Real photograph · Retired electrician · <a href="https://commons.wikimedia.org/wiki/File:25A,600V_noname_rectifier_bridge_02.jpg">Original</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a> · Resized and converted to WebP.</figcaption></figure></div>
+<div class="detail-sections"><section><h2>Identify it</h2><p>The photographed D25XB60-marked example has four leads. A typical single-phase bridge has two AC terminals and positive and negative DC terminals; the order is not universal. Match the package diagram.</p></section>
+<section><h2>How it works</h2><p>Two diodes conduct in each half-cycle when sufficient forward voltage is available. Current flows through the load in the same direction in both halves. The unfiltered output pulses at twice the source frequency when conducting.</p><details><summary>Selection checks and limitations</summary><p>Check reverse-voltage rating, average forward current under the stated cooling conditions, surge capability and forward voltage. A capacitor-input load can draw higher peaks than a resistive one.</p><p>There is a forward drop across two junctions, and an unfiltered bridge produces ripple rather than steady DC.</p></details></section>
+<section class="safe-note"><h2>Safe learning</h2><p>Use the virtual bridge or a properly isolated low-voltage demonstrator. Rectification does not provide isolation or make a mains circuit safe.</p></section>
+<section><h2>References &amp; related topics</h2><ul><li><a href="https://www.vishay.com/docs/88571/dfm.pdf">Vishay: DF-series single-phase bridge rectifier datasheet (separate example)</a></li><li><a href="/components/diode/">Diode</a></li><li><a href="/components/capacitor/">Capacitor</a></li><li><a href="/components/zener-diode/">Zener diode</a></li></ul></section></div>
+</article>
+<dialog id="photo-dialog" aria-labelledby="photo-title"><div class="player-head"><h2 id="photo-title">Component photograph</h2><form method="dialog"><button aria-label="Close photograph">×</button></form></div><div class="photo-tools"><button type="button" id="photo-zoom" aria-pressed="false">Zoom in</button><a href="/components/photos/bridge-rectifier.webp">Open full image</a></div><div id="zoom-area" class="zoom-area" tabindex="0" aria-label="Photograph viewing area"></div></dialog></main>
+<footer class="shell footer"><p>Real components. Tamil and English explanations.</p><nav aria-label="Related sections"><a href="/">CircuitScope</a> · <a href="/electro/">ELECTRO Lab</a></nav></footer></body></html>

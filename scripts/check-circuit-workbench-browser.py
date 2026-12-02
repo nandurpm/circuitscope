@@ -1,0 +1,55 @@
+from os import environ
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+base=environ.get('CIRCUITSCOPE_TEST_URL','http://127.0.0.1:8824').rstrip('/')
+out=Path(environ['CIRCUITSCOPE_QA_SCREENSHOTS']) if environ.get('CIRCUITSCOPE_QA_SCREENSHOTS') else None
+if out: out.mkdir(parents=True,exist_ok=True)
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path=environ.get('CIRCUITSCOPE_TEST_CHROMIUM'),args=['--no-sandbox'])
+    page=b.new_page(viewport={'width':390,'height':850})
+    errors=[]
+    page.on('pageerror',lambda error:errors.append(str(error)))
+    page.goto(base+'/electro/')
+    page.get_by_role('link',name='Circuit simulations',exact=False).click()
+    expect(page.locator('#lab-list-title')).to_have_text('Simulations')
+    expect(page.locator('#lab-items li')).to_have_count(3)
+    page.get_by_role('link',name='Loaded voltage divider',exact=False).click()
+    expect(page.locator('.circuit-metrics')).to_contain_text('1.5 V')
+    page.get_by_label('Load resistor (kΩ; leave blank for no load)').fill('10')
+    page.get_by_role('button',name='Run simulation').click()
+    expect(page.locator('.circuit-metrics dd').first).to_have_text('1 V')
+    page.get_by_role('button',name='Reset inputs').click()
+    expect(page.locator('.circuit-metrics dd').first).to_have_text('1.5 V')
+    page.get_by_label('Upper resistor (kΩ)').fill('0')
+    page.get_by_role('button',name='Run simulation').click()
+    assert not page.get_by_label('Upper resistor (kΩ)').evaluate('node=>node.validity.valid')
+    page.get_by_role('button',name='Bookmark',exact=True).click()
+    page.get_by_role('link',name='Favorites',exact=True).click()
+    expect(page.locator('#lab-items')).to_contain_text('Loaded voltage divider')
+    page.goto(base+'/electro/#tools/simulations/rc-step')
+    expect(page.locator('.circuit-metrics')).to_contain_text('3.1606 V')
+    expect(page.locator('.scope-trace')).to_have_count(1)
+    page.get_by_label('RC mode',exact=True).select_option('discharge')
+    page.get_by_role('button',name='Run simulation').click()
+    expect(page.locator('.circuit-metrics')).to_contain_text('1.8394 V')
+    page.get_by_text('Guided experiment',exact=True).click()
+    page.get_by_text('Show answer',exact=True).click()
+    expect(page.get_by_text('The time constant doubles.',exact=False)).to_be_visible()
+    assert page.get_by_role('link',name='Capacitor charging calculator').get_attribute('href')=='#tools/calculators/c11'
+    for w in (320,390,768,1440,2560):
+        page.set_viewport_size({'width':w,'height':900})
+        page.goto(base+'/electro/#tools/simulations/bridge-rectifier')
+        expect(page.locator('.circuit-metrics')).to_contain_text('100 Hz')
+        expect(page.locator('.scope-trace')).to_have_count(2)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),w
+        if out and w in (390,1440): page.screenshot(path=out/f'bridge-{w}.png',full_page=True)
+    page.get_by_label('Readout angle (°)').fill('270')
+    page.get_by_role('button',name='Run simulation').click()
+    expect(page.locator('.circuit-metrics dd').nth(0)).to_have_text('-5 V')
+    expect(page.locator('.circuit-metrics dd').nth(1)).to_have_text('3.6 V')
+    page.get_by_role('link',name='Bridge rectifier profile').click()
+    expect(page.locator('h1')).to_have_text('Single-phase bridge rectifier')
+    assert page.locator('#photo-open img').evaluate('async img=>{await img.decode();return img.naturalWidth>0}')
+    assert not errors,errors
+    b.close()
+print('Workbench browser QA passed: five viewports, direct routes, inputs, tests, waveforms, bookmarks and profile link.')

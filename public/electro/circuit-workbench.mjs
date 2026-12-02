@@ -1,0 +1,168 @@
+import {divider,rcStep,bridgeAt} from './circuit-models.mjs';
+
+const fmt=new Intl.NumberFormat('en',{maximumFractionDigits:4});
+const format=(n,unit='')=>(n!==0&&Math.abs(n)<1e-4?n.toExponential(2):fmt.format(n))+(unit?' '+unit:'');
+const configs={
+ 'loaded-divider':{
+  fields:[['vin','Input voltage (V)',3,0,24],['rTop','Upper resistor (kΩ)',10,.01,1000],['rBottom','Lower resistor (kΩ)',10,.01,1000],['load','Load resistor (kΩ; leave blank for no load)','',.01,1000]],
+  objective:'Compare the same divider with and without a load.',
+  tamil:'சுமை எதிர்ப்பை இணைத்தால், கீழ் எதிர்ப்புடன் அது இணையாகும். அதனால் வெளியீட்டு மின்னழுத்தம் எவ்வளவு குறைகிறது என்று பாருங்கள்.',
+  parts:'Ideal DC source, two resistors and an optional load resistor.',
+  formula:'Rlower = Rbottom ∥ Rload; Vout = Vin × Rlower / (Rtop + Rlower). Without a load Rlower = Rbottom.',
+  steps:'Start with 3 V and two 10 kΩ resistors. Record the output, add a 10 kΩ load, then compare. Clear the load field to disconnect it.',
+  expected:'1.50 V unloaded; 1.00 V with a 10 kΩ load.',
+  question:'Why does the output fall when you attach the load?',
+  answer:'The load sits in parallel with the lower resistor, reducing the effective lower resistance from 10 kΩ to 5 kΩ.',
+  links:[['Resistor profile','/components/resistor/'],['Voltage divider calculator','#tools/calculators/c7']],
+  values:v=>{const r=divider({vin:v.vin,rTop:v.rTop*1000,rBottom:v.rBottom*1000,load:v.load===null?null:v.load*1000});return [['Output',format(r.voltage,'V')],['Unloaded output',format(r.unloaded,'V')],['Effective lower resistance',format(r.effective/1000,'kΩ')],['Source current',format(r.current*1000,'mA')],['Load current',format(r.loadCurrent*1000,'mA')]];}
+ },
+ 'rc-step':{
+  fields:[['vin','Source / initial voltage (V)',5,0,24],['resistance','Series resistor (kΩ)',10,.01,1000],['capacitance','Capacitance (µF)',100,.1,10000],['time','Readout time (× τ)',1,0,5]],
+  modes:['charge','discharge'],
+  objective:'Measure capacitor voltage and signed current after one time constant.',
+  tamil:'ஒரு நேர மாறிலிக்குப் பிறகு, சார்ஜ் ஆகும் மின்தேக்கி இறுதி மின்னழுத்தத்தின் சுமார் 63.2% அடையும். டிஸ்சார்ஜ் ஆகும்போது சுமார் 36.8% மீதமிருக்கும்.',
+  parts:'Ideal step source, series resistor, capacitor and a virtual voltage probe.',
+  formula:'τ = RC. Charging starts at 0 V: Vc = Vin(1 − e⁻ᵗ⁄τ). Discharge starts at Vin with the source disconnected: Vc = Vin e⁻ᵗ⁄τ.',
+  steps:'Run at 5 V, 10 kΩ, 100 µF and 1 × τ. Switch from Charge to Discharge and compare. The current sign uses the charging direction as positive.',
+  expected:'τ = 1 s; 3.1606 V charging and 1.8394 V discharging at t = τ.',
+  question:'What happens to τ if only the capacitance is doubled?',
+  answer:'The time constant doubles. The percentages at t = τ stay the same, but they are reached later.',
+  links:[['Capacitor profile','/components/capacitor/'],['Capacitor charging calculator','#tools/calculators/c11']],
+  values:v=>{
+   const p={vin:v.vin,resistance:v.resistance*1000,capacitance:v.capacitance/1e6,mode:v.mode},tau=p.resistance*p.capacitance;
+   const r=rcStep({...p,time:v.time*tau});
+   return [['Time constant',format(tau,'s')],['Readout time',format(v.time*tau,'s')],['Capacitor voltage',format(r.voltage,'V')],['Signed current',format(r.current*1000,'mA')]];
+  },
+  trace:v=>{
+   const p={vin:v.vin,resistance:v.resistance*1000,capacitance:v.capacitance/1e6,mode:v.mode},tau=p.resistance*p.capacitance;
+   return {duration:5*tau,marker:v.time/5,min:0,max:v.vin||1,series:[['Capacitor voltage',t=>rcStep({...p,time:t}).voltage]]};
+  }
+ },
+ 'bridge-rectifier':{
+  fields:[['peak','AC input peak (V; not RMS)',5,0,24],['frequency','Input frequency (Hz)',50,1,1000],['drop','Forward drop per diode (V)',0.7,0,2],['resistance','Load resistor (Ω)',1000,10,1000000],['angle','Readout angle (°)',90,0,360]],
+  objective:'See how a bridge inverts the negative half-cycle at the load.',
+  tamil:'பிரிட்ஜ் ரெக்டிஃபையரில், ஒவ்வொரு அரைச் சுழற்சியிலும் இரண்டு டையோடுகள் கடத்தும். சுமையில் மின்னோட்டம் இரு அரைச் சுழற்சிகளிலும் ஒரே திசையில் பாயும்.',
+  parts:'Isolated ideal sine source, four constant-drop diodes, resistive load and two virtual voltage probes.',
+  formula:'Vin = Vpeak × sin(2πft); Vout = max(0, |Vin| − 2Vf); Iload = Vout / R. No smoothing capacitor, diode recovery, source impedance or real-device heating is modeled.',
+  steps:'Run at 5 V peak and 50 Hz. Compare 90° and 270°. The input changes sign, but the load voltage stays positive at both peaks.',
+  expected:'3.6 V at both peaks with 0.7 V per diode. The rectified pulses repeat at 100 Hz when the diodes conduct.',
+  question:'Why is the output peak 3.6 V and not 4.3 V?',
+  answer:'There are two conducting diodes in series with the load on each half-cycle. Each drops 0.7 V in this model.',
+  links:[['Bridge rectifier profile','/components/bridge-rectifier/'],['Diode profile','/components/diode/']],
+  values:v=>{
+   const r=bridgeAt({...v,time:v.angle/360/v.frequency});
+   return [['Input at cursor',format(r.input,'V')],['Load at cursor',format(r.voltage,'V')],['Load current',format(r.current*1000,'mA')],['Peak output',format(r.peakOut,'V')],['Pulse repetition',r.peakOut>0?format(r.frequencyOut,'Hz'):'No conduction']];
+  },
+  trace:v=>({duration:2/v.frequency,marker:v.angle/720,min:-(v.peak||1),max:v.peak||1,series:[['AC input',t=>bridgeAt({...v,time:t}).input],['Rectified output',t=>bridgeAt({...v,time:t}).voltage]]})
+ }
+};
+
+function el(parent,tag,text,attrs={}){
+ const n=document.createElement(tag);if(text!=null)n.textContent=text;
+ for(const [key,value] of Object.entries(attrs))n.setAttribute(key,value);
+ parent.append(n);return n;
+}
+function svg(parent,tag,attrs){
+ const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [key,value] of Object.entries(attrs))n.setAttribute(key,value);
+ parent.append(n);return n;
+}
+function schematic(root,id){
+ const circuits={
+  'loaded-divider':['DC source → Rtop → Vout','Vout → Rbottom → return','Vout → optional Rload → return'],
+  'rc-step':['Charge: DC source → R → Vc; Vc → C → return','Discharge: C discharges through R; DC source disconnected'],
+  'bridge-rectifier':['Sine source → AC terminals (~, ~)','Bridge DC terminals (+, −) → load resistor','Two diodes conduct in each half-cycle']
+ };
+ const diagram=el(root,'figure',null,{class:'circuit-schematic'});
+ el(diagram,'figcaption','Circuit connections · simplified');
+ const art=svg(diagram,'svg',{viewBox:'0 0 290 126',role:'img','aria-label':circuits[id].join('. '),class:'circuit-diagram'});
+ const path=(d,dash=false)=>svg(art,'path',{d,fill:'none',stroke:'currentColor','stroke-width':2,...(dash?{'stroke-dasharray':'4 3'}:{})});
+ const text=(x,y,label)=>{svg(art,'text',{x,y}).textContent=label;};
+ const box=(x,y,w,h)=>svg(art,'rect',{x,y,width:w,height:h,rx:2,stroke:'currentColor',fill:'none','stroke-width':2});
+ const point=(cx,cy)=>svg(art,'circle',{cx,cy,r:3,fill:'currentColor'});
+ if(id==='loaded-divider'){
+  path('M34 37H72 M127 37H239 M34 98H239 M162 37V54 M162 80V98');path('M239 37V54 M239 80V98',true);
+  box(72,29,55,16);box(154,54,16,26);box(231,54,16,26);
+  point(162,37);point(162,98);point(34,37);point(34,98);
+  text(15,25,'Vin');text(85,25,'Rtop');text(151,25,'Vout');text(176,71,'Rbottom');text(251,70,'Rload');text(15,114,'Return');
+ }else if(id==='rc-step'){
+  path('M33 34H88 M145 34H216V60 M216 73V101H33 M199 60h34 M199 73h34');
+  box(88,26,57,16);point(33,34);point(33,101);point(216,34);
+  text(8,21,'Step input');text(111,21,'R');text(206,21,'Vc');text(243,70,'C');text(10,116,'Return');text(82,119,'Charging configuration');
+ }else {
+  box(71,22,127,82);path('M27 43H71 M27 82H71 M198 43H239V54 M239 78V82H198');
+  box(231,54,16,24);point(27,43);point(27,82);
+  text(8,27,'Sine source');text(77,46,'~');text(77,85,'~');text(109,66,'Bridge');text(182,46,'+');text(182,86,'−');text(254,69,'Load');
+ }
+ for(const line of circuits[id])el(diagram,'code',line);
+}
+function plot(root,trace){
+ const {duration,marker,min,max,series}=trace;
+ const section=el(root,'section',null,{class:'circuit-scope','aria-label':'Virtual oscilloscope'});
+ el(section,'h3','Virtual oscilloscope');
+ const caption=el(section,'p','Simulated voltage versus time. Dashed vertical line marks the readout.');
+ const chart=svg(section,'svg',{viewBox:'0 0 340 158',role:'img','aria-label':'Voltage versus time: '+series.map(([label])=>label).join(', ')});
+ const x=t=>34+t*286,y=v=>127-(v-min)/(max-min)*110;
+ for(let i=0;i<=4;i++){
+  const xx=x(i/4),yy=17+i*27.5;
+  svg(chart,'path',{d:`M${xx} 17V127 M34 ${yy}H320`,class:'scope-grid'});
+ }
+ svg(chart,'path',{d:`M34 ${y(0)}H320`,class:'scope-zero'});
+ svg(chart,'path',{d:`M${x(marker)} 17V127`,class:'scope-cursor'});
+ const legend=el(section,'ul',null,{class:'scope-legend'});
+ series.forEach(([label,fn],i)=>{
+  const points=Array.from({length:241},(_,k)=>`${x(k/240).toFixed(2)},${y(fn(duration*k/240)).toFixed(2)}`).join(' ');
+  svg(chart,'polyline',{points,class:'scope-trace trace-'+i});
+  el(legend,'li',label,{class:'trace-key trace-'+i});
+ });
+ for(const [xx,yy,label] of [[34,146,'0 s'],[320,146,format(duration,'s')],[26,22,format(max,'V')],[26,129,format(min,'V')]]){
+  svg(chart,'text',{x:xx,y:yy,'text-anchor':xx===34?'start':'end'}).textContent=label;
+ }
+ caption.className='circuit-caption';
+}
+export function mountWorkbench(root,id){
+ const c=configs[id];if(!c)throw new Error('Unknown circuit');
+ const section=el(root,'section',null,{class:'circuit-workbench'});
+ el(section,'p','Simulation only. This is not a mains wiring or measurement guide.',{class:'lab-notice'});
+ el(section,'p',c.objective);
+ el(section,'p',c.tamil,{lang:'ta'});
+ schematic(section,id);
+ const form=el(section,'form',null,{class:'circuit-form'}),grid=el(form,'div',null,{class:'lab-fields'});
+ const inputs=c.fields.map(([key,name,initial,min,max])=>{
+  const label=el(grid,'label',name);
+  const attrs={type:'number',name,min,max,step:'any',value:initial};
+  if(key!=='load')attrs.required='';
+  return [key,el(label,'input',null,attrs)];
+ });
+ let mode;
+ if(c.modes){
+  mode=el(el(grid,'label','Mode'),'select',null,{'aria-label':'RC mode'});
+  for(const key of c.modes)el(mode,'option',key[0].toUpperCase()+key.slice(1),{value:key});
+ }
+ const actions=el(form,'div',null,{class:'lab-actions'});
+ el(actions,'button','Run simulation',{type:'submit',class:'primary'});
+ const reset=el(actions,'button','Reset inputs',{type:'button'});
+ const result=el(section,'div',null,{class:'circuit-result'});
+ const summary=el(result,'div',null,{'aria-live':'polite'});
+ const graph=el(result,'div',null);
+ function run(){
+  summary.replaceChildren();graph.replaceChildren();
+  const values=Object.fromEntries(inputs.map(([key,input])=>[key,key==='load'&&input.value===''?null:input.valueAsNumber]));
+  if(mode)values.mode=mode.value;
+  try{
+   const calculated=c.values(values);
+   const dl=el(summary,'dl',null,{class:'circuit-metrics'});
+   for(const [key,val] of calculated){const tile=el(dl,'div');el(tile,'dt',key);el(tile,'dd',val);}
+   if(c.trace)plot(graph,c.trace(values));
+  }catch(error){el(summary,'p',error.message,{role:'alert'});}
+ }
+ form.addEventListener('submit',event=>{event.preventDefault();run();});
+ reset.addEventListener('click',()=>{form.reset();run();});
+ const details=el(section,'details',null,{class:'circuit-experiment'});
+ el(details,'summary','Guided experiment');
+ for(const [title,body] of [['Components',c.parts],['Model and assumptions',c.formula],['Try it',c.steps],['Expected result',c.expected],['Observation check',c.question]]){el(details,'h3',title);el(details,'p',body);}
+ const answer=el(details,'details');el(answer,'summary','Show answer');el(answer,'p',c.answer);
+ const nav=el(section,'nav',null,{class:'lab-actions','aria-label':'Related profiles and tools'});
+ for(const [label,url] of c.links)el(nav,'a',label,{href:url,class:'channel-button'});
+ run();
+}

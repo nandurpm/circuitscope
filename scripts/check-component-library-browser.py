@@ -36,6 +36,7 @@ with sync_playwright() as p:
       ('Inductor vs Transformer',['inductor','transformer']),
       ('BJT vs MOSFET vs regulator',['bjt','mosfet','voltage-regulator']),
       ('Diode vs Zener',['diode','zener-diode']),
+      ('LDR vs NTC vs potentiometer',['ldr','ntc-thermistor','potentiometer']),
   ]:
     page.get_by_role('button',name=label,exact=True).click()
     expect(page.locator('#compare-dialog')).to_be_visible()
@@ -54,6 +55,16 @@ with sync_playwright() as p:
     assert page.locator('#photo-open img').evaluate('async img => {await img.decode();return img.naturalWidth>0;}')
     if slug=='zener-diode':
       expect(page.get_by_role('link',name='CC BY 2.0',exact=True)).to_have_attribute('href','https://creativecommons.org/licenses/by/2.0/')
+  for topic, label, simulation in [
+      ('resistor','Loaded voltage divider','loaded-divider'),
+      ('capacitor','RC charging and discharging','rc-step'),
+      ('bridge-rectifier','Full-wave bridge rectifier','bridge-rectifier'),
+  ]:
+    page.goto(base+'/components/'+topic+'/')
+    page.get_by_role('link',name=label,exact=True).click()
+    expect(page.locator('#detail-title')).to_have_text(label)
+    expect(page.locator('.circuit-metrics')).to_be_visible()
+    assert page.url.endswith('#tools/simulations/'+simulation)
   for width in (320,390,768,1024,1440,2560):
     page.set_viewport_size({'width':width,'height':1180})
     for route in ('/','/electro/','/components/','/components/rcbo/','/components/zener-diode/'):

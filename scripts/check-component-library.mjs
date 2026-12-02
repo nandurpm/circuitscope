@@ -11,6 +11,8 @@ const expectedLicenses = new Map([
  ['Public domain','https://creativecommons.org/publicdomain/mark/1.0/'],
  ['CC0 1.0','https://creativecommons.org/publicdomain/zero/1.0/'],
  ['CC BY 2.0','https://creativecommons.org/licenses/by/2.0/'],
+ ['CC BY-SA 3.0','https://creativecommons.org/licenses/by-sa/3.0/'],
+ ['CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'],
 ]);
 const expectedZener = rows.find(r=>r.id==='zener-diode');
 assert.deepEqual(expectedZener?.photo.license,['CC BY 2.0','https://creativecommons.org/licenses/by/2.0/']);
@@ -45,5 +47,11 @@ for(const r of rows){
  }
 }
 assert.deepEqual([...found].sort(),['bridge-rectifier','loaded-divider','rc-step']);
+for (const [id,creator,license] of [['digital-multimeter','Whiteknight','CC BY-SA 4.0'],['clamp-meter','Shriram','CC BY-SA 3.0'],['oscilloscope','Draconichiaro','CC BY-SA 4.0']]) {
+ const photo=rows.find(r=>r.id===id).photo;
+ assert.deepEqual([photo.credit,photo.license[0]],[creator,license]);
+}
+assert.match(get('public/components/digital-multimeter/index.html'),/href="\/electro\/#learn\/lessons\/multimeter"/);
+assert.match(index,/data-compare-preset="digital-multimeter clamp-meter oscilloscope"/);
 assert.match(index,/data-compare-preset="ldr ntc-thermistor potentiometer"/);
 console.log(`Component Library verified: 360 inventory slots, ${rows.length} live-ready profiles, matching real photo attribution and routes.`);

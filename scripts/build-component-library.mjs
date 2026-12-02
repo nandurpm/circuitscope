@@ -28,6 +28,8 @@ const card = row => `<article class="component-card" data-id="${row.id}" data-na
 <p class="label">${esc(row.sub)} · ${row.level}</p><h3>${a(path(row.id),name(row))}</h3><p>${esc(row.detail)}</p><p class="card-use">${esc(row.use)}</p>
 <div class="card-actions" hidden><button type="button" data-save aria-pressed="false" aria-label="Bookmark ${esc(name(row))}">Save</button><label><input type="checkbox" data-compare> Compare <span class="sr-only">${esc(name(row))}</span></label></div></div></article>`;
 const labLinks = {
+ 'digital-multimeter':[['Virtual multimeter','/electro/#learn/lessons/multimeter']],
+ oscilloscope:[['RC charging and discharging','rc-step'],['Full-wave bridge rectifier','bridge-rectifier']],
  resistor:[['Loaded voltage divider','loaded-divider'],['RC charging and discharging','rc-step']],
  potentiometer:[['Loaded voltage divider','loaded-divider']],
  ldr:[['Loaded voltage divider','loaded-divider']],
@@ -37,8 +39,11 @@ const labLinks = {
  'bridge-rectifier':[['Full-wave bridge rectifier','bridge-rectifier']],
 };
 const labSection = id => labLinks[id]
- ? '<section><h2>Try it in ELECTRO Lab</h2><p>Change the inputs and see how the circuit responds. Simulation only.</p><p lang="ta">உள்ளீடுகளை மாற்றி, சுற்றின் வெளியீடு எப்படி மாறுகிறது என்று பாருங்கள்.</p><ul>'
-   + labLinks[id].map(([label,key])=>'<li>'+a('/electro/#tools/simulations/'+key,label)+'</li>').join('')+'</ul></section>\n'
+ ? '<section><h2>Try it in ELECTRO Lab</h2>'
+   + (id==='digital-multimeter'
+     ? '<p>Practice viewing virtual measurements on an isolated trainer. Simulation only.</p><p lang="ta">மெய்நிகர் மல்டிமீட்டரில் அளவீடுகளைப் பயிற்சி செய்யலாம்.</p><ul>'
+     : '<p>Change the inputs and see how the circuit responds. Simulation only.</p><p lang="ta">உள்ளீடுகளை மாற்றி, சுற்றின் வெளியீடு எப்படி மாறுகிறது என்று பாருங்கள்.</p><ul>')
+   + labLinks[id].map(([label,key])=>'<li>'+a(key.startsWith('/electro/#')?key:'/electro/#tools/simulations/'+key,label)+'</li>').join('')+'</ul></section>\n'
  : '';
 const option = (value,label=value) => '<option value="'+esc(value)+'">'+esc(label)+'</option>';
 rows.sort((a,b)=>name(a).localeCompare(name(b),'en'));
@@ -58,7 +63,7 @@ write('public/components/index.html',shell('', 'Electrical & Electronics Encyclo
 <label class="saved-only"><input id="saved-only" type="checkbox"> Bookmarked only</label><button type="reset">Reset filters</button>
 </form>
 <div class="catalog-status"><p id="results" role="status"></p><p id="bookmark-status" role="status"></p></div>
-<div id="compare-controls" class="compare-controls" hidden><button id="compare-open" type="button" disabled>Compare (0/3)</button><button type="button" data-compare-preset="rccb rcbo">RCCB vs RCBO</button><button type="button" data-compare-preset="inductor transformer">Inductor vs Transformer</button><button type="button" data-compare-preset="bjt mosfet voltage-regulator">BJT vs MOSFET vs regulator</button><button type="button" data-compare-preset="diode zener-diode">Diode vs Zener</button><button type="button" data-compare-preset="ldr ntc-thermistor potentiometer">LDR vs NTC vs potentiometer</button><button type="button" data-compare-preset="toggle-switch push-button contactor">Toggle vs push button vs contactor</button><button id="compare-reset" type="button" disabled>Clear comparison</button><p id="compare-status" role="status"></p></div>
+<div id="compare-controls" class="compare-controls" hidden><button id="compare-open" type="button" disabled>Compare (0/3)</button><button type="button" data-compare-preset="rccb rcbo">RCCB vs RCBO</button><button type="button" data-compare-preset="inductor transformer">Inductor vs Transformer</button><button type="button" data-compare-preset="bjt mosfet voltage-regulator">BJT vs MOSFET vs regulator</button><button type="button" data-compare-preset="diode zener-diode">Diode vs Zener</button><button type="button" data-compare-preset="ldr ntc-thermistor potentiometer">LDR vs NTC vs potentiometer</button><button type="button" data-compare-preset="toggle-switch push-button contactor">Toggle vs push button vs contactor</button><button type="button" data-compare-preset="digital-multimeter clamp-meter oscilloscope">DMM vs clamp meter vs oscilloscope</button><button id="compare-reset" type="button" disabled>Clear comparison</button><p id="compare-status" role="status"></p></div>
 <div class="component-grid" id="component-grid">${rows.map(card).join('\n')}</div>
 <section id="recent-section" hidden><h2>Recently viewed</h2><ul id="recent-list"></ul></section>
 </section>

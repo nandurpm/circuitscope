@@ -41,7 +41,7 @@ with sync_playwright() as p:
     assert page.goto(base+'/components/'+slug+'/').status==200
     assert page.locator('#photo-open img').evaluate('async img => {await img.decode();return img.naturalWidth>0;}')
   for width in (320,390,768,1024,1440,2560):
-    page.set_viewport_size({'width':width,'height':900})
+    page.set_viewport_size({'width':width,'height':1180})
     for route in ('/','/electro/','/components/','/components/rcbo/'):
       assert page.goto(base+route).status==200
       assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),(width,route)

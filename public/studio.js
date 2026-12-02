@@ -2,6 +2,7 @@ const filters = [...document.querySelectorAll('[data-filter]')];
 const cards = [...document.querySelectorAll('#topic-grid [data-category]')];
 const results = document.querySelector('#results');
 const input = document.querySelector('#topic-query');
+const reset = document.querySelector('#topic-reset');
 let category = 'all';
 const normalize = text => text.normalize('NFC').trim().toLowerCase();
 const searchable = new Map(cards.map(card => [card, normalize(card.textContent)]));
@@ -14,17 +15,27 @@ function updateTopics() {
     if (!card.hidden) visible++;
   }
   document.querySelector('#no-topics').hidden = visible > 0;
-  results.textContent = visible === 1 ? '1 topic shown.' : visible + ' topics shown.';
+  results.textContent = visible + ' of ' + cards.length + ' field notes shown';
 }
 if (input) {
-  filters.forEach(button => button.addEventListener('click', () => {
-    category = button.dataset.filter;
-    for (const filter of filters) filter.setAttribute('aria-pressed', String(button === filter));
+  function selectCategory(value) {
+    category = value;
+    for (const filter of filters) {
+      filter.setAttribute('aria-pressed', String(filter.dataset.filter === value));
+    }
     updateTopics();
-  }));
+  }
+  filters.forEach(button => button.addEventListener('click', () => selectCategory(button.dataset.filter)));
   input.addEventListener('input', updateTopics);
+  reset.addEventListener('click', () => {
+    input.value = '';
+    selectCategory('all');
+    input.focus();
+  });
   document.querySelector('#topic-filters').hidden = false;
   document.querySelector('#topic-search').hidden = false;
+  updateTopics();
+  document.querySelector('#guide-search-status').hidden = false;
 }
 const dialogTemplate = document.querySelector('#reel-dialog-template');
 if (dialogTemplate && Array.from(document.querySelectorAll('[data-reel-slot]')).some(link =>

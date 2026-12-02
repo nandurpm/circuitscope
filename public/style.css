@@ -482,3 +482,15 @@ dialog:not([open]) { display: none; }
   0%,100% { fill: var(--surface); }
   40% { fill: var(--accent); }
 }
+
+/* Field guide feedback remains readable and wraps on narrow screens. */
+.guide-search-status:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem 1rem;
+  margin-block: .5rem 1rem;
+}
+.guide-search-status p { margin: 0; font-size: .9rem; }
+.guide-search-status button { min-block-size: 44px; font-family: inherit; }

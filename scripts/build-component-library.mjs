@@ -29,7 +29,7 @@ const card = row => `<article class="component-card" data-id="${row.id}" data-na
 <div class="card-actions" hidden><button type="button" data-save aria-pressed="false" aria-label="Bookmark ${esc(name(row))}">Save</button><label><input type="checkbox" data-compare> Compare <span class="sr-only">${esc(name(row))}</span></label></div></div></article>`;
 const labLinks = {
  'timer-555':[['RC charging and discharging','rc-step']],
- 'schmitt-trigger':[['Contrast with time-based switch debounce','switch-debounce']],
+ 'schmitt-trigger':[['Schmitt trigger and hysteresis','schmitt-hysteresis'],['Contrast with time-based switch debounce','switch-debounce']],
  'toggle-switch':[['Switch bounce and debounce','switch-debounce']],
  'push-button':[['Switch bounce and debounce','switch-debounce']],
  'digital-multimeter':[['Virtual multimeter','/electro/#learn/lessons/multimeter']],

@@ -63,3 +63,22 @@ export function logicAt(edges,time){
  for(const edge of edges){if(edge.time>time)break;level=edge.level;}
  return level;
 }
+
+
+const schmittSamples=Object.freeze([.4,.8,1.25,1.55,1.76,1.57,1.81,1.52,1.92,2.3,2.7,2.1,1.89,1.53,1.75,1.51,1.74,1.44,1,.4]);
+export function schmittDemo({width}){
+ nonnegative(width,'Hysteresis width');
+ if(width>1.4)throw new RangeError('Use a hysteresis width from 0 to 1.4 V.');
+ const center=1.65, upper=center+width/2, lower=center-width/2;
+ const plain=[],filtered=[];
+ let a=1,b=1;
+ for(const [time,value] of schmittSamples.entries()){
+  const nextA=value>=center?0:1;
+  // At zero width the two thresholds collapse to the same single comparator.
+  const nextB=width===0?nextA:(b===1&&value>=upper?0:b===0&&value<=lower?1:b);
+  if(nextA!==a)plain.push({time,level:nextA});
+  if(nextB!==b)filtered.push({time,level:nextB});
+  a=nextA;b=nextB;
+ }
+ return {samples:schmittSamples,upper,lower,center,durationMs:schmittSamples.length-1,plain,filtered};
+}

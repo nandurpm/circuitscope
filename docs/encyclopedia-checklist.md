@@ -16,6 +16,7 @@ The deployed site is not modified by this branch. Base: fd9bf1c. Cloudflare Page
 - [x] Add photographed digital multimeter, clamp meter and oscilloscope profiles (26 reviewed profiles), with a measuring-tool comparison and related simulations.
 - [x] Add five photographed workbench and protection profiles with exact image attribution (31 profiles).
 - [x] Add an interactive switch-bounce and stable-time debounce activity with links from toggle and push-button profiles.
+- [x] Add a fifth simulation for half-wave rectification, with bilingual guidance, a two-trace scope, cross-link to the bridge and links from the diode, bridge and oscilloscope profiles.
 - [ ] Remaining component profiles, linked references, coverage review and additional categories. Keep separate counts for inventory slots, completed profiles and verified images. Expand to additional photo angles as suitable licenses permit.
 - [ ] Expand photo viewer to multi-image galleries and swipe navigation when profiles have multiple approved images.
 - [ ] Expand predefined comparisons, ratings, symbols, diagrams, vetted links to existing CircuitScope videos and worked examples.

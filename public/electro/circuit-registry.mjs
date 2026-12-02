@@ -1,6 +1,7 @@
 const entries=[
  {id:'loaded-divider',title:'Loaded voltage divider',description:'See how connecting a load changes the output of two resistors.',keywords:'voltage divider ohm parallel load மின்னழுத்தப் பிரிப்பான் மின்தடை'},
  {id:'rc-step',title:'RC charging and discharging',description:'Explore one time constant on a virtual oscilloscope.',keywords:'capacitor capacitance RC exponential time constant oscilloscope மின்தேக்கி நேர மாறிலி'},
+ {id:'half-wave-rectifier',title:'Half-wave rectifier',description:'See how one diode passes only the positive half-cycle of an AC signal.',keywords:'half wave rectification diode AC DC waveform oscilloscope அரை அலை திருத்தி டையோடு'},
  {id:'bridge-rectifier',title:'Full-wave bridge rectifier',description:'Compare AC input and rectified output on a virtual oscilloscope.',keywords:'rectifier bridge source AC DC diode oscilloscope அலைவடிவம் திருத்தி'},
  {id:'switch-debounce',title:'Switch bounce and debounce',description:'See why a push button may register extra transitions and how a stable-time filter removes them.',keywords:'switch button contact bounce digital input debounce logic பொத்தான் சுவிட்ச் மின்னணு'}
 ];

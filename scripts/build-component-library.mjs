@@ -31,14 +31,14 @@ const labLinks = {
  'toggle-switch':[['Switch bounce and debounce','switch-debounce']],
  'push-button':[['Switch bounce and debounce','switch-debounce']],
  'digital-multimeter':[['Virtual multimeter','/electro/#learn/lessons/multimeter']],
- oscilloscope:[['RC charging and discharging','rc-step'],['Full-wave bridge rectifier','bridge-rectifier']],
+ oscilloscope:[['RC charging and discharging','rc-step'],['Half-wave rectifier','half-wave-rectifier'],['Full-wave bridge rectifier','bridge-rectifier']],
  resistor:[['Loaded voltage divider','loaded-divider'],['RC charging and discharging','rc-step']],
  potentiometer:[['Loaded voltage divider','loaded-divider']],
  ldr:[['Loaded voltage divider','loaded-divider']],
  'ntc-thermistor':[['Loaded voltage divider','loaded-divider']],
  capacitor:[['RC charging and discharging','rc-step']],
- diode:[['Full-wave bridge rectifier','bridge-rectifier']],
- 'bridge-rectifier':[['Full-wave bridge rectifier','bridge-rectifier']],
+ diode:[['Half-wave rectifier','half-wave-rectifier'],['Full-wave bridge rectifier','bridge-rectifier']],
+ 'bridge-rectifier':[['Half-wave rectifier','half-wave-rectifier'],['Full-wave bridge rectifier','bridge-rectifier']],
 };
 const labSection = id => labLinks[id]
  ? '<section><h2>Try it in ELECTRO Lab</h2>'

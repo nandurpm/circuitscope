@@ -27,6 +27,13 @@ export function bridgeAt({peak,frequency,drop,resistance,time}){
  return {input,voltage,current:voltage/resistance,peakOut:Math.max(0,peak-2*drop),frequencyOut:2*frequency};
 }
 
+export function halfWaveAt({peak,frequency,drop,resistance,time}){
+ nonnegative(peak,'Input peak');positive(frequency,'Frequency');nonnegative(drop,'Forward voltage drop');
+ positive(resistance,'Load resistance');nonnegative(time,'Time');
+ const input=peak*Math.sin(2*Math.PI*frequency*time),voltage=Math.max(0,input-drop);
+ return {input,voltage,current:voltage/resistance,peakOut:Math.max(0,peak-drop),frequencyOut:frequency};
+}
+
 // Ideal active-high switch: one rehearsed press/release and repeatable contact bounce.
 // A new edge at the filter deadline cancels the pending level before it can be accepted.
 export function switchDebounce({bounceMs,stableMs}){

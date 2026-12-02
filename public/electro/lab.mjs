@@ -1,0 +1,147 @@
+import * as engine from './engine.mjs';
+const $=id=>document.getElementById(id);
+const raw='https://raw.githubusercontent.com/nandurpm/electro/bc4b161dad7aeeacef7ed95c31f8cdccb1a21a2f/app/src/main/assets/';
+const ui={nav:$('lab-nav'),list:$('lab-items'),search:$('lab-search'),status:$('lab-status'),detail:$('lab-detail')};
+const sections=['Tools','Learn','Pinouts','Resources','Parts','Components','Saved'];
+let entries=[],section='Tools',active='',attempt=0,lang='en';
+const dataCache=new Map();
+const state=(()=>{try{const s=JSON.parse(localStorage.getItem('cs-electro-lab-v1'));return s?.saved&&s?.inputs&&Array.isArray(s.recent)&&Array.isArray(s.snapshots)?s:{saved:{},inputs:{},recent:[],snapshots:[]}}catch{return {saved:{},inputs:{},recent:[],snapshots:[]}}})();
+function persist(){try{localStorage.setItem('cs-electro-lab-v1',JSON.stringify(state));return true}catch{return false}}
+function el(tag,value,attrs={},parent){const n=document.createElement(tag);if(value!=null)n.textContent=value;for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(parent)parent.append(n);return n}
+function button(label,parent,f,attrs={}){const b=el('button',label,{type:'button',...attrs},parent);b.addEventListener('click',f);return b}
+function safeLink(url,title,parent){try{const u=new URL(url);if(u.protocol==='https:')el('a',title,{href:u.href},parent)}catch{}}
+function normalization(x){return String(x).normalize('NFC').toLocaleLowerCase().trim()}
+async function json(path){if(!dataCache.has(path)){const task=fetch(path,{signal:AbortSignal.timeout(16000)}).then(r=>{if(!r.ok)throw Error('Could not load resource');return r.json()}).catch(e=>{dataCache.delete(path);throw e});dataCache.set(path,task)}return dataCache.get(path)}
+const navButtons=sections.map(s=>button(s,ui.nav,()=>switchSection(s)));
+function switchSection(s,clear=true){section=s;if(clear)ui.search.value='';navButtons.forEach((b,i)=>b.setAttribute('aria-pressed',sections[i]===s));displayList()}
+function displayList(){
+ const q=normalization(ui.search.value).split(/\s+/u).filter(Boolean);
+ const filtered=entries.filter(e=>(section==='Saved'?state.saved[e.id]:e.group===section)&&q.every(w=>normalization(e.title+' '+(e.keywords||'')).includes(w)));
+ ui.list.replaceChildren(); ui.status.textContent=filtered.length===1?'1 item':filtered.length+' items';
+ filtered.forEach(e=>button(e.title,el('li',null,{},ui.list),()=>open(e,true),{'aria-current':e.id===active?'true':'false'}));
+ if(!filtered.length)el('li',section==='Saved'?'Bookmark a tool or reference to see it here.':'No matches. Try a shorter search.',{},ui.list);
+}
+function showHome(){ui.detail.replaceChildren();el('h2','Choose a tool or reference',{id:'detail-title'},ui.detail);el('p','Calculations stay in this browser. Bookmarks, recent items and saved results are stored on this device only.',{},ui.detail);if(state.recent.length){el('h3','Recent items',{},ui.detail);const recent=el('div',null,{class:'lab-actions'},ui.detail);state.recent.forEach(id=>{const e=entries.find(v=>v.id===id);if(e)button(e.title,recent,()=>open(e,true))})}if(state.snapshots.length){el('h3','Saved calculation results',{},ui.detail);state.snapshots.slice(0,8).forEach((s,i)=>{const d=el('details',null,{},ui.detail);el('summary',s.title,{},d);el('pre',s.text,{class:'lab-output'},d);button('Remove saved result',d,()=>{state.snapshots.splice(i,1);persist();showHome()})})}}
+function actions(e){const row=el('div',null,{class:'lab-actions'},ui.detail);let b=button(state.saved[e.id]?'Bookmarked':'Bookmark',row,()=>{if(state.saved[e.id])delete state.saved[e.id];else state.saved[e.id]=true;persist();b.textContent=state.saved[e.id]?'Bookmarked':'Bookmark';b.setAttribute('aria-pressed',!!state.saved[e.id]);displayList()},{'aria-pressed':!!state.saved[e.id]});button('Lab overview',row,()=>{active='';attempt++;showHome();displayList()})}
+async function open(e,focus=false){
+ const ticket=++attempt;active=e.id;state.recent=[e.id,...state.recent.filter(x=>x!==e.id)].slice(0,8);persist();displayList();
+ ui.detail.replaceChildren();
+ const h=el('h2',e.title,{id:'detail-title',tabindex:'-1'},ui.detail);if(focus)h.focus();
+ actions(e);const target=el('div',null,{},ui.detail);const id=e.contentId;
+ try{
+  if(e.type==='calculator')calculator(e,target);
+  else if(e.type==='utility')utility(e,target);
+  else if(e.type==='converter')converter(e,target);
+  else if(e.type==='lesson')lesson(e.data,target);
+  else{
+   const status=el('p','Loading reference…',{role:'status'},target);
+   if(e.type==='reference'){
+    const pages=await json(raw+'pages.json'); if(ticket!==attempt)return;status.remove();
+    if(!pages[id])throw Error('Reference entry unavailable.');
+    reference(pages[id],target);
+   }else if(e.type==='module'){
+    const modules=await json(raw+'modules.json');if(ticket!==attempt)return;status.remove();parts(modules[id]||[],target);
+   }else{
+    const guides=await json(raw+'component_guides.json');if(ticket!==attempt)return;status.remove();component(e.data,guides[e.data.family],target);
+   }
+  }
+ }catch{if(ticket!==attempt)return;target.replaceChildren();el('p','This entry could not load. Check your connection and try again.',{role:'status'},target);button('Retry',target,()=>open(e))}
+}
+const select=(options,parent)=>{const n=el('select',null,{},parent);options.forEach(x=>el('option',x,{},n));return n};
+function field(label,value,root,{type='text',max=180}={}){const l=el('label',label,{},root);const n=el('input',null,{type, value, maxlength:max,autocomplete:'off',spellcheck:'false'},l);return n}
+function fieldSelect(label,choices,parent){return select(choices,el('label',label,{},parent))}
+function svg(tag,parent,attrs){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));parent.append(n);return n}
+function plot(points,root){if(points.length<2)return;const n=svg('svg',root,{class:'lab-plot',viewBox:'0 0 300 120',role:'img','aria-label':'Normalized response curve'});svg('path',n,{d:'M20 15v85h265',stroke:'currentColor',fill:'none',opacity:'.45'});svg('polyline',n,{points:points.map((p,i)=>(20+260*i/(points.length-1))+','+(100-80*p)).join(' '),fill:'none',stroke:'currentColor','stroke-width':2})}
+function resultForm(e,root,spec,run){const stored=state.inputs[e.id]||{};const form=el('form',null,{},root);
+ const mode=spec.modes?.length>1?fieldSelect('Mode',spec.modes,form):null;if(mode&&Number.isInteger(stored.mode)&&stored.mode<spec.modes.length)mode.selectedIndex=stored.mode;
+ const grid=el('div',null,{class:'lab-fields'},form);
+ const children=spec.fields.map((f,i)=>field(f.label+(f.unit?' ('+f.unit+')':''),stored.values?.[i]??f.initial??'',grid,{max:256}));
+ el('button','Calculate',{type:'submit',class:'run'},form);el('p',spec.formula,{class:'lab-notice'},root);if(spec.limitation)el('p',spec.limitation,{},root);
+ const live=el('div',null,{role:'status'},root);const graph=el('div',null,{},root);let last=null;
+ const save=button('Save result',root,()=>{if(!last)return;state.snapshots=[{title:e.title,text:last.text},...state.snapshots].slice(0,25);live.firstChild.textContent=last.text+(persist()?'\nSaved on this device.':'\nCould not save in this browser.');});save.hidden=true;
+ const remember=()=>{state.inputs[e.id]={mode:mode?.selectedIndex||0,values:children.map(n=>n.value)};persist()};
+ form.addEventListener('input',remember);form.addEventListener('change',remember);
+ form.addEventListener('submit',ev=>{ev.preventDefault();remember();const r=run(children.map(n=>n.value),mode?.selectedIndex||0);last=r.ok?r:null;live.replaceChildren();graph.replaceChildren();el('pre',r.text,{class:'lab-output'},live);if(r.ok)plot(r.plot||[],graph);save.hidden=!r.ok});
+}
+const bandColors=['Black','Brown','Red','Orange','Yellow','Green','Blue','Violet','Gray','White','Gold','Silver'];
+function bandTool(e,root,inductor){
+ const s=state.inputs[e.id]||{};
+ const grid=el('div',null,{class:'lab-fields'},root);
+ const mode=fieldSelect('Bands',['4 bands','5 bands'],grid);mode.selectedIndex=s.mode===1?1:0;
+ const digits=[fieldSelect('First digit',bandColors.slice(1,10),grid),fieldSelect('Second digit',bandColors.slice(0,10),grid),fieldSelect('Third digit',bandColors.slice(0,10),grid)];
+ const mult=fieldSelect('Multiplier',bandColors,grid);mult.selectedIndex=2;
+ const tolerances=[[1,1],[2,2],[5,.5],[6,.25],[7,.1],[8,.05],[10,5],[11,10]];
+ const tol=fieldSelect('Tolerance',tolerances.map(([c,v])=>bandColors[c]+' ±'+v+'%'),grid);tol.selectedIndex=6;
+ for(const [i,n] of [...digits,mult,tol].entries())if(Number.isInteger(s.values?.[i])&&s.values[i]>=0&&s.values[i]<n.options.length)n.selectedIndex=s.values[i];
+ const out=el('p','',{role:'status',class:'lab-output'},root);
+ el('p','Colours follow the ELECTRO educational model. Confirm markings and units against the exact component datasheet.',{},root);
+ function recalc(){
+  const indices=digits.map(n=>n.selectedIndex),five=mode.selectedIndex===1;digits[2].parentNode.hidden=!five;
+  const number=(indices[0]+1)*10+indices[1];const sig=five?number*10+indices[2]:number;
+  const mul=mult.selectedIndex;const value=sig*10**(mul===10?-1:mul===11?-2:mul);
+  out.textContent=new Intl.NumberFormat('en-US',{maximumSignificantDigits:8}).format(value)+(inductor?' µH':' Ω')+' ±'+tolerances[tol.selectedIndex][1]+'%';
+  state.inputs[e.id]={mode:mode.selectedIndex,values:[...indices,mul,tol.selectedIndex]};persist();
+ }
+ grid.addEventListener('change',recalc);recalc();
+}
+function calculator(e,root){
+ const id=Number(e.id.slice(1));const spec=engine.calculatorSpec(id);
+ if(id===1||id===3){bandTool(e,root,id===3);return}
+ if(id===24){
+  const search=field('Find a formula','',root,{type:'search'}),panel=el('div',null,{},root);
+  function show(){panel.replaceChildren();for(const item of entries.filter(x=>x.type==='calculator'&&x.id!=='c24')){
+   const formula=engine.calculatorSpec(Number(item.id.slice(1))).formula;
+   if(!normalization(item.title+' '+formula).includes(normalization(search.value)))continue;
+   const d=el('details',null,{},panel);el('summary',item.title,{},d);el('p',formula,{},d);button('Open calculator',d,()=>open(item,true));
+  }if(!panel.children.length)el('p','No formulas found.',{},panel)}
+  search.addEventListener('input',show);show();return
+ }
+ resultForm(e,root,spec,(vs,mode)=>engine.calculate(id,spec.fields.map(f=>f.key),vs,mode))
+}
+function utility(e,root){const s=e.data;resultForm(e,root,{...s,fields:s.fields.map(label=>({label}))},vs=>engine.utility(s.id,vs))}
+globalThis.electroRadix=(input,base)=>{let n=0n;for(const c of input.toLowerCase())n=n*BigInt(base)+BigInt(parseInt(c,base));return 'Binary: '+n.toString(2)+'\nDecimal: '+n+'\nHEX: '+n.toString(16).toUpperCase()+'\nASCII: '+(n>=32n&&n<=126n?String.fromCharCode(Number(n)):'not a printable single-byte character')};
+function converter(e,root){const groups=engine.unitGroups(),form=el('form',null,{},root),grid=el('div',null,{class:'lab-fields'},form);
+ const saved=state.inputs[e.id]||{};
+ const val=field('Value',saved.value??'1',grid);const g=fieldSelect('Dimension',groups.map(x=>x.name),grid);
+ const from=fieldSelect('From',[],grid), to=fieldSelect('To',[],grid);
+ const set=()=>{const u=groups[g.selectedIndex].units;for(const target of [from,to]){target.replaceChildren();u.forEach(x=>el('option',x,{},target));}to.selectedIndex=1};
+ if(groups.some(x=>x.name===saved.group))g.value=saved.group;set();
+ if(Array.from(from.options).some(o=>o.value===saved.from))from.value=saved.from;if(Array.from(to.options).some(o=>o.value===saved.to))to.value=saved.to;
+ const remember=()=>{state.inputs[e.id]={group:g.value,from:from.value,to:to.value,value:val.value};persist()};
+ g.addEventListener('change',()=>{set();remember()});form.addEventListener('input',remember);form.addEventListener('change',remember);
+ el('button','Convert',{type:'submit',class:'run'},form);const out=el('pre','',{role:'status',class:'lab-output'},root);out.hidden=true;
+ form.addEventListener('submit',ev=>{ev.preventDefault();remember();out.textContent=engine.convert(g.value,from.value,to.value,val.value).text;out.hidden=false});
+}
+function reference(page,root){el('p','Check the connector variant, mating-face orientation and exact documentation before wiring.',{class:'lab-notice'},root);for(const s of page.sections){const panel=el('details',null,{},root);el('summary',s.title||'Reference table',{},panel);if(s.notes)el('p',s.notes,{},panel);if(s.headers.length)table(s.headers,s.rows,panel,s.title);s.diagrams.forEach(d=>pinDiagram(d,panel));}}
+function table(headers,rows,root,title='Reference table'){const wrap=el('div',null,{class:'lab-table',role:'region','aria-label':title||'Reference table',tabindex:'0'},root);const t=el('table',null,{},wrap);const head=el('tr',null,{},el('thead',null,{},t));headers.forEach(h=>el('th',h,{scope:'col'},head));const body=el('tbody',null,{},t);for(const row of rows){const tr=el('tr',null,{},body);row.forEach(v=>el('td',v,{},tr));}}
+function pinDiagram(d,root){const f=el('figure',null,{},root);el('figcaption',d.caption+' (schematic pin positions)',{},f);const g=svg('svg',f,{class:'lab-pinout',role:'img','aria-label':d.caption,viewBox:'0 0 400 190'});svg('rect',g,{x:35,y:24,width:330,height:140,rx:16,stroke:'currentColor',fill:'none',opacity:'.55'});for(const p of d.pins||[]){if(!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;const x=36+p.x*328,y=25+p.y*138;svg('circle',g,{cx:x,cy:y,r:4,fill:'currentColor'});svg('text',g,{x,y:y-7,'text-anchor':'middle',fill:'currentColor','font-size':10}).textContent=p.label}}
+function parts(items,root){const q=field('Filter database by part or family','',root,{type:'search'}),detail=el('div',null,{},root);function refresh(){detail.replaceChildren();const list=items.filter(x=>normalization(x.name+' '+x.category).includes(normalization(q.value)));el('p',list.length+' of '+items.length+' records',{role:'status'},detail);list.forEach(x=>{const c=el('details',null,{},detail);el('summary',x.name+' · '+x.category,{},c);table(['Specification','Value'],Object.entries(x.specs||{}),c,x.name+' specifications');safeLink(x.source,'Manufacturer reference',c)})}q.addEventListener('input',refresh);refresh()}
+function component(c,info,root){const image=String(c.image);if(/^components\/[a-zA-Z0-9_\-]+\.png$/.test(image))el('img',null,{src:raw+image,alt:'Illustrative rendering of '+c.name,loading:'lazy'},root);el('p','Illustrative artwork, not a verified product photograph or wiring diagram.',{class:'lab-notice'},root);if(!info)return;for(const [name,field] of [['Principle','principle'],['Identification','identification'],['Application','application'],['Specifications','specifications'],['Testing notes','testing']]){if(!info[field])continue;el('h3',name,{},root);if(Array.isArray(info[field])){const ul=el('ul',null,{},root);info[field].forEach(v=>el('li',v,{},ul))}else el('p',info[field],{},root)}safeLink(info.source,'Technical reference',root)}
+const exercises=[
+ ['DC voltage','V⎓','V/Ω','Across the source','+1.50 V','Isolated AA cell, red probe on +. The sign reverses if the probes are swapped.'],
+ ['AC voltage','V~','V/Ω','Across the source','6.00 V RMS','This is a simulated isolated low-voltage source, not a wall outlet.'],
+ ['Resistance','Ω','V/Ω','Across an isolated component','1.00 kΩ','Resistance measurements require an unpowered, isolated component.'],
+ ['Continuity','Continuity','V/Ω','Across an isolated component','BEEP · closed path','A beep is not an earth or insulation certification.'],
+ ['Diode test','Diode','V/Ω','Across an isolated component','0.65 V','Example ordinary silicon diode in the forward direction.'],
+ ['DC current','A⎓','Fused mA','In series','3.00 mA','Do not bridge a supply in current mode. The example is a simulated current-limited circuit.'],
+ ['Capacitance','Capacitance','V/Ω','Across an isolated component','100 µF','This model uses a discharged capacitor. The correct input depends on the real meter.']
+];
+function meter(root){el('p','Virtual multimeter · simulation only',{class:'lab-notice'},root);const grid=el('div',null,{class:'lab-fields'},root);
+ const exercise=fieldSelect('Exercise',exercises.map(x=>x[0]),grid);const m=fieldSelect('Meter mode',['Choose…',...exercises.map(x=>x[1])],grid);const jack=fieldSelect('Red jack',['Choose…','V/Ω','Fused mA'],grid);const wiring=fieldSelect('Probe placement',['Choose…','Across the source','Across an isolated component','In series'],grid);
+ el('p','Black lead: COM',{},root);
+ const readout=el('p','—',{role:'status',class:'lab-meter'},root);const tip=el('p','',{},root);
+ button('Take simulated reading',root,()=>{const x=exercises[exercise.selectedIndex];if(jack.value==='Fused mA'&&wiring.value==='Across the source'){readout.textContent='Stop: short-circuit risk';tip.textContent='Never place a current input across a voltage source.';return}const ok=[m.value,jack.value,wiring.value].every((v,i)=>v===x[i+1]);readout.textContent=ok?x[4]:'Check mode, jack and placement';tip.textContent=ok?x[5]:'Hint: '+x[1]+' · red '+x[2]+' · '+x[3].toLowerCase()+'.'},{class:'run'});
+ exercise.addEventListener('change',()=>{m.selectedIndex=jack.selectedIndex=wiring.selectedIndex=0; readout.textContent='—';tip.textContent=''});
+}
+function lesson(l,root){if(l.id==='multimeter')meter(root);const row=el('div',null,{class:'lab-actions'},root);const e=button('English',row,()=>switchLang('en'));const t=button('தமிழ்',row,()=>switchLang('ta'),{lang:'ta'});const body=el('div',null,{},root);function switchLang(code){lang=code; e.setAttribute('aria-pressed',lang==='en');t.setAttribute('aria-pressed',lang==='ta');body.replaceChildren();l.sections.forEach(([title,en,ta])=>{el('h3',title,{},body);el('p',lang==='ta'?ta:en,{lang},body)})}switchLang(lang);if(l.sources.length){el('h3','Sources',{},root);for(const url of l.sources){const p=el('p',null,{},root);safeLink(url,url,p)}}}
+async function init(){
+ ui.search.addEventListener('input',displayList);
+ try{
+  const [reg,lessons]=await Promise.all([json('./registry.json'),json('./lessons.json')]);
+  entries=reg.map(x=>({...x,type:x.screenType,group:{CALCULATORS:'Tools','PIN-OUTS':'Pinouts',RESOURCES:'Resources',PLUGINS:'Parts'}[x.tab]}));
+  entries.push({id:'converter',title:'Unit converter',type:'converter',group:'Tools'},...engine.utilities().map(u=>({id:'util-'+u.id,title:u.title,type:'utility',group:'Tools',data:u})),...lessons.map(l=>({id:l.id,title:l.title,type:'lesson',group:'Learn',data:l,keywords:l.sections.map(x=>x.join(' ')).join(' ')})));
+  switchSection('Tools');showHome();
+  try{const components=await json(raw+'components.json');entries.push(...components.map(c=>({id:'component-'+c.id,title:c.name,type:'component',group:'Components',data:c,keywords:c.category+' '+c.family})));displayList()}catch{navButtons[sections.indexOf('Components')].addEventListener('click',()=>{ui.status.textContent='Could not load component index. Reload to retry.'})}
+ } catch { ui.status.textContent='Could not load the workbench. Reload to retry.'; }
+}
+init();

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {divider,rcStep,bridgeAt,halfWaveAt,schmittDemo,switchDebounce,logicAt} from '../public/electro/circuit-models.mjs';
+import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,schmittDemo,switchDebounce,logicAt} from '../public/electro/circuit-models.mjs';
 const near=(a,b,eps=1e-9)=>assert.ok(Math.abs(a-b)<=eps,`${a} != ${b}`);
 const d={vin:3,rTop:10_000,rBottom:10_000,load:null};
 near(divider(d).voltage,1.5);near(divider(d).loadCurrent,0);
@@ -22,6 +22,31 @@ near(bridgeAt({...b,time:.015}).input,-5);near(bridgeAt({...b,time:.015}).voltag
 near(bridgeAt({...b,time:0}).voltage,0);near(bridgeAt({...b,peak:1}).peakOut,0);
 near(bridgeAt({...b,drop:0}).peakOut,5);near(bridgeAt(b).frequencyOut,100);
 assert.throws(()=>bridgeAt({...b,frequency:0}),RangeError);
+// Independent fixtures use a 5 µs time step from a discharged capacitor,
+// measuring 1.18–1.20 s after the transient. The steady-state sweep samples
+// one period and should agree within 1 mV despite the different method.
+const zeroC=bridgeSmoothing({...b,capacitance:0});
+const smallC=bridgeSmoothing({...b,capacitance:10e-6});
+const largeC=bridgeSmoothing({...b,capacitance:100e-6});
+near(zeroC.ripple,3.6);near(zeroC.minimum,0);
+near(smallC.ripple,1.787113,0.001);near(largeC.ripple,0.304697,0.001);
+assert.ok(largeC.minimum>smallC.minimum);
+for(const f of [zeroC,smallC,largeC]){
+ near(f.peakOut,3.6);near(f.period,.01);near(f.frequencyOut,100);
+ for(const phase of [0,.1,.25,.5,.8,1]){
+  const expected=bridgeAt({...b,time:b.time+phase*f.period}).voltage;
+  const {raw,filtered}=f.atPhase(phase);
+  near(raw,expected);assert.ok(filtered>=raw&&filtered<=f.peakOut);
+  if(f===zeroC)near(filtered,expected);
+ }
+ assert.deepEqual(f.atPhase(0),f.atPhase(1));
+}
+near(bridgeSmoothing({...b,capacitance:100e-6,peak:1}).ripple,0);
+assert.throws(()=>bridgeSmoothing({...b,capacitance:-1}),RangeError);
+assert.throws(()=>bridgeSmoothing({...b,capacitance:Infinity}),RangeError);
+assert.throws(()=>largeC.atPhase(1.1),RangeError);
+console.log('Bridge smoothing: independent ripple fixtures, baseline, period, no conduction and invalid values passed.');
+
 const half=halfWaveAt(b);
 near(half.input,5);near(half.voltage,4.3);near(half.peakOut,4.3);near(half.current,.0043);
 near(half.frequencyOut,50);near(halfWaveAt({...b,time:.015}).input,-5);

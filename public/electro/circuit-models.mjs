@@ -27,6 +27,32 @@ export function bridgeAt({peak,frequency,drop,resistance,time}){
  return {input,voltage,current:voltage/resistance,peakOut:Math.max(0,peak-2*drop),frequencyOut:2*frequency};
 }
 
+// A bounded, sampled steady-state envelope over one full-wave pulse period.
+export function bridgeSmoothing({peak,frequency,drop,resistance,capacitance}){
+ nonnegative(peak,'Input peak');positive(frequency,'Frequency');nonnegative(drop,'Forward voltage drop');
+ positive(resistance,'Load resistance');nonnegative(capacitance,'Capacitance');
+ const period=0.5/frequency,tau=resistance*capacitance,steps=4096;
+ if(!(period>0)||!Number.isFinite(period)||!Number.isFinite(tau)||!Number.isFinite(2*frequency))throw new RangeError('Use finite simulation parameters.');
+ const peakOut=Math.max(0,peak-2*drop);
+ const rawAt=phase=>Math.max(0,peak*Math.abs(Math.cos(Math.PI*phase))-2*drop);
+ const decay=tau===0?0:Math.exp(-(period/steps)/tau);
+ const samples=new Float64Array(steps+1);
+ // The ideal source clamps the capacitor to peakOut at every pulse peak.
+ samples[0]=peakOut;
+ let minimum=peakOut;
+ for(let i=1;i<=steps;i++){
+  samples[i]=Math.max(rawAt(i/steps),samples[i-1]*decay);
+  minimum=Math.min(minimum,samples[i]);
+ }
+ function atPhase(phase){
+  if(!Number.isFinite(phase)||phase<0||phase>1)throw new RangeError('Readout must be inside the pulse period.');
+  const index=phase*steps,k=Math.floor(index),fraction=index-k;
+  const raw=rawAt(phase);
+  return {raw,filtered:tau===0?raw:Math.max(raw,samples[k]+fraction*((samples[k+1]??samples[k])-samples[k]))};
+ }
+ return {period,tau,peakOut,minimum,ripple:peakOut-minimum,frequencyOut:2*frequency,atPhase};
+}
+
 export function halfWaveAt({peak,frequency,drop,resistance,time}){
  nonnegative(peak,'Input peak');positive(frequency,'Frequency');nonnegative(drop,'Forward voltage drop');
  positive(resistance,'Load resistance');nonnegative(time,'Time');

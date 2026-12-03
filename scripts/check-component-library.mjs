@@ -60,4 +60,9 @@ assert.deepEqual(rows.find(r=>r.id==='crystal-oscillator').photo.license,['CC BY
 assert.match(index,/data-compare-preset="timer-555 schmitt-trigger crystal-oscillator"/);
 assert.equal(rows.find(r=>r.id==='timer-555').photo.credit,'Swift.Hg');
 assert.equal(rows.find(r=>r.id==='schmitt-trigger').photo.credit,'© Raimond Spekking (via Wikimedia Commons)');
+for(const [id,credit,license] of [['schottky-diode','Steffen Maisch','Public domain'],['photodiode','Dantor','CC BY-SA 3.0'],['varistor','Soumyapatra13','CC BY-SA 4.0']]){
+ const {photo}=rows.find(r=>r.id===id);
+ assert.deepEqual([photo.credit,photo.license[0]],[credit,license]);
+}
+assert.match(index,/data-compare-preset="diode schottky-diode zener-diode"/);
 console.log(`Component Library verified: 360 inventory slots, ${rows.length} live-ready profiles, matching real photo attribution and routes.`);

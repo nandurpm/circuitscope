@@ -10,10 +10,10 @@ const photoLicenses = new Map([
   ['CC BY-SA 3.0','https://creativecommons.org/licenses/by-sa/3.0/'],
   ['CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'],
 ]);
-const photo = (file, credit, license, alt) => {
+const photo = (file, credit, license, alt, edits='Resized and converted to WebP.') => {
   const deed = photoLicenses.get(license);
   if (!deed) throw new Error('Unknown photo license for '+file+': '+license);
-  return {url:commons+file, credit, license:[license,deed], alt, edits:'Resized and converted to WebP.'};
+  return {url:commons+file, credit, license:[license,deed], alt, edits};
 };
 export default [
 {
@@ -193,4 +193,20 @@ ref:['onsemi: MC74HC14A Schmitt-trigger inverter family datasheet','https://www.
 photo:photo('Mitsumi_Electric_SR68-05550M_-_board_-_Motorola_MC74HC14-7442.jpg','© Raimond Spekking (via Wikimedia Commons)','CC BY-SA 4.0','Close view of a Motorola MC74HC14 Schmitt-trigger inverter soldered to a circuit board')
 }
 
+,
+{
+id:'schottky-diode',topic:'Schottky Diode',name:'Schottky diode',category:2,sub:'Diodes and rectifiers',level:'Beginner',aliases:['Schottky barrier','Schottky rectifier','1N5819','ஷாட்கி டையோடு'],detail:'A metal–semiconductor diode chosen when low forward drop or fast switching matters.',tamil:'ஷாட்கி டையோடு உலோகம் மற்றும் குறைக்கடத்தி சந்திப்பைப் பயன்படுத்துகிறது. வழக்கமான சிலிக்கான் டையோடை விட முன்னோக்கு மின்னழுத்த வீழ்ச்சி பொதுவாகக் குறைவாக இருக்கும்; பின்னோக்குக் கசிவு அதிகமாக இருக்கலாம்.',use:'Low-voltage rectification, switching converters and polarity protection where loss matters.',principle:'A metal–semiconductor barrier favors current in one direction. Conduction is mainly by majority carriers, so stored-charge recovery is small compared with many PN rectifiers. Junction capacitance still matters in fast circuits.',identify:'The photograph shows several physical packages. A band commonly identifies the cathode on an axial type, but package shape or a band does not establish that the part is Schottky. Match the exact part marking to its data sheet.',choose:'Compare forward drop at the design current and temperature, reverse-voltage rating, reverse leakage, surge rating, and thermal limits. Use values and conditions from the specific data sheet.',safety:'Learn with a simulated or isolated low-energy circuit. Do not use a low-voltage Schottky part in a mains rectifier or substitute it by appearance.',limits:'A silicon Schottky often trades lower forward drop for higher reverse leakage, particularly when hot. A forward-drop test alone does not identify the part.',related:['diode','zener-diode','bridge-rectifier'],
+ref:['Vishay: 1N5817, 1N5818 and 1N5819 Schottky barrier rectifiers','https://www.vishay.com/docs/88525/1n5817.pdf'],
+photo:photo('Schottky.jpg','Steffen Maisch','Public domain','Assorted Schottky diodes in axial and power packages')
+},
+{
+id:'photodiode',topic:'Photodiode',name:'PIN photodiode',category:2,sub:'Light sensing',level:'Beginner',aliases:['photodetector','BPW34','silicon PIN','ஃபோட்டோடையோடு','ஒளி உணரி'],detail:'Turns incident light into a small electrical current.',tamil:'ஃபோட்டோடையோடில் ஒளி விழும்போது சிறிய ஒளிமின்னோட்டம் உருவாகிறது. ஒளியின் அளவும் அலைநீளமும் அதன் பதிலை மாற்றும். படத்தில் இருப்பது BPW34 சிலிக்கான் PIN ஃபோட்டோடையோடு.',use:'Detecting visible or near-infrared light in counters, receivers and sensing circuits.',principle:'Absorbed light creates charge carriers. The junction field separates them, producing photocurrent. A detector circuit may operate with zero bias or reverse bias; bias and input circuitry affect speed, noise and leakage.',identify:'The photo shows a BPW34 with its dark sensing surface beneath a clear package. Do not identify lead connections solely by the package outline or the photograph; check the manufacturer drawing.',choose:'Check spectral response, active area, dark current, capacitance and response time for the actual detector circuit and operating bias.',safety:'Use ambient light or a small training light and an isolated low-voltage circuit. Avoid direct viewing of intense or invisible sources.',limits:'It senses light; it does not by itself give an absolute lux measurement. A reading depends on wavelength, geometry and circuit gain.',related:['ldr','led','optocoupler'],
+ref:['Vishay: BPW34 and BPW34S silicon PIN photodiodes','https://www.vishay.com/docs/81521/bpw34.pdf'],
+photo:photo('Bpw34frp.jpg','Dantor','CC BY-SA 3.0','BPW34 PIN photodiode with a dark sensing surface inside a clear rectangular package','Converted to WebP; catalogue thumbnail resized. Original markings retained.')
+},
+{
+id:'varistor',topic:'Varistor',name:'Metal-oxide varistor (MOV)',category:2,sub:'Transient protection',level:'Intermediate',aliases:['MOV','voltage dependent resistor','voltage surge','வாரிஸ்டர்','மின்னழுத்த எழுச்சிப் பாதுகாப்பு'],detail:'A voltage-dependent resistor that helps limit brief voltage surges.',tamil:'மெட்டல் ஆக்சைடு வாரிஸ்டரில் மின்னழுத்தம் உயரும்போது அதன் வழியே பாயும் மின்னோட்டம் வேகமாக அதிகரிக்கும். இந்தப் பண்பு குறுகிய நேர மின்னழுத்த எழுச்சியைக் கட்டுப்படுத்த உதவுகிறது; சாதாரண ஃபியூஸுக்கு இது மாற்று அல்ல.',use:'Limiting transient overvoltage as one part of a designed protection circuit.',principle:'The metal-oxide element has a strongly nonlinear current–voltage characteristic, usually similar in either polarity. It passes little current at normal voltage and conducts much more during a surge; the resulting voltage depends on surge current, not a fixed ideal threshold.',identify:'The photograph shows the blue disk installed on a circuit board. Similar-looking ceramic capacitors and other disk components exist; use the part marking and circuit documentation, not color or shape.',choose:'Check continuous operating voltage (AC and DC ratings differ), clamping voltage at its stated test current, surge energy/current, pulse repetition and required thermal or overcurrent protection.',safety:'Identification only. Do not handle a live or previously mains-powered board unless safely isolated by a qualified person. A varistor is not an isolator, regulator or replacement for a fuse.',limits:'Repeated surges can change its characteristics. It can overheat or fail if the surge or sustained overvoltage exceeds its design limits.',related:['fuse','zener-diode','mcb'],
+ref:['TDK Electronics: SIOV metal-oxide varistors, general technical information','https://www.tdk-electronics.tdk.com/download/539174/8954d4a78154a9da5c70a7119fa03e86/siov-general.pdf'],
+photo:photo('Metal_Oxide_Varistor.jpg','Soumyapatra13','CC BY-SA 4.0','Blue disk metal-oxide varistor mounted on a power-supply circuit board')
+}
 ];

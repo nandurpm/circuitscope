@@ -1,4 +1,4 @@
-import {divider,rcStep,bridgeAt,halfWaveAt,schmittDemo,switchDebounce,logicAt} from './circuit-models.mjs?v=schmitt-1';
+import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,schmittDemo,switchDebounce,logicAt} from './circuit-models.mjs?v=bridge-smoothing-1';
 
 const fmt=new Intl.NumberFormat('en',{maximumFractionDigits:4});
 const format=(n,unit='')=>(n!==0&&Math.abs(n)<1e-4?n.toExponential(2):fmt.format(n))+(unit?' '+unit:'');
@@ -115,12 +115,35 @@ const configs={
   expected:'3.6 V at both peaks with 0.7 V per diode. The rectified pulses repeat at 100 Hz when the diodes conduct.',
   question:'Why is the output peak 3.6 V and not 4.3 V?',
   answer:'There are two conducting diodes in series with the load on each half-cycle. Each drops 0.7 V in this model.',
-  links:[['Compare with a half-wave rectifier','#tools/simulations/half-wave-rectifier'],['Bridge rectifier profile','/components/bridge-rectifier/'],['Diode profile','/components/diode/']],
+  links:[['Compare with a half-wave rectifier','#tools/simulations/half-wave-rectifier'],['See how a capacitor smooths the output','#tools/simulations/bridge-smoothing'],['Bridge rectifier profile','/components/bridge-rectifier/'],['Diode profile','/components/diode/']],
   values:v=>{
    const r=bridgeAt({...v,time:v.angle/360/v.frequency});
    return [['Input at cursor',format(r.input,'V')],['Load at cursor',format(r.voltage,'V')],['Load current',format(r.current*1000,'mA')],['Peak output',format(r.peakOut,'V')],['Pulse repetition',r.peakOut>0?format(r.frequencyOut,'Hz'):'No conduction']];
   },
   trace:v=>({duration:2/v.frequency,marker:v.angle/720,min:-(v.peak||1),max:v.peak||1,series:[['AC input',t=>bridgeAt({...v,time:t}).input],['Rectified output',t=>bridgeAt({...v,time:t}).voltage]]})
+ },
+ 'bridge-smoothing':{
+  fields:[['peak','AC input peak (V; not RMS)',5,0,12],['frequency','Input frequency (Hz)',50,1,1000],['drop','Forward drop per diode (V)',.7,0,2],['resistance','Load resistor (Ω)',1000,10,1000000],['capacitance','Filter capacitance (µF; 0 for none)',10,0,10000],['cursor','Position in pulse period (%)',50,0,100]],
+  objective:'See how a filter capacitor fills the gaps between rectified pulses without making the output perfectly flat.',
+  tamil:'துடிப்பின் உச்சியில் மின்தேக்கி சார்ஜ் ஆகிறது. துடிப்புகளுக்கு இடையில் அது சுமைக்கு மின்னோட்டம் வழங்குவதால் மின்னழுத்தம் மெதுவாகக் குறைகிறது. 10 µF மற்றும் 100 µF மதிப்புகளை ஒப்பிட்டு, உச்சத்துக்கும் குறைந்த மின்னழுத்தத்துக்கும் இடையிலான வேறுபாட்டைப் பாருங்கள்.',
+  parts:'Ideal isolated sine source, fixed-drop full-wave bridge, a resistive load and an optional ideal capacitor across the load.',
+  formula:'The raw pulse is max(0, |Vin| − 2Vf). The capacitor follows the bridge when it can charge and otherwise decays through R with time constant RC. The graph starts at a pulse peak and shows one repeated period with 4,096 simulation steps. The capacitor is already charged at the first plotted peak. Ripple is peak minus minimum; source impedance, diode dynamics, capacitor losses and charging currents are not modeled.',
+  steps:'With 5 V peak, 50 Hz, 0.7 V per diode, and 1 kΩ, run with 0 µF, then 10 µF, then 100 µF. Compare peak-to-peak ripple, not just the voltage at the cursor.',
+  expected:'All three have a 3.6 V peak. Ripple is 3.6 V without a capacitor, about 1.79 V with 10 µF, and about 0.30 V with 100 µF. The pulses repeat every 10 ms in each case.',
+  question:'Why does the larger capacitor reduce ripple even though the peak stays the same in this model?',
+  answer:'The same bridge limits the peak. A larger capacitance increases RC and slows discharge through the same load between peaks, so the minimum rises.',
+  answerTamil:'பிரிட்ஜ்தான் உச்ச மின்னழுத்தத்தை நிர்ணயிக்கிறது. மின்தேக்கத் திறன் அதிகமானால் RC நேர மாறிலி அதிகரிக்கும். அதே சுமையில் மின்னழுத்தம் மெதுவாகக் குறைவதால் குறைந்தபட்ச மின்னழுத்தம் உயரும்.',
+  links:[['Back to the unfiltered bridge','#tools/simulations/bridge-rectifier'],['Capacitor profile','/components/capacitor/'],['Compare RC discharge','#tools/simulations/rc-step'],['Analog Devices: rectifier output smoothing','https://wiki.analog.com/university/courses/electronics/text/chapter-6#rectifier_output_smoothing']],
+  calculate:v=>bridgeSmoothing({...v,capacitance:v.capacitance/1e6}),
+  values:(v,r)=>{
+   const {raw,filtered}=r.atPhase(v.cursor/100);
+   return [['Peak-to-peak ripple',format(r.ripple,'V')],['Peak output',format(r.peakOut,'V')],['Minimum output',format(r.minimum,'V')],['Pulse repetition',r.peakOut>0?format(r.frequencyOut,'Hz'):'No conduction'],['Raw pulse at cursor',format(raw,'V')],['Load voltage at cursor',format(filtered,'V')]];
+  },
+  trace:(v,r)=>{
+   const duration=r.period*1000;
+   const at=t=>r.atPhase(Math.min(1,t/duration));
+   return {duration,marker:v.cursor/100,min:0,max:r.peakOut||1,timeUnit:'ms',series:[['Raw bridge pulse',t=>at(t).raw],['Load with selected capacitance',t=>at(t).filtered]]};
+  }
  }
 };
 
@@ -141,9 +164,10 @@ function schematic(root,id){
   'half-wave-rectifier':['Sine source → diode anode','Diode cathode → Vout → load resistor → return'],
   'bridge-rectifier':['Sine source → AC terminals (~, ~)','Bridge DC terminals (+, −) → load resistor','Two diodes conduct in each half-cycle']
  };
- if(id==='switch-debounce'||id==='schmitt-hysteresis'){
+ if(id==='switch-debounce'||id==='schmitt-hysteresis'||id==='bridge-smoothing'){
   const diagram=el(root,'figure',null,{class:'circuit-schematic'});
   el(diagram,'figcaption','Signal flow · simplified');
+  if(id==='bridge-smoothing'){el(diagram,'code','Simulated sine source → full-wave bridge → load with optional capacitor');return;}
   el(diagram,'code',id==='schmitt-hysteresis'?'Same noisy input → single-threshold inverter and Schmitt inverter → separate logic outputs':'Virtual button → raw logic input → stable-time filter → debounced output');
   return;
  }
@@ -235,10 +259,10 @@ export function mountWorkbench(root,id){
   const values=Object.fromEntries(inputs.map(([key,input])=>[key,key==='load'&&input.value===''?null:input.valueAsNumber]));
   if(mode)values.mode=mode.value;
   try{
-   const calculated=c.values(values);
+   const computed=c.calculate?.(values),calculated=c.values(values,computed);
    const dl=el(summary,'dl',null,{class:'circuit-metrics'});
    for(const [key,val] of calculated){const tile=el(dl,'div');el(tile,'dt',key);el(tile,'dd',val);}
-   if(c.trace)plot(graph,c.trace(values));
+   if(c.trace)plot(graph,c.trace(values,computed));
   }catch(error){el(summary,'p',error.message,{role:'alert'});}
  }
  form.addEventListener('submit',event=>{event.preventDefault();run();});
@@ -246,7 +270,7 @@ export function mountWorkbench(root,id){
  const details=el(section,'details',null,{class:'circuit-experiment'});
  el(details,'summary','Guided experiment');
  for(const [title,body] of [['Components',c.parts],['Model and assumptions',c.formula],['Try it',c.steps],['Expected result',c.expected],['Observation check',c.question]]){el(details,'h3',title);el(details,'p',body);}
- const answer=el(details,'details');el(answer,'summary','Show answer');el(answer,'p',c.answer);
+ const answer=el(details,'details');el(answer,'summary','Show answer');el(answer,'p',c.answer);if(c.answerTamil)el(answer,'p',c.answerTamil,{lang:'ta'});
  const nav=el(section,'nav',null,{class:'lab-actions','aria-label':'Related profiles and tools'});
  for(const [label,url] of c.links)el(nav,'a',label,{href:url,class:'channel-button'});
  run();

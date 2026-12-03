@@ -60,6 +60,16 @@ export function halfWaveAt({peak,frequency,drop,resistance,time}){
  return {input,voltage,current:voltage/resistance,peakOut:Math.max(0,peak-drop),frequencyOut:frequency};
 }
 
+// One enabled virtual bridge, using the DRV8833 input/state mapping.
+export function hBridgeState({in1,in2,supply=5}){
+ if((in1!==0&&in1!==1)||(in2!==0&&in2!==1))throw new RangeError('Use 0 or 1 for each bridge input.');
+ positive(supply,'Virtual supply');
+ if(in1===0&&in2===0)return {out1:'Z',out2:'Z',mode:'Coast',differential:null};
+ if(in1===0&&in2===1)return {out1:'L',out2:'H',mode:'Reverse request',differential:-supply};
+ if(in1===1&&in2===0)return {out1:'H',out2:'L',mode:'Forward request',differential:supply};
+ return {out1:'L',out2:'L',mode:'Brake',differential:0};
+}
+
 // Ideal unipolar truncating ADC; one bin is one LSB wide within full scale.
 export function quantizeAdc({vin,bits,fullScale=3.3}){
  if(!Number.isFinite(vin))throw new RangeError('Input voltage must be finite.');

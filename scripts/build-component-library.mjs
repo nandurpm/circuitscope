@@ -29,6 +29,7 @@ const card = row => `<article class="component-card" data-id="${row.id}" data-na
 <p class="label">${esc(row.sub)} · ${row.level}</p><h3>${a(path(row.id),name(row))}</h3><p>${esc(row.detail)}</p><p class="card-use">${esc(row.use)}</p>
 <div class="card-actions" hidden><button type="button" data-save aria-pressed="false" aria-label="Bookmark ${esc(name(row))}">Save</button><label><input type="checkbox" data-compare> Compare <span class="sr-only">${esc(name(row))}</span></label></div></div></article>`;
 const labLinks = {
+ 'brushed-dc-motor':[['H-bridge direction, coast and brake','h-bridge-logic']],
  'arduino-uno':[['Learn how an ideal ADC counts voltage','adc-quantization']],
  esp32:[['Learn how an ideal ADC counts voltage','adc-quantization']],
  'timer-555':[['RC charging and discharging','rc-step']],

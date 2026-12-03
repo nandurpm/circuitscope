@@ -1,10 +1,12 @@
-import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt} from './circuit-models.mjs?v=adc-quantization-1';
+import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,hBridgeState,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt} from './circuit-models.mjs?v=h-bridge-logic-1';
 
 const fmt=new Intl.NumberFormat('en',{maximumFractionDigits:4});
 const format=(n,unit='')=>(n!==0&&Math.abs(n)<1e-4?n.toExponential(2):fmt.format(n))+(unit?' '+unit:'');
 const hallState=detected=>detected?'Detected':'Not detected';
 const voltageFormat=new Intl.NumberFormat('en',{maximumFractionDigits:7});
 const adcVolts=v=>voltageFormat.format(v)+' V';
+const bridgeVoltage=v=>v===null?'Not driven':(v>0?'+':'')+format(v,'V');
+const bridgeLogicChoices=[[0,'0 (LOW)'],[1,'1 (HIGH)']];
 const configs={
  'loaded-divider':{
   fields:[['vin','Input voltage (V)',3,0,24],['rTop','Upper resistor (kΩ)',10,.01,1000],['rBottom','Lower resistor (kΩ)',10,.01,1000],['load','Load resistor (kΩ; leave blank for no load)','',.01,1000]],
@@ -65,6 +67,28 @@ const configs={
    const input=t=>{const i=Math.floor(t);return samples[i]+(t-i)*((samples[i+1]??samples[i])-samples[i]);};
    const steps=edges=>edges.map(({time,level})=>({time,value:level*3.3}));
    return {duration:durationMs,marker:v.cursorMs/durationMs,min:0,max:3.3,timeUnit:'ms',series:[['Noisy input',input],['Single threshold',null,steps(plain),3.3],['Schmitt output',null,steps(filtered),3.3]]};
+  }
+ },
+ 'h-bridge-logic':{
+  fields:[['in1','Input IN1',0,0,1,1,bridgeLogicChoices],['in2','Input IN2',0,0,1,1,bridgeLogicChoices]],
+  objective:'Set two virtual inputs. See how the bridge can reverse polarity, leave both outputs undriven, or hold both at the same level.',
+  tamil:'இரண்டு மெய்நிகர் உள்ளீடுகளை மாற்றிப் பாருங்கள். 10 மற்றும் 01 நிலையில் வெளியீட்டு மின்னழுத்தத்தின் துருவம் மாறுகிறது. 00 நிலையில் இரு வெளியீடுகளும் இயக்கப்படாது (coast); 11 நிலையில் இரண்டும் LOW-ல் இருக்கும் (brake). இரண்டும் ஒன்றல்ல.',
+  parts:'One ideal enabled H-bridge and a 5 V virtual supply. H is the virtual 5 V rail, L is 0 V, and Z means high impedance: the bridge is not driving that terminal.',
+  formula:'The nominal driven differential is OUT1 − OUT2. Inputs 10 give H/L and +5 V (forward request); 01 gives L/H and −5 V (reverse request). Inputs 11 hold both outputs LOW, so the ideal differential is 0 V. With 00 both outputs are high impedance: there is no assigned driven voltage, not a 0 V clamp. This is the enabled logic table only. Wiring, motor motion, speed, winding current, PWM, sleep, and protection behavior are not modeled.',
+  steps:'Try 10, then 01. Compare the sign of OUT1 − OUT2. Now compare 00 and 11: look at the two output states instead of assuming both commands mean the same thing.',
+  expected:'10 and 01 give opposite electrical requests. 00 coasts with Z/Z. 11 brakes with L/L. The actual shaft direction and stopping time are outside this model.',
+  question:'Why is coast different from brake even though neither requests forward or reverse drive?',
+  answer:'Coast leaves both terminals undriven; brake holds both terminals LOW. The same absence of a forward or reverse request does not mean the output paths are the same.',
+  answerTamil:'Coast நிலையில் இரு வெளியீடுகளும் இயக்கப்படாமல் உயர் மின்மறுப்பில் இருக்கும். Brake நிலையில் இரண்டும் LOW-ல் பிடித்து வைக்கப்படுகின்றன. அதனால் இரண்டு கட்டளைகளும் ஒரே மாதிரி அல்ல.',
+  links:[['Brushed DC motor profile','/components/brushed-dc-motor/'],['Texas Instruments DRV8833 datasheet: H-bridge logic, Table 1 (PDF)','https://www.ti.com/lit/ds/symlink/drv8833.pdf#page=9']],
+  calculate:hBridgeState,
+  values:(v,r)=>[['Drive request',r.mode],['OUT1',r.out1],['OUT2',r.out2],['Nominal driven OUT1 − OUT2',bridgeVoltage(r.differential)]],
+  table:v=>{
+   const rows=[0,1,2,3].map(i=>{
+    const in1=i>>1,in2=i%2,r=hBridgeState({in1,in2});
+    return [String(in1)+String(in2),r.out1+'/'+r.out2,r.mode,bridgeVoltage(r.differential)];
+   });
+   return {caption:'Enabled H-bridge truth table · 5 V virtual source',headers:['IN1/IN2','OUT1/OUT2','Mode','OUT1 − OUT2'],rows,activeIndex:2*v.in1+v.in2};
   }
  },
  'adc-quantization':{
@@ -210,9 +234,10 @@ function schematic(root,id){
   'half-wave-rectifier':['Sine source → diode anode','Diode cathode → Vout → load resistor → return'],
   'bridge-rectifier':['Sine source → AC terminals (~, ~)','Bridge DC terminals (+, −) → load resistor','Two diodes conduct in each half-cycle']
  };
- if(id==='switch-debounce'||id==='schmitt-hysteresis'||id==='bridge-smoothing'||id==='hall-hysteresis'||id==='adc-quantization'){
+ if(id==='switch-debounce'||id==='schmitt-hysteresis'||id==='bridge-smoothing'||id==='hall-hysteresis'||id==='adc-quantization'||id==='h-bridge-logic'){
   const diagram=el(root,'figure',null,{class:'circuit-schematic'});
   el(diagram,'figcaption','Signal flow · simplified');
+  if(id==='h-bridge-logic'){el(diagram,'code','Two virtual logic inputs → bridge state → two output terminals');return;}
   if(id==='adc-quantization'){el(diagram,'code','Virtual voltage → equal-width bins → straight binary code');return;}
   if(id==='hall-hysteresis'){el(diagram,'code','Virtual magnetic field → two thresholds → detection state');return;}
   if(id==='bridge-smoothing'){el(diagram,'code','Simulated sine source → full-wave bridge → load with optional capacitor');return;}
@@ -297,8 +322,13 @@ export function mountWorkbench(root,id){
  el(section,'p',c.tamil,{lang:'ta'});
  schematic(section,id);
  const form=el(section,'form',null,{class:'circuit-form'}),grid=el(form,'div',null,{class:'lab-fields'});
- const inputs=c.fields.map(([key,name,initial,min,max,step='any'])=>{
+ const inputs=c.fields.map(([key,name,initial,min,max,step='any',choices])=>{
   const label=el(grid,'label',name);
+  if(choices){
+   const select=el(label,'select',null,{name});
+   for(const [value,caption] of choices)el(select,'option',caption,{value,...(value===initial?{selected:''}:{})});
+   return [key,select];
+  }
   const attrs={type:'number',name,min,max,step,value:initial};
   if(key!=='load')attrs.required='';
   return [key,el(label,'input',null,attrs)];
@@ -316,7 +346,7 @@ export function mountWorkbench(root,id){
  const graph=el(result,'div',null);
  function run(){
   summary.replaceChildren();graph.replaceChildren();
-  const values=Object.fromEntries(inputs.map(([key,input])=>[key,key==='load'&&input.value===''?null:input.valueAsNumber]));
+  const values=Object.fromEntries(inputs.map(([key,input])=>[key,input.tagName==='SELECT'?Number(input.value):key==='load'&&input.value===''?null:input.valueAsNumber]));
   if(mode)values.mode=mode.value;
   try{
    const computed=c.calculate?.(values),calculated=c.values(values,computed);

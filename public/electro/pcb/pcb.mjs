@@ -13,14 +13,15 @@ for(const marker of markers){
   summary.focus();
  });
 }
-const form=document.querySelector('#pcb-quiz');
-const score=document.querySelector('#pcb-score');
-form.querySelector('.pcb-quiz-actions').hidden=false;
-form.addEventListener('submit',event=>{
- event.preventDefault();
- const answers=form.querySelectorAll('[data-correct]');
- const matched=[...answers].filter(el=>el.checked).length;
- score.textContent=`Score: ${matched} of ${answers.length}. Read the answer explanations to review.`;
-});
-form.addEventListener('change',()=>{score.textContent='';});
-form.addEventListener('reset',()=>{score.textContent='';});
+for(const form of document.querySelectorAll('#pcb-quiz, #solder-quiz')){
+ const score=form.querySelector('[role=status]');
+ form.querySelector('.pcb-quiz-actions').hidden=false;
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  const answers=form.querySelectorAll('[data-correct]');
+  const matched=[...answers].filter(el=>el.checked).length;
+  score.textContent=`Score: ${matched} of ${answers.length}. Read the answer explanations to review.`;
+ });
+ form.addEventListener('change',()=>{score.textContent='';});
+ form.addEventListener('reset',()=>{score.textContent='';});
+}

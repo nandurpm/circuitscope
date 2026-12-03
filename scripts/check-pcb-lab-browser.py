@@ -22,14 +22,31 @@ with sync_playwright() as p:
         expect(page.locator(f'#part-{i} [lang="ta"]')).to_be_visible()
     for i, value in enumerate((1, 0, 2), 1):
         page.locator(f'input[name="q{i}"][value="{value}"]').check()
-    page.get_by_role('button', name='Check answers').click()
+    page.get_by_role('button', name='Check answers', exact=True).click()
     expect(page.locator('#pcb-score')).to_have_text('Score: 3 of 3. Read the answer explanations to review.')
     page.locator('input[name="q1"][value="0"]').check()
-    page.get_by_role('button', name='Check answers').click()
+    page.get_by_role('button', name='Check answers', exact=True).click()
     expect(page.locator('#pcb-score')).to_contain_text('Score: 2 of 3.')
-    page.get_by_role('button', name='Reset answers').click()
+    page.get_by_role('button', name='Reset answers', exact=True).click()
     expect(page.locator('#pcb-score')).to_be_empty()
     assert page.locator('#pcb-quiz input:checked').count() == 0
+    page.get_by_role('link', name='Inspect three solder close-ups').click()
+    expect(page.get_by_role('heading', name='PCB solder inspection practice')).to_be_visible()
+    assert page.url.endswith('#solder-inspection')
+    assert page.locator('.pcb-defect-grid img').evaluate_all('async imgs=>{await Promise.all(imgs.map(i=>i.decode()));return imgs.map(i=>[i.naturalWidth,i.naturalHeight])}') == [[497,286],[833,520],[1000,900]]
+    expect(page.locator('.pcb-defect-grid [lang="ta"]')).to_have_count(3)
+    for name, value in [('bridge', 1), ('lift', 0), ('crack', 1)]:
+        page.locator(f'#solder-quiz input[name="{name}"][value="{value}"]').check()
+    page.get_by_role('button', name='Check solder answers', exact=True).click()
+    expect(page.locator('#solder-score')).to_contain_text('Score: 3 of 3.')
+    expect(page.locator('#pcb-score')).to_be_empty()
+    page.locator('#solder-quiz input[name="crack"][value="0"]').check()
+    expect(page.locator('#solder-score')).to_be_empty()
+    page.get_by_role('button', name='Check solder answers', exact=True).click()
+    expect(page.locator('#solder-score')).to_contain_text('Score: 2 of 3.')
+    page.get_by_role('button', name='Reset solder answers', exact=True).click()
+    expect(page.locator('#solder-score')).to_be_empty()
+    assert page.locator('#solder-quiz input:checked').count() == 0
     for width in (320, 390, 768, 1440, 2560):
         page.set_viewport_size({'width': width, 'height': 900})
         assert page.goto(base + '/electro/pcb/').status == 200
@@ -42,6 +59,8 @@ with sync_playwright() as p:
     expect(plain.get_by_text('The small push button', exact=False)).to_be_visible()
     plain.get_by_text('Read the answer explanations', exact=True).click()
     expect(plain.get_by_text('Record visual evidence', exact=False)).to_be_visible()
+    plain.get_by_text('Read the solder answer explanations', exact=True).click()
+    expect(plain.get_by_text('Some adjacent pins are intentionally joined', exact=False)).to_be_visible()
     assert not errors, errors
     browser.close()
 print('PCB identification QA passed: five widths, image, six keyboard hotspots, scoring/reset, and no-JS fallback.')

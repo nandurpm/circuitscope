@@ -11,6 +11,22 @@ assert.equal(registry.filter(x=>x.tab==='CALCULATORS').length,31);
 assert.equal(registry.filter(x=>x.tab==='PIN-OUTS').length,55);
 assert.equal(registry.filter(x=>x.tab==='RESOURCES').length,21);
 assert.equal(registry.filter(x=>x.tab==='PLUGINS').length,3);
+const dataset = name => JSON.parse(read('reference-data/'+name+'.json'));
+const pages=dataset('pages'), modules=dataset('modules'), components=dataset('components'), guides=dataset('component_guides');
+const referenceIds=registry.filter(x=>x.screenType==='reference').map(x=>x.contentId);
+assert.equal(referenceIds.length,76);
+assert.equal(new Set(referenceIds).size,72);
+for(const id of referenceIds){
+ assert(Object.hasOwn(pages,id)&&pages[id].sections.length,'Missing reference: '+id);
+ for(const section of pages[id].sections) assert(Array.isArray(section.headers)&&Array.isArray(section.rows)&&Array.isArray(section.diagrams),id);
+}
+const moduleIds=registry.filter(x=>x.screenType==='module').map(x=>x.contentId);
+assert.equal(moduleIds.length,3);
+for(const id of moduleIds) assert(Object.hasOwn(modules,id)&&modules[id].length,'Missing module: '+id);
+assert.equal(components.length,98);
+assert.equal(new Set(components.map(x=>x.id)).size,components.length);
+for(const component of components) assert(Object.hasOwn(guides,component.family)&&guides[component.family].principle,'Missing guide: '+component.family);
+assert.match(read('reference-data/LICENSE.txt'),/ElectroKit contributors/);
 assert.equal(lessons.length,7);
 assert(lessons.every(l=>l.sections.every(([t,en,ta])=>t&&en&&/[\u0b80-\u0bff]/u.test(ta))));
 assert.match(run(4,{v:'5',r:'1k',i:'',p:''}).text,/5 mA/);

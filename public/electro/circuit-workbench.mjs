@@ -1,4 +1,4 @@
-import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,hBridgeState,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt} from './circuit-models.mjs?v=h-bridge-logic-1';
+import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,hBridgeState,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt,vernierReading} from './circuit-models.mjs?v=vernier-caliper-1';
 
 const fmt=new Intl.NumberFormat('en',{maximumFractionDigits:4});
 const format=(n,unit='')=>(n!==0&&Math.abs(n)<1e-4?n.toExponential(2):fmt.format(n))+(unit?' '+unit:'');
@@ -68,6 +68,23 @@ const configs={
    const steps=edges=>edges.map(({time,level})=>({time,value:level*3.3}));
    return {duration:durationMs,marker:v.cursorMs/durationMs,min:0,max:3.3,timeUnit:'ms',series:[['Noisy input',input],['Single threshold',null,steps(plain),3.3],['Schmitt output',null,steps(filtered),3.3]]};
   }
+ },
+ 'vernier-caliper':{
+  fields:[['example','Practice example',0,0,3,1,[[0,'A · 0.05 mm vernier'],[1,'B · 0.02 mm vernier'],[2,'C · 0.05 mm vernier'],[3,'D · 0.05 mm vernier']]]],
+  notice:'Simulation only. The scales are ideal; this is not a calibration or tolerance check.',
+  objective:'Read the last full millimetre at the left of the sliding scale’s zero, then find the vernier mark that lines up with a main-scale tick.',
+  tamil:'நகரும் வெர்னியர் அளவுகோலின் பூஜ்யத்திற்கு இடப்புறம் உள்ள முழு மில்லிமீட்டரை முதலில் படியுங்கள். பிறகு, முதன்மை அளவுகோட்டுடன் நேராகப் பொருந்தும் வெர்னியர் கோட்டின் எண்ணைக் கண்டுபிடியுங்கள்.',
+  parts:'One fixed scale with 1 mm divisions and one sliding direct vernier. The sliding scale has 20 intervals at 0.95 mm per interval for a 0.05 mm least count, or 50 intervals at 0.98 mm for a 0.02 mm least count.',
+  formula:'Reading = last full millimetre + aligned mark number × least count. The full mark is included when the sliding zero is exactly on it. If the zero and final vernier ticks both align, use the zero mark, not the final tick. Resolution is the smallest modeled increment; it is not a real tool’s accuracy.',
+  steps:'Choose A and follow the dashed guide from vernier mark 3 to the fixed scale. Change to B, C, and D. Compare the aligned mark numbers, and note what changes when the least count is smaller.',
+  expected:'A: 16.15 mm. B: 23.28 mm. C: 10.00 mm. D: 41.95 mm. The guide shows alignment, not the point to use for the whole-millimetre reading.',
+  question:'Why does example C add 0.00 mm, even though the final vernier mark also aligns?',
+  answer:'The sliding zero already sits on a whole-millimetre tick. The final aligned tick repeats zero and does not add a millimetre.',
+  answerTamil:'நகரும் அளவுகோலின் பூஜ்யம் ஏற்கெனவே முழு மில்லிமீட்டர் கோட்டில் உள்ளது. கடைசிக் கோடும் பொருந்தினாலும், அது பூஜ்யப் பொருத்தத்தின் மறுபதிப்பு; ஒரு மில்லிமீட்டரைச் சேர்க்கக்கூடாது.',
+  links:[['Vernier caliper photo profile','/components/vernier-caliper/'],['Mitutoyo caliper guide: vernier reading example (PDF)','https://www.mitutoyo.com/webfoo/wp-content/uploads/D_section.pdf#page=34']],
+  calculate:vernierReading,
+  values:(v,r)=>[['Main scale at vernier zero',format(r.whole/100,'mm')],['Aligned vernier mark',String(r.match)],['Least count',vernierMm(r.leastCount)],['Vernier contribution',vernierMm(r.fine)],['Combined reading',vernierMm(r.reading)]],
+  diagram:vernierScale
  },
  'h-bridge-logic':{
   fields:[['in1','Input IN1',0,0,1,1,bridgeLogicChoices],['in2','Input IN2',0,0,1,1,bridgeLogicChoices]],
@@ -227,6 +244,38 @@ function svg(parent,tag,attrs){
  for(const [key,value] of Object.entries(attrs))n.setAttribute(key,value);
  parent.append(n);return n;
 }
+const vernierMm=hundredths=>(hundredths/100).toFixed(2)+' mm';
+
+function vernierScale(root,r){
+ const figure=el(root,'figure',null,{class:'circuit-schematic'});
+ el(figure,'figcaption','Virtual vernier scales · dashed guide marks aligned ticks');
+ const graphic=svg(figure,'svg',{viewBox:'0 0 420 118',class:'circuit-diagram','aria-hidden':'true'});
+ const start=Math.max(0,r.whole-100),end=Math.ceil(r.ticks.at(-1)/100)*100+100;
+ const x=v=>24+(v-start)*372/(end-start);
+ const draw=(d,attrs={})=>svg(graphic,'path',{d,stroke:'currentColor',fill:'none',...attrs});
+ const write=(position,y,value,anchor='start')=>{
+  svg(graphic,'text',{x:position,y,'text-anchor':anchor}).textContent=value;
+ };
+ write(24,14,'Main scale (mm)');
+ write(24,109,'Vernier mark number');
+ draw('M24 26H396 M24 88H396');
+ const labelEvery=r.intervals===50?10:5;
+ for(let mm=start;mm<=end;mm+=100){
+  const xx=x(mm);
+  draw(`M${xx} 26v${mm===r.whole?19:mm/100%5===0?17:10}`,mm===r.whole?{'stroke-width':2}:{});
+  if(mm===r.whole||((mm-r.whole)/100>=labelEvery&&(mm-r.whole)/100%labelEvery===0))
+   write(xx,22,String(mm/100),'middle');
+ }
+ for(let i=0;i<r.ticks.length;i++){
+  const xx=x(r.ticks[i]);
+  draw(`M${xx} 88v-${i===r.match?19:i%5===0?15:9}`,i===r.match?{'stroke-width':2}:{});
+  if(i%labelEvery===0)write(xx,101,String(i),'middle');
+ }
+ svg(graphic,'path',{d:`M${x(r.alignment)} 46V69`,class:'scope-cursor','stroke-width':2});
+ // The caption and reading text identify the guide without overlapping the ticks.
+ el(figure,'p',`The sliding zero is at or just beyond ${r.whole/100} mm. Vernier mark ${r.match} aligns at the fixed ${r.alignment/100} mm tick. The reading is ${r.whole/100} mm + ${vernierMm(r.fine)} = ${vernierMm(r.reading)}.`);
+}
+
 function schematic(root,id){
  const circuits={
   'loaded-divider':['DC source → Rtop → Vout','Vout → Rbottom → return','Vout → optional Rload → return'],
@@ -317,10 +366,10 @@ function renderSampleTable(root,{caption,headers,rows,activeIndex}){
 export function mountWorkbench(root,id){
  const c=configs[id];if(!c)throw new Error('Unknown circuit');
  const section=el(root,'section',null,{class:'circuit-workbench'});
- el(section,'p','Simulation only. This is not a mains wiring or measurement guide.',{class:'lab-notice'});
+ el(section,'p',c.notice||'Simulation only. This is not a mains wiring or measurement guide.',{class:'lab-notice'});
  el(section,'p',c.objective);
  el(section,'p',c.tamil,{lang:'ta'});
- schematic(section,id);
+ if(!c.diagram)schematic(section,id);
  const form=el(section,'form',null,{class:'circuit-form'}),grid=el(form,'div',null,{class:'lab-fields'});
  const inputs=c.fields.map(([key,name,initial,min,max,step='any',choices])=>{
   const label=el(grid,'label',name);
@@ -352,6 +401,7 @@ export function mountWorkbench(root,id){
    const computed=c.calculate?.(values),calculated=c.values(values,computed);
    const dl=el(summary,'dl',null,{class:'circuit-metrics'});
    for(const [key,val] of calculated){const tile=el(dl,'div');el(tile,'dt',key);el(tile,'dd',val);}
+   if(c.diagram)c.diagram(graph,computed);
    if(c.trace)plot(graph,c.trace(values,computed));
    if(c.table)renderSampleTable(graph,c.table(values,computed));
   }catch(error){el(summary,'p',error.message,{role:'alert'});}

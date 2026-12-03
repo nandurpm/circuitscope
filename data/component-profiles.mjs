@@ -257,5 +257,51 @@ photo:photo('Cyfrowy_czujnik_zbli%C5%BCeniowy_z_efektem_Halla.jpg','AgataOst','C
  notes:[['Espressif documentation reuse terms','https://github.com/espressif/esp-dev-kits/blob/7f8b1c1334db243f284bcae0b4d46762dfbc4095/README.md#open-source-licensing']],
  supplement:{topic:'ESP32-S3 N16R8',en:'Espressif lists ESP32-S3-DevKitC-1-N16R8 with 16 MB flash, 8 MB PSRAM and a WROOM-1 module with an onboard PCB antenna. The DevKitC-1U-N16R8 ordering variant uses a WROOM-1U external antenna connector and lists the same memory sizes. Flash stores the program and data without power; PSRAM is volatile working memory. These are documented ordering variants, not a memory identification from the representative photograph.',ta:'Espressif பட்டியலின்படி ESP32-S3-DevKitC-1-N16R8 பலகையில் 16 MB ஃபிளாஷ், 8 MB PSRAM மற்றும் பலகை ஆண்டெனா உள்ள WROOM-1 மாட்யூல் உள்ளது. DevKitC-1U-N16R8 வகையில் அதே நினைவக அளவுகளுடன் வெளிப்புற ஆண்டெனா இணைப்பு உள்ளது. மின்சாரம் அணைந்த பிறகும் ஃபிளாஷ் தரவை வைத்திருக்கும்; PSRAM தற்காலிக நினைவகம். படத்தைப் பார்த்து மட்டும் நினைவக வகையை உறுதி செய்ய முடியாது.',ref:['Espressif: N16R8 ordering information','https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html#ordering-information']},
  photo:{url:'https://github.com/espressif/esp-dev-kits/blob/7f8b1c1334db243f284bcae0b4d46762dfbc4095/docs/_static/esp32-s3-devkitc-1/esp32-s3-devkitc-1-v1.1-isometric.png',credit:'Espressif Systems',license:['CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'],alt:'Representative ESP32-S3-DevKitC-1 v1.1 with a WROOM-1 module, two USB connectors and pin headers; memory option not identifiable',edits:'Converted to WebP; catalogue thumbnail resized. Memory suffix not confirmed by this photograph.'}
+},
+{
+ id:'vernier-caliper',topic:'Vernier Caliper',name:'Vernier caliper',category:5,sub:'Mechanical dimensional measurement',level:'Beginner',
+ aliases:['caliper','calliper','vernier scale','least count','outside diameter','inside diameter','depth measurement','வெர்னியர் காலிப்பர்','விட்டம் அளவிடுதல்'],
+ detail:'Measures external and internal dimensions, step height or depth with a main scale and a sliding vernier.',
+ tamil:'வெர்னியர் காலிப்பரில் ஒரு நிலையான முதன்மை அளவுகோலும் நகரும் வெர்னியர் அளவுகோலும் இருக்கும். கருவியின் தாடைகளால் வெளி அல்லது உள் விட்டத்தையும், பொருத்தமான மாதிரியில் ஆழக் கம்பியால் ஆழத்தையும் அளக்கலாம். வெர்னியர் பூஜ்யத்துக்கு இடப்புறம் உள்ள முழு மில்லிமீட்டரை முதலில் படிக்கவும். பிறகு ஒத்துவரும் வெர்னியர் கோட்டின் மதிப்பைச் சேர்க்கவும். எடுத்துக்காட்டாக, 16 mm + 0.15 mm = 16.15 mm.',
+ use:'Checking a tube’s outside diameter, a hole’s inside diameter, or the depth of a suitable recess.',
+ principle:'First read the main-scale value at or immediately before the vernier zero. Then add the value represented by the vernier graduation that aligns with a main-scale mark. In Mitutoyo’s 0.05 mm graduation example, 16 mm plus 0.15 mm gives 16.15 mm.',
+ identify:'The photo shows a mechanical caliper with fixed and sliding jaws and a vernier below the main scale. The two scales distinguish it from a dial or digital caliper. Read the graduation from the actual tool.',
+ choose:'Match the jaws or depth rod, measurement range, graduation and specified error to the part and tolerance. Confirm the jaws close cleanly to zero before practice.',
+ safety:'Use a clean stationary sample on a bench. Do not use a handheld caliper near moving or energized machinery or force the jaws.',
+ limits:'Graduation is not accuracy. Jaw tilt, burrs, excess pressure and reading the scale at an angle can change the result.',
+ related:['micrometer','feeler-gauge'],
+ ref:['Mitutoyo: Quick Guide to Precision Measuring Instruments, Calipers (D-34)','https://www.mitutoyo.com/webfoo/wp-content/uploads/D_section.pdf#page=34'],
+ notes:[['Try the virtual vernier reading exercise','/electro/#tools/simulations/vernier-caliper']],
+ photo:photo('Vernier_caliper_2016.jpg','Santeri Viinamäki','CC BY-SA 4.0','Mechanical caliper with opposing jaws, a straight main scale and a sliding vernier scale')
+},
+{
+ id:'micrometer',topic:'Micrometer',name:'Outside micrometer',category:5,sub:'Mechanical dimensional measurement',level:'Intermediate',
+ aliases:['outside micrometer','external micrometer','micrometer screw gauge','anvil','spindle','thimble','மைக்ரோமீட்டர்','திருகு அளவி'],
+ detail:'Measures an outside dimension between a fixed anvil and a spindle driven by a precision screw.',
+ tamil:'வெளிப்புற மைக்ரோமீட்டர், நிலையான அளவுமுகத்துக்கும் திருகால் நகரும் அளவுமுகத்துக்கும் இடையில் பொருளின் வெளி அளவை அளக்கிறது. 0.01 mm கோட்டு இடைவெளியுள்ள பயிற்சி எடுத்துக்காட்டில், நிலையான ஸ்லீவில் 7 mm, சுழலும் திம்பிளில் 0.37 mm எனப் படித்தால் மொத்தம் 7.37 mm. இந்த வாசிப்பு படத்திலுள்ள 50–75 mm கருவிக்கானது அல்ல.',
+ use:'Checking a pin’s outside diameter or the thickness of a rigid part when finer graduations are useful.',
+ principle:'A precision screw converts thimble rotation into spindle travel. In the linked standard-scale teaching example, the sleeve contributes 7 mm and the thimble contributes 0.37 mm, giving 7.37 mm. That example requires an instrument range that includes 7.37 mm, such as 0–25 mm.',
+ identify:'The photo is a VIS 50–75 mm outside micrometer. Look for the C-shaped frame, facing anvil and spindle, and the coaxial sleeve and thimble. The photograph is not the tool used in the 7.37 mm example.',
+ choose:'Select the applicable measurement range, graduation and specified maximum error. Use the manufacturer’s setting standard or zero-check procedure and its method for repeatable measuring force.',
+ safety:'Practice only on clean, stationary parts on a workbench. Keep fingers clear of the measuring faces and do not clamp or measure rotating parts.',
+ limits:'Graduation, accuracy and measurement range are different. Temperature, alignment, measuring force and dirt on the contact faces can matter.',
+ related:['vernier-caliper','feeler-gauge'],
+ ref:['Mitutoyo: Outside Micrometer manual, 0.01 mm scale reading','https://manual.mitutoyo.co.jp/download/pdf?id=19738&type=web'],
+ photo:photo('Outside_micrometer.jpg','Rrudzik','CC BY-SA 4.0','VIS 50–75 mm outside micrometer with a C-shaped frame, measuring faces and thimble')
+},
+{
+ id:'feeler-gauge',topic:'Feeler Gauge',name:'Metric feeler gauge',category:5,sub:'Mechanical dimensional measurement',level:'Beginner',
+ aliases:['feeler gage','thickness gauge','clearance gauge','blade gauge','gap gauge','ஃபீலர் கேஜ்','இடைவெளி அளவி'],
+ detail:'Uses thin blades of marked thickness to check or bracket an accessible gap.',
+ tamil:'ஃபீலர் கேஜில் தடிமன் குறிக்கப்பட்ட மெல்லிய உலோகத் தகடுகள் இருக்கும். 0.25 mm தகடு மெதுவாக நுழைந்து, அதே முறையில் 0.30 mm தகடு நுழையவில்லை என்றால், பெயரளவில் இடைவெளி 0.25 mm முதல் 0.30 mm-க்குக் குறைவாக இருக்கும். இது இடைவெளியின் சரியான மதிப்பு அல்ல; தகட்டின் தடிமன் சகிப்புத்தன்மையும் பொருத்தத்தை உணரும் முறையும் முடிவைப் பாதிக்கும்.',
+ use:'Checking a specified gap between accessible surfaces on a stationary setup.',
+ principle:'Compare the largest blade that fits gently with the next thicker blade that does not under the same conditions. If 0.25 mm fits and 0.30 mm does not, the nominal bracket is at least 0.25 mm and under 0.30 mm. This does not justify an exact midpoint reading.',
+ identify:'The photo shows a fan of pivoting metric steel leaves. Each marked value is the nominal thickness of that leaf, not a reading from a continuous scale.',
+ choose:'Check the needed blade thicknesses, thickness tolerance, blade shape and access. The linked Starrett model illustrates a separate metric leaf set; it is not the pictured gauge.',
+ safety:'Use only clean, stationary, isolated parts. Keep clear of sharp leaf edges and do not force a blade into a gap. Follow the equipment procedure rather than changing a clearance from this lesson.',
+ limits:'Fit depends on access, surface condition, blade tolerance and applied force. Dirt or a bent blade can invalidate the check.',
+ related:['vernier-caliper','micrometer'],
+ ref:['Starrett: 173MA metric thickness gauge (separate instrument example)','https://www.starrett.com/products/precision-measuring-tools/precision-hand-tools/fixed-gage-standards/thickness-or-feeler-gages/173MA'],
+ photo:photo('Metric_feeler_gauge.jpg','Mauro Cateb','CC BY-SA 4.0','Metric feeler gauge with fanned metal leaves bearing thickness markings')
 }
 ];

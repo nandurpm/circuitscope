@@ -160,3 +160,22 @@ export function schmittDemo({width}){
  }
  return {samples:schmittSamples,upper,lower,center,durationMs:schmittSamples.length-1,plain,filtered};
 }
+
+// Distances are integer hundredths of a millimetre; no rounded match decisions.
+const vernierCases=Object.freeze({
+ 0:[1615,5], // Mitutoyo's 16 mm + 3 × 0.05 mm example
+ 1:[2328,2],
+ 2:[1000,5],
+ 3:[4195,5]
+});
+export function vernierReading({example}){
+ if(!Number.isInteger(example)||!Object.hasOwn(vernierCases,example))throw new RangeError('Choose one of the four virtual examples.');
+ const [reading,leastCount]=vernierCases[example];
+ const whole=Math.floor(reading/100)*100;
+ const intervals=100/leastCount;
+ const spacing=100-leastCount;
+ const ticks=Array.from({length:intervals+1},(_,i)=>reading+i*spacing);
+ // At zero fine offset, the endpoint is a repeated zero alignment.
+ const match=ticks.findIndex((tick,i)=>i<intervals&&tick%100===0);
+ return {reading,whole,leastCount,intervals,ticks,match,alignment:ticks[match],fine:match*leastCount};
+}

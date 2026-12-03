@@ -1,0 +1,45 @@
+from os import environ
+from playwright.sync_api import expect, sync_playwright
+
+base = environ.get('CIRCUITSCOPE_TEST_URL', 'http://127.0.0.1:8824').rstrip('/')
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path=environ.get('CIRCUITSCOPE_TEST_CHROMIUM'), args=['--no-sandbox'])
+    page = browser.new_page(viewport={'width': 390, 'height': 850})
+    errors = []
+    page.on('pageerror', lambda exc: errors.append(str(exc)))
+    page.route('https://raw.githubusercontent.com/**', lambda route: route.abort())
+    page.goto(base + '/electro/#learn/lessons/multimeter')
+    detail = page.locator('#lab-detail')
+    take = detail.get_by_role('button', name='Take simulated reading')
+    readout = detail.locator('.lab-meter[role="status"]')
+    exercise, mode, jack, placement = (
+        detail.get_by_role('combobox', name=label, exact=True) for label in ('Exercise', 'Meter mode', 'Red jack', 'Probe placement')
+    )
+    orientation = detail.get_by_role('combobox', name='Probe orientation on the virtual cell', exact=True)
+    def select(m, j, loc):
+        mode.select_option(m)
+        jack.select_option(j)
+        placement.select_option(loc)
+    select('V⎓', 'V/Ω', 'Across the source')
+    take.click()
+    expect(readout).to_have_text('+1.50 V')
+    orientation.focus()
+    orientation.press('ArrowDown')
+    expect(readout).to_have_text('—')
+    take.click()
+    expect(readout).to_have_text('−1.50 V')
+    jack.select_option('Fused mA')
+    take.click()
+    expect(readout).to_have_text('Stop: short-circuit risk')
+    exercise.select_option('AC voltage')
+    expect(orientation).to_be_hidden()
+    select('V~', 'V/Ω', 'Across the source')
+    take.click()
+    expect(readout).to_have_text('6.00 V RMS')
+    exercise.select_option('DC voltage')
+    expect(orientation).to_have_value('Red on +, black on −')
+    expect(detail.locator('p[lang="ta"]').first).to_be_visible()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+    assert not errors, errors
+    browser.close()
+print('Virtual multimeter mobile, keyboard, status, signs and safety feedback passed.')

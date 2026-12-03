@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contactor Start/Stop Lab | CircuitScope</title>
+<meta name="description" content="An educational simulation of a contactor holding circuit, including what changes when control power returns.">
+<link rel="canonical" href="https://circuitscope.pages.dev/electro/contactor/">
+<link rel="icon" href="/favicon.ico"><script src="/theme.js?v=ist-edition-2"></script>
+<link rel="stylesheet" href="/style.css?v=component-nav-1"><link rel="stylesheet" href="contactor.css">
+<script type="module" src="lab.mjs"></script>
+</head>
+<body class="home">
+<a class="skip" href="#contactor-lab">Skip to contactor lab</a>
+<header class="shell top"><div class="header-signature">
+  <div class="signature-wordmark"><a href="/" aria-label="CircuitScope"><img src="/media/brand/circuitscope-logo.webp" width="560" height="149" alt="CircuitScope"></a></div>
+  <svg class="signature-circuit" viewBox="0 0 124 58" fill="none" aria-hidden="true" focusable="false">
+    <path class="signature-route" d="M3 29h12l10-13h12m-12 13 10 13h12m31-26h12l11 13h19M89 42l12-13" pathLength="100"/>
+    <g class="signature-part signature-resistor">
+      <path d="M37 16h5l4-6 6 12 6-12 6 12 5-6h9"/>
+    </g>
+    <g class="signature-part signature-capacitor">
+      <path d="M47 42h9m0-7v14m6-14v14m0-7h8"/>
+    </g>
+    <g class="signature-part signature-chip">
+      <rect x="72" y="35" width="17" height="14" rx="3"/>
+      <path d="M77 32v3m7-3v3m-7 14v3m7-3v3"/>
+    </g>
+    <circle class="signature-node" cx="120" cy="29" r="3"/>
+  </svg>
+</div><nav aria-label="Main"><a href="/#explore">Field guide</a><a href="/components/">Component Library</a><a href="/electro/">ELECTRO Lab</a><a href="https://www.instagram.com/circuitscope.tech/" rel="me">Instagram</a><a href="/#about">About</a></nav><span class="lang"><span lang="ta">தமிழ்</span> · English</span></header>
+<main class="shell holding" id="contactor-lab" tabindex="-1">
+<p class="eyebrow">ELECTRO LAB / INDUSTRIAL CONTROLS</p>
+<h1>Contactor Start/Stop Lab</h1>
+<p class="lead">See how an auxiliary contact keeps a coil energized, and predict what happens when control power returns.</p>
+<p lang="ta">துணைத் தொடர்பு எப்படிச் சுருளைத் தொடர்ந்து இயக்குகிறது? கட்டுப்பாட்டு மின்சாரம் திரும்பும்போது என்ன நடக்கும்? இந்தப் பயிற்சியில் பார்த்துத் தெரிந்துகொள்ளுங்கள்.</p>
+<p class="holding-note"><strong>Simulation only.</strong> This ideal logic model does not show field wiring, motor motion, or a safety-rated circuit. “Coil on” does not prove a real machine is safe or running.</p>
+<p lang="ta">இது தர்க்கத்தை விளக்கும் மாதிரி மட்டுமே. உண்மையான இணைப்பு அல்லது பாதுகாப்புச் சுற்றுக்கான வழிகாட்டி அல்ல.</p>
+<section id="experiment" aria-labelledby="experiment-title" hidden>
+<h2 id="experiment-title">Try it / <span lang="ta">முயன்று பாருங்கள்</span></h2>
+<p>Click once to press Start; click again to release it. That lets you simulate Start staying pressed while changing other inputs.</p>
+<p lang="ta">Start-ஐ அழுத்த ஒரு முறை கிளிக் செய்யுங்கள்; விட மறுபடியும் கிளிக் செய்யுங்கள். அழுத்திய நிலையிலேயே மற்ற உள்ளீடுகளை மாற்றிப் பார்க்கலாம்.</p>
+<div class="holding-grid">
+<div class="holding-card">
+<h3>Inputs / <span lang="ta">உள்ளீடுகள்</span></h3>
+<div class="holding-controls">
+<button type="button" data-input="power" aria-pressed="true">Control power <span lang="ta">கட்டுப்பாட்டு மின்சாரம்</span><b aria-hidden="true">On</b></button>
+<button type="button" data-input="start" aria-pressed="false">Hold Start <span lang="ta">Start-ஐ அழுத்திப் பிடி</span><b aria-hidden="true">Released</b></button>
+<button type="button" data-input="stop" aria-pressed="false">Hold Stop <span lang="ta">Stop-ஐ அழுத்திப் பிடி</span><b aria-hidden="true">Released</b></button>
+<button type="button" data-input="trip" aria-pressed="false">Simulate overload trip <span lang="ta">ஓவர்லோடு துண்டிப்பு</span><b aria-hidden="true">Normal</b></button>
+</div>
+<button type="button" id="holding-reset">Reset simulation / <span lang="ta">மீட்டமை</span></button>
+</div>
+<div class="holding-card">
+<h3>Output / <span lang="ta">வெளியீடு</span></h3>
+<dl class="holding-readout">
+<div><dt>Contactor coil <span lang="ta">கான்டாக்டர் சுருள்</span></dt><dd id="coil">Off · <span lang="ta">இயங்கவில்லை</span></dd></div>
+<div><dt>Holding contact <span lang="ta">பிடிப்புத் தொடர்பு</span></dt><dd id="aux">Open · <span lang="ta">திறந்துள்ளது</span></dd></div>
+</dl>
+<p id="holding-status" role="status"></p>
+<h4>Recent actions / <span lang="ta">சமீப நிகழ்வுகள்</span></h4>
+<ol id="events" class="holding-events"></ol>
+</div>
+</div>
+</section>
+<noscript><p>The controls require JavaScript; the scenarios below still explain the results.</p></noscript>
+<section aria-labelledby="challenge">
+<h2 id="challenge">Predict, then check / <span lang="ta">கணித்து சரிபாருங்கள்</span></h2>
+<details><summary>1. Press Start and release it. What holds the coil on? <span lang="ta">Start-ஐ விட்டதும் சுருள் ஏன் தொடர்ந்து இயங்குகிறது?</span></summary><p>The coil closes its own normally open auxiliary contact. With power available and neither Stop nor overload interrupting it, this contact maintains the coil’s state after Start is released.</p><p lang="ta">சுருள் இயங்கும்போது அதன் துணைத் தொடர்பு மூடுகிறது. மின்சாரம் இருக்கும்போது Stop அல்லது ஓவர்லோடு குறுக்கிடாவிட்டால், Start-ஐ விட்ட பின்னரும் அந்தத் தொடர்பு சுருளை இயக்கத்தில் வைத்திருக்கும்.</p></details>
+<details><summary>2. Press Stop or simulate an overload. What changes? <span lang="ta">Stop அல்லது ஓவர்லோடு ஏற்பட்டால் என்ன மாறும்?</span></summary><p>Either condition de-energizes the coil and opens the holding contact. If Start is released, clearing the interruption alone does not turn the coil back on.</p><p lang="ta">இரண்டில் எது ஏற்பட்டாலும் சுருள் அணைந்து பிடிப்புத் தொடர்பு திறக்கும். Start விடப்பட்டிருந்தால், தடையை நீக்குவது மட்டும் சுருளை மீண்டும் இயக்காது.</p></details>
+<details><summary>3. Restore power with Start released, then repeat with Start held. <span lang="ta">Start விட்ட நிலையிலும் அழுத்திய நிலையிலும் மின்சாரத்தைத் திரும்பக் கொடுத்துப் பாருங்கள்.</span></summary><p>Power loss opens the holding contact. On restoration, the coil stays off with Start released. With Start still held, this simple model can energize again if Stop and overload allow it. Holding logic does not guarantee a fresh Start press.</p><p lang="ta">மின்சாரம் போனால் பிடிப்புத் தொடர்பு திறக்கும். Start விடப்பட்டிருந்தால் மின்சாரம் வந்தாலும் சுருள் இயங்காது. Start இன்னும் அழுத்தப்பட்டு, Stop அல்லது ஓவர்லோடு தடுக்கவில்லை என்றால், இந்த மாதிரியில் சுருள் மீண்டும் இயங்கலாம்.</p></details>
+</section>
+<section aria-labelledby="references">
+<h2 id="references">Parts and reference / <span lang="ta">கூறுகளும் ஆதாரமும்</span></h2>
+<p>See the photographed <a href="/components/contactor/">contactor</a> and <a href="/components/push-button/">momentary push button</a> profiles. The holding-contact concept appears in <a href="https://cache.industry.siemens.com/dl/files/423/6005423/att_39911/v1/52346801.pdf?download=true#page=3">Siemens 3TF46/47 operating instructions, Figure A</a>. Actual equipment varies; this exercise models logic only.</p>
+</section>
+</main>
+<footer class="shell footer"><p><a href="/electro/">Back to ELECTRO Lab</a></p></footer>
+</body>
+</html>

@@ -1,0 +1,20 @@
+.holding{max-width:70rem;padding-block:2rem 4rem}
+.holding h1{font-size:clamp(2rem,6vw,4.6rem);max-width:17ch;margin:.16em 0}
+.holding>p:not(.eyebrow),.holding section>p{max-width:70ch}
+.holding>section{border-top:1px solid var(--line);margin-top:2rem}
+.holding-note{border-inline-start:.28rem solid var(--accent);padding:.7rem 1rem;background:var(--surface)}
+.holding-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem}
+.holding-card,.holding details{border:1px solid var(--line);background:var(--surface);border-radius:.75rem;padding:.85rem 1rem;min-width:0}
+.holding-card h3{margin-top:0}
+.holding-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.55rem;margin-block:.75rem}
+.holding button{min-height:44px;padding:.55rem .65rem;text-align:left;border:1px solid var(--line);border-radius:.5rem;background:var(--surface);color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}
+.holding button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
+.holding button:focus-visible,.holding summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.holding-controls button>span,.holding-readout dt span{display:block;font-size:.87em}
+.holding-controls b{display:block;margin-top:.25rem;font-size:.88em}
+.holding-readout{display:grid;gap:.4rem}
+.holding-readout>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.35rem;border-bottom:1px solid var(--line);padding-block:.5rem}
+.holding-readout dd{margin:0;font-weight:750}
+.holding-events{padding-inline-start:1.35rem;font-size:.9rem}
+.holding details{margin:.5rem 0}
+.holding summary{cursor:pointer;font-weight:700}

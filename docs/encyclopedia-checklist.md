@@ -25,7 +25,8 @@ The deployed site is not modified by this branch. Base: fd9bf1c. Cloudflare Page
 - [ ] Audit existing ELECTRO Lab features and add checked calculators, virtual instruments and a properly modelled circuit simulator without breaking the current lab.
 - [x] Ship the first PCB identification exercise with a real board, six hotspots, bilingual observations and a three-question check.
 - [x] Add an introductory PCB solder-inspection lesson with two visible defects and a metal jumper look-alike and a separate scored observation check.
-- [ ] Add industrial training experiments and further PCB inspection cases.
+- [x] Add the first industrial training simulation: a bilingual contactor Start/Stop holding circuit, including held-Start behavior at power return.
+- [ ] Add further industrial training experiments and PCB inspection cases.
 - [ ] Review representative content across all categories, accessibility and performance; measure Lighthouse if available.
 - [ ] Assemble review PR, obtain production approval, test the resulting Cloudflare deployment.
 

@@ -20,6 +20,9 @@ The deployed site is not modified by this branch. Base: fd9bf1c. Cloudflare Page
 - [x] Add sourced bilingual pages for the 555 timer and Schmitt-trigger inverter, and compare them with a crystal oscillator (33 profiles).
 - [x] Add a guided Schmitt experiment comparing a single switching threshold with two hysteresis thresholds.
 - [x] Add a seventh workbench simulation comparing raw bridge pulses with ideal capacitor smoothing and calculated peak-to-peak ripple.
+- [x] Add a Lab exercise on Hall sensor magnetic hysteresis, with separate operate/release thresholds and a bilingual worked sequence.
+- [x] Track exact indexed category slots separately from unique component profiles, with the extra ESP32-S3 requirement reported separately.
+- [x] Add photographed inductive proximity, magnetic reed and Hall-effect sensor profiles, cross-listing Hall under Electronics and Sensors without duplicate pages.
 - [ ] Remaining component profiles, linked references, coverage review and additional categories. Keep separate counts for inventory slots, completed profiles and verified images. Expand to additional photo angles as suitable licenses permit.
 - [ ] Expand photo viewer to multi-image galleries and swipe navigation when profiles have multiple approved images.
 - [ ] Expand predefined comparisons, ratings, symbols, diagrams, vetted links to existing CircuitScope videos and worked examples.
@@ -36,3 +39,5 @@ The deployed site is not modified by this branch. Base: fd9bf1c. Cloudflare Page
 A profile is not published until its real photo subject, rights, caption, Tamil text and primary technical source are checked. Do not confuse a representative example with an exact manufacturer part number. Only link verified CircuitScope videos. Label educational circuit examples; do not provide live-work or safety-bypass steps. Manufacturer specs are model-specific.
 
 Regenerate the website output with `node scripts/build-component-library.mjs`. The generated HTML is checked in because production has no build step.
+
+For inventory coverage, run `node scripts/report-component-coverage.mjs` (or add `--json`). A shared topic can count in two category slots while keeping one canonical profile. This is a coverage report, not a substitute for the source, photograph, and browser checks.

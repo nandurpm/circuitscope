@@ -9,15 +9,32 @@ with sync_playwright() as p:
   page=b.new_page(viewport={'width':1440,'height':1050})
   bad=[]
   page.on('pageerror',lambda ex:bad.append(str(ex)))
-  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(36)
+  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(39)
   if out: page.screenshot(path=out/'component-library-desktop.png')
   page.locator('#query').fill('fixed resistor');expect(page.locator('.component-card:visible')).to_have_count(1)
   page.locator('#query').fill('RCD');expect(page.locator('.component-card:visible')).to_have_count(2)
-  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(36)
+  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(39)
   page.locator('#category').select_option('3');expect(page.locator('.component-card:visible')).to_have_count(3)
   page.locator('#subcategory').select_option('Residual-current protection');expect(page.locator('.component-card:visible')).to_have_count(2)
   page.locator('#level').select_option('Beginner');expect(page.locator('#results')).to_contain_text('No matching')
   page.get_by_role('button',name='Reset filters').click()
+  page.locator('#category').select_option('2')
+  assert not page.locator('#subcategory option[value="Proximity and magnetic sensing"]').evaluate('el => el.hidden')
+  page.locator('#subcategory').select_option('Proximity and magnetic sensing')
+  expect(page.locator('.component-card:visible')).to_have_count(1)
+  expect(page.locator('.component-card:visible')).to_have_attribute('data-id','hall-effect-sensor')
+  page.locator('#category').select_option('8')
+  assert not page.locator('#subcategory option[value="Proximity and magnetic sensing"]').evaluate('el => el.hidden')
+  page.locator('#subcategory').select_option('Proximity and magnetic sensing')
+  expect(page.locator('.component-card:visible')).to_have_count(3)
+  assert set(page.locator('.component-card:visible').evaluate_all('cards=>cards.map(x=>x.dataset.id)')) == {'hall-effect-sensor','reed-switch','inductive-proximity-sensor'}
+  page.locator('#query').fill('ஹால் விளைவு')
+  expect(page.locator('.component-card:visible')).to_have_count(1)
+  expect(page.locator('.component-card:visible')).to_have_attribute('data-id','hall-effect-sensor')
+  page.get_by_role('link',name='Hall-effect sensor',exact=True).click()
+  assert page.url.endswith('/components/hall-effect-sensor/')
+  expect(page.locator('link[rel="canonical"]')).to_have_attribute('href','https://circuitscope.pages.dev/components/hall-effect-sensor/')
+  page.goto(base+'/components/')
   page.locator('#layout').select_option('list');expect(page.locator('#component-grid')).to_have_class('component-grid list-view')
   page.get_by_role('button',name='Bookmark Resistor').click()
   page.reload();page.locator('#saved-only').check();expect(page.locator('.component-card:visible')).to_have_count(1)
@@ -43,6 +60,7 @@ with sync_playwright() as p:
       ('BJT vs MOSFET vs regulator',['bjt','mosfet','voltage-regulator']),
       ('Diode vs Zener',['diode','zener-diode']),
       ('PN diode vs Schottky vs Zener',['diode','schottky-diode','zener-diode']),
+      ('Inductive vs reed vs Hall-effect',['inductive-proximity-sensor','reed-switch','hall-effect-sensor']),
       ('LDR vs NTC vs potentiometer',['ldr','ntc-thermistor','potentiometer']),
       ('Toggle vs push button vs contactor',['toggle-switch','push-button','contactor']),
       ('DMM vs clamp meter vs oscilloscope',['digital-multimeter','clamp-meter','oscilloscope']),
@@ -71,10 +89,11 @@ with sync_playwright() as p:
       ('capacitor','RC charging and discharging','rc-step'),
       ('bridge-rectifier','Full-wave bridge rectifier','bridge-rectifier'),
       ('push-button','Switch bounce and debounce','switch-debounce'),
+      ('reed-switch','Switch bounce and debounce (generic contact model)','switch-debounce'),
   ]:
     page.goto(base+'/components/'+topic+'/')
     page.get_by_role('link',name=label,exact=True).click()
-    expect(page.locator('#detail-title')).to_have_text(label)
+    expect(page.locator('#detail-title')).to_have_text(label.replace(' (generic contact model)',''))
     expect(page.locator('.circuit-metrics')).to_be_visible()
     assert page.url.endswith('#tools/simulations/'+simulation)
   page.goto(base+'/components/digital-multimeter/')
@@ -91,7 +110,7 @@ with sync_playwright() as p:
   assert not bad,bad
   nojs=b.new_page(java_script_enabled=False)
   nojs.goto(base+'/components/')
-  expect(nojs.locator('.component-card:visible')).to_have_count(36)
+  expect(nojs.locator('.component-card:visible')).to_have_count(39)
   assert nojs.get_by_role('link',name='Resistor',exact=True).is_visible()
   b.close()
-print('Browser QA passed: 6 widths, 5 routes, 36 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')
+print('Browser QA passed: 6 widths, 5 routes, 39 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')

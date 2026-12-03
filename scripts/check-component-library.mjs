@@ -22,7 +22,9 @@ const index=get('public/components/index.html');
 const sitemap=get('public/sitemap.xml');
 for(const r of rows){
  assert.match(r.id,/^[a-z][a-z0-9-]*$/);
- assert.ok(inventory.categories.find(c=>c.id===r.category).topics.includes(r.topic),r.topic);
+ const memberships=[r.category,...(r.additionalCategories??[])];
+ assert.equal(new Set(memberships).size,memberships.length,r.id);
+ for(const category of memberships)assert.ok(inventory.categories.find(c=>c.id===category)?.topics.includes(r.topic),r.topic+' category '+category);
  assert.match(r.tamil,/\p{Script=Tamil}/u);
  assert.match(r.ref[1],/^https:\/\//);
  assert.match(r.photo.url,/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
@@ -47,7 +49,7 @@ for(const r of rows){
   found.add(id);
  }
 }
-assert.deepEqual([...found].sort(),['bridge-rectifier','half-wave-rectifier','loaded-divider','rc-step','schmitt-hysteresis','switch-debounce']);
+assert.deepEqual([...found].sort(),['bridge-rectifier','half-wave-rectifier','hall-hysteresis','loaded-divider','rc-step','schmitt-hysteresis','switch-debounce']);
 for (const [id,creator,license] of [['digital-multimeter','Whiteknight','CC BY-SA 4.0'],['clamp-meter','Shriram','CC BY-SA 3.0'],['oscilloscope','Draconichiaro','CC BY-SA 4.0']]) {
  const photo=rows.find(r=>r.id===id).photo;
  assert.deepEqual([photo.credit,photo.license[0]],[creator,license]);
@@ -65,4 +67,15 @@ for(const [id,credit,license] of [['schottky-diode','Steffen Maisch','Public dom
  assert.deepEqual([photo.credit,photo.license[0]],[credit,license]);
 }
 assert.match(index,/data-compare-preset="diode schottky-diode zener-diode"/);
+const hall=rows.find(r=>r.id==='hall-effect-sensor');
+assert.deepEqual([hall.category,...hall.additionalCategories],[2,8]);
+assert.equal((index.match(/data-id="hall-effect-sensor"/g)??[]).length,1);
+assert.equal((sitemap.match(/\/components\/hall-effect-sensor\/<\/loc>/g)??[]).length,1);
+assert.match(get('public/components/hall-effect-sensor/index.html'),/Electronics? Components \/ Sensors and Detection Devices/);
+assert.match(index,/data-category="2" data-additional-categories="8"/);
+assert.match(index,/data-compare-preset="inductive-proximity-sensor reed-switch hall-effect-sensor"/);
+for(const [id,credit,license] of [['inductive-proximity-sensor','Ekbsensor','CC BY-SA 4.0'],['reed-switch','Bidgee','CC BY 3.0'],['hall-effect-sensor','AgataOst','CC BY-SA 4.0']]){
+ const {photo}=rows.find(r=>r.id===id);
+ assert.deepEqual([photo.credit,photo.license[0]],[credit,license]);
+}
 console.log(`Component Library verified: 360 inventory slots, ${rows.length} live-ready profiles, matching real photo attribution and routes.`);

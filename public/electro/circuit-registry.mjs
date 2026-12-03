@@ -5,6 +5,7 @@ const entries=[
  {id:'bridge-rectifier',title:'Full-wave bridge rectifier',description:'Compare AC input and rectified output on a virtual oscilloscope.',keywords:'rectifier bridge source AC DC diode oscilloscope அலைவடிவம் திருத்தி'},
  {id:'bridge-smoothing',title:'Bridge rectifier smoothing',description:'Compare raw rectifier pulses with the ripple left by a filter capacitor.',keywords:'bridge rectifier smoothing reservoir filter capacitor ripple full wave மின்தேக்கி சிற்றலை'},
  {id:'schmitt-hysteresis',title:'Schmitt trigger and hysteresis',description:'Compare a noisy signal through one threshold and through two.',keywords:'Schmitt trigger comparator hysteresis HC14 noise logic inverter Tamil ஷ்மிட் வரம்பு இரைச்சல்'},
+ {id:'hall-hysteresis',title:'Hall sensor magnetic hysteresis',description:'Find out why the same magnetic field can give two detection states.',keywords:'Hall sensor Hall effect magnetic field hysteresis operate release Hall switch Tamil ஹால் விளைவு காந்தப்புலம்'},
  {id:'switch-debounce',title:'Switch bounce and debounce',description:'See why a push button may register extra transitions and how a stable-time filter removes them.',keywords:'switch button contact bounce digital input debounce logic பொத்தான் சுவிட்ச் மின்னணு'}
 ];
 export const workbenchEntries=entries.map(e=>({...e,type:'simulation',group:'Simulations'}));

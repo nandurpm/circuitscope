@@ -10,6 +10,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'
 const a = (url,label) => '<a href="'+esc(url)+'">'+esc(label)+'</a>';
 const path = id => '/components/'+(id?id+'/':'');
 const name = row => row.name ?? row.topic;
+const memberships = row => [row.category,...(row.additionalCategories??[])];
 const image = (row, card) => '<img src="'+path()+'photos/'+row.id+(card?'-card':'')+'.webp" alt="'+esc(row.photo.alt)+'"'+(card?' loading="lazy" decoding="async"':'')+'>';
 const home = read('public/index.html');
 const header = home.match(/<header class="shell top">[\s\S]*?<\/header>/)?.[0].replace('<h1 class="signature-wordmark">','<div class="signature-wordmark">').replace('</h1>','</div>').replace(/href="#/g, 'href="/#').replace(/<a href="\/components\/"[^>]*>Component Library<\/a>/,'').replace('<a href="/electro/">','<a href="/components/">Component Library</a><a href="/electro/">');
@@ -23,7 +24,7 @@ const shell = (id,title,desc,body,js='',og='/media/social-preview.png') => `<!do
 ${js}</head><body class="home component-library"><a class="skip" href="#library-content">Skip to content</a>${header}
 <main class="shell encyclopedia" id="library-content" tabindex="-1">${body}</main>
 <footer class="shell footer"><p>Real components. Tamil and English explanations.</p><nav aria-label="Related sections">${a('/','CircuitScope')} · ${a('/electro/','ELECTRO Lab')}</nav></footer></body></html>`;
-const card = row => `<article class="component-card" data-id="${row.id}" data-name="${esc(name(row))}" data-terms="${esc([row.topic,name(row),row.detail,row.use,...row.aliases,row.tamil].join(' '))}" data-category="${row.category}" data-level="${row.level}" data-sub="${esc(row.sub)}">
+const card = row => `<article class="component-card" data-id="${row.id}" data-name="${esc(name(row))}" data-terms="${esc([row.topic,name(row),row.detail,row.use,...row.aliases,row.tamil].join(' '))}" data-category="${row.category}"${row.additionalCategories?.length?' data-additional-categories="'+esc(row.additionalCategories.join(' '))+'"':''} data-level="${row.level}" data-sub="${esc(row.sub)}">
 <div class="card-photo">${image(row,true)}</div><div class="card-copy">
 <p class="label">${esc(row.sub)} · ${row.level}</p><h3>${a(path(row.id),name(row))}</h3><p>${esc(row.detail)}</p><p class="card-use">${esc(row.use)}</p>
 <div class="card-actions" hidden><button type="button" data-save aria-pressed="false" aria-label="Bookmark ${esc(name(row))}">Save</button><label><input type="checkbox" data-compare> Compare <span class="sr-only">${esc(name(row))}</span></label></div></div></article>`;
@@ -32,6 +33,8 @@ const labLinks = {
  'schmitt-trigger':[['Schmitt trigger and hysteresis','schmitt-hysteresis'],['Contrast with time-based switch debounce','switch-debounce']],
  'toggle-switch':[['Switch bounce and debounce','switch-debounce']],
  'push-button':[['Switch bounce and debounce','switch-debounce']],
+ 'hall-effect-sensor':[['Explore magnetic hysteresis','hall-hysteresis']],
+ 'reed-switch':[['Switch bounce and debounce (generic contact model)','switch-debounce']],
  'digital-multimeter':[['Virtual multimeter','/electro/#learn/lessons/multimeter']],
  oscilloscope:[['RC charging and discharging','rc-step'],['Half-wave rectifier','half-wave-rectifier'],['Full-wave bridge rectifier','bridge-rectifier']],
  resistor:[['Loaded voltage divider','loaded-divider'],['RC charging and discharging','rc-step']],
@@ -51,7 +54,7 @@ const labSection = id => labLinks[id]
  : '';
 const option = (value,label=value) => '<option value="'+esc(value)+'">'+esc(label)+'</option>';
 rows.sort((a,b)=>name(a).localeCompare(name(b),'en'));
-const groups = [...new Set(rows.map(x=>x.category))].sort((a,b)=>a-b);
+const groups = [...new Set(rows.flatMap(memberships))].sort((a,b)=>a-b);
 const subs = [...new Set(rows.map(x=>x.sub))].sort();
 write('public/components/index.html',shell('', 'Electrical & Electronics Encyclopedia', 'Identify real electrical and electronic components with credited photos, Tamil and English explanations, and a comparison tool.', `
 <nav class="crumb" aria-label="Breadcrumb">${a('/','Home')} / <span aria-current="page">Component Library</span></nav>
@@ -67,19 +70,19 @@ write('public/components/index.html',shell('', 'Electrical & Electronics Encyclo
 <label class="saved-only"><input id="saved-only" type="checkbox"> Bookmarked only</label><button type="reset">Reset filters</button>
 </form>
 <div class="catalog-status"><p id="results" role="status"></p><p id="bookmark-status" role="status"></p></div>
-<div id="compare-controls" class="compare-controls" hidden><button id="compare-open" type="button" disabled>Compare (0/3)</button><button type="button" data-compare-preset="rccb rcbo">RCCB vs RCBO</button><button type="button" data-compare-preset="inductor transformer">Inductor vs Transformer</button><button type="button" data-compare-preset="bjt mosfet voltage-regulator">BJT vs MOSFET vs regulator</button><button type="button" data-compare-preset="diode zener-diode">Diode vs Zener</button><button type="button" data-compare-preset="ldr ntc-thermistor potentiometer">LDR vs NTC vs potentiometer</button><button type="button" data-compare-preset="toggle-switch push-button contactor">Toggle vs push button vs contactor</button><button type="button" data-compare-preset="digital-multimeter clamp-meter oscilloscope">DMM vs clamp meter vs oscilloscope</button><button type="button" data-compare-preset="timer-555 schmitt-trigger crystal-oscillator">555 vs Schmitt trigger vs crystal oscillator</button><button type="button" data-compare-preset="mcb rccb rcbo">MCB vs RCCB vs RCBO</button><button type="button" data-compare-preset="diode schottky-diode zener-diode">PN diode vs Schottky vs Zener</button><button id="compare-reset" type="button" disabled>Clear comparison</button><p id="compare-status" role="status"></p></div>
+<div id="compare-controls" class="compare-controls" hidden><button id="compare-open" type="button" disabled>Compare (0/3)</button><button type="button" data-compare-preset="rccb rcbo">RCCB vs RCBO</button><button type="button" data-compare-preset="inductor transformer">Inductor vs Transformer</button><button type="button" data-compare-preset="bjt mosfet voltage-regulator">BJT vs MOSFET vs regulator</button><button type="button" data-compare-preset="diode zener-diode">Diode vs Zener</button><button type="button" data-compare-preset="ldr ntc-thermistor potentiometer">LDR vs NTC vs potentiometer</button><button type="button" data-compare-preset="toggle-switch push-button contactor">Toggle vs push button vs contactor</button><button type="button" data-compare-preset="digital-multimeter clamp-meter oscilloscope">DMM vs clamp meter vs oscilloscope</button><button type="button" data-compare-preset="timer-555 schmitt-trigger crystal-oscillator">555 vs Schmitt trigger vs crystal oscillator</button><button type="button" data-compare-preset="mcb rccb rcbo">MCB vs RCCB vs RCBO</button><button type="button" data-compare-preset="diode schottky-diode zener-diode">PN diode vs Schottky vs Zener</button><button type="button" data-compare-preset="inductive-proximity-sensor reed-switch hall-effect-sensor">Inductive vs reed vs Hall-effect</button><button id="compare-reset" type="button" disabled>Clear comparison</button><p id="compare-status" role="status"></p></div>
 <div class="component-grid" id="component-grid">${rows.map(card).join('\n')}</div>
 <section id="recent-section" hidden><h2>Recently viewed</h2><ul id="recent-list"></ul></section>
 </section>
 <p class="coverage-note">This edition covers the published topics above. Other inventory topics are being researched and are not shown as finished pages.</p>
 <dialog id="compare-dialog" aria-labelledby="compare-title"><div class="player-head"><h2 id="compare-title">Component comparison</h2><form method="dialog"><button aria-label="Close comparison">×</button></form></div><div id="compare-content" class="table-scroll" tabindex="0" role="region" aria-label="Scrollable comparison table"></div></dialog>
-<script id="compare-data" type="application/json">${JSON.stringify(rows.map(row=>({id:row.id,name:name(row),detail:row.detail,use:row.use,identify:row.identify,choose:row.choose,limits:row.limits,photo:row.photo.alt}))).replaceAll('<','\\u003c')}</script>`, '<script type="module" src="/components/catalog.mjs"></script>'));
+<script id="compare-data" type="application/json">${JSON.stringify(rows.map(row=>({id:row.id,name:name(row),detail:row.detail,use:row.use,identify:row.identify,choose:row.choose,limits:row.limits,photo:row.photo.alt}))).replaceAll('<','\\u003c')}</script>`, '<script type="module" src="/components/catalog.mjs?v=category-membership-1"></script>'));
 const lookup = new Map(rows.map(x=>[x.id,x]));
 for (const row of rows) {
  write('public/components/'+row.id+'/index.html',shell(row.id,name(row),row.detail,`
 <nav class="crumb" aria-label="Breadcrumb">${a('/','Home')} / ${a(path(),'Component Library')} / <span aria-current="page">${esc(row.topic)}</span></nav>
 <article data-component-id="${row.id}" data-component-name="${esc(name(row))}">
-<div class="detail-hero"><div><p class="eyebrow">${esc(categories.get(row.category))} · ${row.level}</p><h1>${esc(name(row))}</h1><p class="lead">${esc(row.detail)}</p><p lang="ta">${esc(row.tamil)}</p><p class="detail-use"><strong>Typical use:</strong> ${esc(row.use)}</p></div>
+<div class="detail-hero"><div><p class="eyebrow">${esc(memberships(row).map(id=>categories.get(id)).join(' / '))} · ${row.level}</p><h1>${esc(name(row))}</h1><p class="lead">${esc(row.detail)}</p><p lang="ta">${esc(row.tamil)}</p><p class="detail-use"><strong>Typical use:</strong> ${esc(row.use)}</p></div>
 <figure><a id="photo-open" class="detail-photo" href="${path()}photos/${row.id}.webp" aria-label="Enlarge photograph: ${esc(name(row))}">${image(row,false)}</a><figcaption>Real photograph · ${esc(row.photo.credit)} · ${a(row.photo.url,'Original')} · ${a(row.photo.license[1],row.photo.license[0])} · ${esc(row.photo.edits)}</figcaption></figure></div>
 <div class="detail-sections"><section><h2>Identify it</h2><p>${esc(row.identify)}</p>${row.symbol?`<figure class="symbol"><svg viewBox="0 0 120 56" role="img" aria-label="Schematic symbol for ${esc(row.topic)}" fill="none" stroke="currentColor" stroke-width="2.5">${row.symbol}</svg><figcaption>Illustrated schematic symbol</figcaption></figure>`:''}</section>
 <section><h2>How it works</h2><p>${esc(row.principle)}</p><details><summary>Selection checks and limitations</summary><p>${esc(row.choose)}</p><p>${esc(row.limits)}</p></details></section>

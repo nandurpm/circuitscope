@@ -9,13 +9,14 @@ const record = new Map(JSON.parse($('compare-data').textContent).map(row=>[row.i
 const norm = s => s.toLocaleLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim();
 const create = (tag,text) => Object.assign(document.createElement(tag),text === undefined ? {} : {textContent:text});
 const anchor = (row) => Object.assign(create('a',row.name),{href:'/components/'+row.id+'/'});
+const inCategory = (card,category) => card.dataset.category===category || (card.dataset.additionalCategories??'').split(' ').includes(category);
 function update() {
   const terms = norm($('query').value).split(' ').filter(Boolean);
   const category = $('category').value, sub = $('subcategory').value, level = $('level').value;
   let count = 0;
   for (const card of cards) {
-    const {id,terms:words,category:group,sub:part,level:difficulty} = card.dataset;
-    card.hidden = !terms.every(t=>norm(words).includes(t)) || (category && group !== category) || (sub && part !== sub) || (level && difficulty !== level) || ($('saved-only').checked && !bookmarks.has(id));
+    const {id,terms:words,sub:part,level:difficulty} = card.dataset;
+    card.hidden = !terms.every(t=>norm(words).includes(t)) || (category && !inCategory(card,category)) || (sub && part !== sub) || (level && difficulty !== level) || ($('saved-only').checked && !bookmarks.has(id));
     count += Number(!card.hidden);
   }
   grid.classList.toggle('list-view',$('layout').value === 'list');
@@ -69,7 +70,7 @@ controls.addEventListener('input',e=>{
   if(e.target.id==='category'){
     const category=e.target.value;
     $('subcategory').value='';
-    for(const opt of $('subcategory').options) opt.hidden=!!(opt.value && category && !cards.some(c=>c.dataset.category===category&&c.dataset.sub===opt.value));
+    for(const opt of $('subcategory').options) opt.hidden=!!(opt.value && category && !cards.some(c=>inCategory(c,category)&&c.dataset.sub===opt.value));
   }
   update();
 });

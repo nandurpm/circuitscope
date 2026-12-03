@@ -9,11 +9,11 @@ with sync_playwright() as p:
   page=b.new_page(viewport={'width':1440,'height':1050})
   bad=[]
   page.on('pageerror',lambda ex:bad.append(str(ex)))
-  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(39)
+  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(41)
   if out: page.screenshot(path=out/'component-library-desktop.png')
   page.locator('#query').fill('fixed resistor');expect(page.locator('.component-card:visible')).to_have_count(1)
   page.locator('#query').fill('RCD');expect(page.locator('.component-card:visible')).to_have_count(2)
-  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(39)
+  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(41)
   page.locator('#category').select_option('3');expect(page.locator('.component-card:visible')).to_have_count(3)
   page.locator('#subcategory').select_option('Residual-current protection');expect(page.locator('.component-card:visible')).to_have_count(2)
   page.locator('#level').select_option('Beginner');expect(page.locator('#results')).to_contain_text('No matching')
@@ -34,6 +34,20 @@ with sync_playwright() as p:
   page.get_by_role('link',name='Hall-effect sensor',exact=True).click()
   assert page.url.endswith('/components/hall-effect-sensor/')
   expect(page.locator('link[rel="canonical"]')).to_have_attribute('href','https://circuitscope.pages.dev/components/hall-effect-sensor/')
+  page.goto(base+'/components/')
+  page.locator('#category').select_option('13')
+  page.locator('#subcategory').select_option('Microcontroller development boards')
+  expect(page.locator('.component-card:visible')).to_have_count(2)
+  page.locator('#query').fill('ESP32-S3 N16R8')
+  expect(page.locator('.component-card:visible')).to_have_attribute('data-id','esp32')
+  page.locator('#query').fill('ஈஎஸ்பி32')
+  expect(page.locator('.component-card:visible')).to_have_attribute('data-id','esp32')
+  page.get_by_role('link',name='ESP32 development boards',exact=True).click()
+  expect(page.locator('[data-inventory-supplement="ESP32-S3 N16R8"]')).to_contain_text('16 MB flash, 8 MB PSRAM')
+  expect(page.locator('[data-inventory-supplement] p[lang="ta"]')).to_be_visible()
+  page.get_by_role('link',name='Learn how an ideal ADC counts voltage',exact=True).click()
+  assert page.url.endswith('#tools/simulations/adc-quantization')
+  expect(page.locator('.circuit-metrics')).to_be_visible()
   page.goto(base+'/components/')
   page.locator('#layout').select_option('list');expect(page.locator('#component-grid')).to_have_class('component-grid list-view')
   page.get_by_role('button',name='Bookmark Resistor').click()
@@ -56,6 +70,7 @@ with sync_playwright() as p:
     expect(page.locator('.component-card:visible')).to_have_attribute('data-id',topic)
   page.get_by_role('button',name='Reset filters').click()
   for label, ids_expected in [
+      ('Arduino UNO R3 vs ESP32',['arduino-uno','esp32']),
       ('Inductor vs Transformer',['inductor','transformer']),
       ('BJT vs MOSFET vs regulator',['bjt','mosfet','voltage-regulator']),
       ('Diode vs Zener',['diode','zener-diode']),
@@ -110,7 +125,7 @@ with sync_playwright() as p:
   assert not bad,bad
   nojs=b.new_page(java_script_enabled=False)
   nojs.goto(base+'/components/')
-  expect(nojs.locator('.component-card:visible')).to_have_count(39)
+  expect(nojs.locator('.component-card:visible')).to_have_count(41)
   assert nojs.get_by_role('link',name='Resistor',exact=True).is_visible()
   b.close()
-print('Browser QA passed: 6 widths, 5 routes, 39 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')
+print('Browser QA passed: 6 widths, 5 routes, 41 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')

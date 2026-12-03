@@ -23,6 +23,8 @@ The deployed site is not modified by this branch. Base: fd9bf1c. Cloudflare Page
 - [x] Add a Lab exercise on Hall sensor magnetic hysteresis, with separate operate/release thresholds and a bilingual worked sequence.
 - [x] Track exact indexed category slots separately from unique component profiles, with the extra ESP32-S3 requirement reported separately.
 - [x] Add photographed inductive proximity, magnetic reed and Hall-effect sensor profiles, cross-listing Hall under Electronics and Sensors without duplicate pages.
+- [x] Begin the Embedded Systems category with photographed Arduino UNO R3 and ESP32 profiles, including a sourced bilingual ESP32-S3 N16R8 ordering-variant section.
+- [x] Add an ideal unipolar ADC quantization exercise with explicit bin, full-scale, and calibration limitations.
 - [ ] Remaining component profiles, linked references, coverage review and additional categories. Keep separate counts for inventory slots, completed profiles and verified images. Expand to additional photo angles as suitable licenses permit.
 - [ ] Expand photo viewer to multi-image galleries and swipe navigation when profiles have multiple approved images.
 - [ ] Expand predefined comparisons, ratings, symbols, diagrams, vetted links to existing CircuitScope videos and worked examples.

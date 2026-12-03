@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt} from '../public/electro/circuit-models.mjs';
+import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt} from '../public/electro/circuit-models.mjs';
 const near=(a,b,eps=1e-9)=>assert.ok(Math.abs(a-b)<=eps,`${a} != ${b}`);
 const d={vin:3,rTop:10_000,rBottom:10_000,load:null};
 near(divider(d).voltage,1.5);near(divider(d).loadCurrent,0);
@@ -108,3 +108,42 @@ assert.throws(()=>hallDetection({magnitude:NaN}),RangeError);
 assert.throws(()=>hallDetection({magnitude:6,previous:1}),RangeError);
 assert.throws(()=>hallDetection({magnitude:6,operate:5,release:6}),RangeError);
 console.log('Hall hysteresis: preset sequence, both histories at 6 mT, exact model thresholds and invalid inputs passed.');
+
+const adc=(vin,bits,fullScale=3.3)=>quantizeAdc({vin,bits,fullScale});
+near(adc(1.3,4).lsb,.20625);
+assert.equal(adc(1.3,4).levels,16);
+assert.equal(adc(1.3,4).code,6);
+assert.equal(adc(1.3,4).binary,'0110');
+assert.equal(adc(1.35,4).code,6);
+assert.equal(adc(1.45,4).code,7);
+assert.equal(adc(1.3,8).code,100);
+assert.equal(adc(1.35,8).code,104);
+assert.equal(adc(1,2,4).code,1);
+assert.equal(adc(0,4).range,'in');
+assert.equal(adc(0,4).code,0);
+assert.equal(adc(-.1,12).range,'below');
+assert.equal(adc(-.1,12).binary,'000000000000');
+assert.equal(adc(3.3,12).range,'full-scale');
+assert.equal(adc(3.3,12).binary,'111111111111');
+assert.equal(adc(3.4,12).range,'above');
+assert.equal(adc(3.4,12).code,4095);
+const float64=new DataView(new ArrayBuffer(8));
+function justBelow(n){
+ float64.setFloat64(0,n);
+ float64.setBigUint64(0,float64.getBigUint64(0)-1n);
+ return float64.getFloat64(0);
+}
+for(const fs of [1.25,3.3,5]){
+ const lsb=adc(0,12,fs).lsb;
+ for(let i=1;i<4096;i++){
+  const threshold=i*lsb;
+  assert.equal(adc(threshold,12,fs).code,i);
+  assert.equal(adc(justBelow(threshold),12,fs).code,i-1);
+ }
+ assert.equal(adc(justBelow(fs),12,fs).code,4095);
+}
+assert.throws(()=>adc(NaN,4),RangeError);
+assert.throws(()=>adc(Infinity,4),RangeError);
+for(const bits of [1,4.5,13])assert.throws(()=>adc(1,bits),RangeError);
+for(const fs of [0,-1,NaN])assert.throws(()=>adc(1,4,fs),RangeError);
+console.log('ADC quantization: code bins, both endpoints, clipping and 24,570 boundary decisions passed.');

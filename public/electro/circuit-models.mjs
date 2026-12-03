@@ -60,6 +60,25 @@ export function halfWaveAt({peak,frequency,drop,resistance,time}){
  return {input,voltage,current:voltage/resistance,peakOut:Math.max(0,peak-drop),frequencyOut:frequency};
 }
 
+// Ideal unipolar truncating ADC; one bin is one LSB wide within full scale.
+export function quantizeAdc({vin,bits,fullScale=3.3}){
+ if(!Number.isFinite(vin))throw new RangeError('Input voltage must be finite.');
+ if(!Number.isInteger(bits)||bits<2||bits>12)throw new RangeError('Choose a whole-number resolution from 2 to 12 bits.');
+ positive(fullScale,'Full-scale input');
+ const levels=2**bits,maxCode=levels-1,lsb=fullScale/levels;
+ if(lsb<2**-1022)throw new RangeError('Full-scale input is too small to represent its nominal bins.');
+ let code,range='in';
+ if(vin<0){code=0;range='below';}
+ else if(vin>=fullScale){code=maxCode;range=vin===fullScale?'full-scale':'above';}
+ else{
+  code=Math.min(maxCode,Math.floor(vin/lsb));
+  // Prevent a floating-point division rounded onto the next threshold from promoting the code.
+  if(vin<code*lsb)code--;
+  else if(code<maxCode&&vin>=(code+1)*lsb)code++;
+ }
+ return {code,binary:code.toString(2).padStart(bits,'0'),levels,maxCode,lsb,fullScale,range};
+}
+
 // A teaching model of magnetic detection, not the device's pin voltage.
 export function hallDetection({magnitude,previous=false,operate=7,release=5.6}){
  nonnegative(magnitude,'Field magnitude');

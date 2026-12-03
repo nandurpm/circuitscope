@@ -27,7 +27,14 @@ for(const r of rows){
  for(const category of memberships)assert.ok(inventory.categories.find(c=>c.id===category)?.topics.includes(r.topic),r.topic+' category '+category);
  assert.match(r.tamil,/\p{Script=Tamil}/u);
  assert.match(r.ref[1],/^https:\/\//);
- assert.match(r.photo.url,/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+ if(r.id==='esp32'){
+  assert.equal(r.photo.url,'https://github.com/espressif/esp-dev-kits/blob/7f8b1c1334db243f284bcae0b4d46762dfbc4095/docs/_static/esp32-s3-devkitc-1/esp32-s3-devkitc-1-v1.1-isometric.png');
+  assert.deepEqual([r.photo.credit,r.photo.license[0]],['Espressif Systems','CC BY-SA 4.0']);
+  assert.ok(inventory.additional.includes(r.supplement.topic));
+  assert.match(r.supplement.en,/16 MB flash, 8 MB PSRAM/);
+  assert.match(r.supplement.ta,/\p{Script=Tamil}/u);
+  assert.match(r.supplement.ref[1],/^https:\/\/docs\.espressif\.com\/.*#ordering-information$/);
+ }else assert.match(r.photo.url,/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
  assert.ok(r.photo.credit&&r.photo.license.length===2&&r.photo.alt);
  assert.ok(expectedLicenses.has(r.photo.license[0]),r.id);
  assert.equal(r.photo.license[1],expectedLicenses.get(r.photo.license[0]),r.id);
@@ -49,7 +56,7 @@ for(const r of rows){
   found.add(id);
  }
 }
-assert.deepEqual([...found].sort(),['bridge-rectifier','half-wave-rectifier','hall-hysteresis','loaded-divider','rc-step','schmitt-hysteresis','switch-debounce']);
+assert.deepEqual([...found].sort(),['adc-quantization','bridge-rectifier','half-wave-rectifier','hall-hysteresis','loaded-divider','rc-step','schmitt-hysteresis','switch-debounce']);
 for (const [id,creator,license] of [['digital-multimeter','Whiteknight','CC BY-SA 4.0'],['clamp-meter','Shriram','CC BY-SA 3.0'],['oscilloscope','Draconichiaro','CC BY-SA 4.0']]) {
  const photo=rows.find(r=>r.id===id).photo;
  assert.deepEqual([photo.credit,photo.license[0]],[creator,license]);

@@ -60,6 +60,29 @@ export function halfWaveAt({peak,frequency,drop,resistance,time}){
  return {input,voltage,current:voltage/resistance,peakOut:Math.max(0,peak-drop),frequencyOut:frequency};
 }
 
+// A teaching model of magnetic detection, not the device's pin voltage.
+export function hallDetection({magnitude,previous=false,operate=7,release=5.6}){
+ nonnegative(magnitude,'Field magnitude');
+ positive(operate,'Operate threshold');
+ nonnegative(release,'Release threshold');
+ if(release>=operate||typeof previous!=='boolean')throw new RangeError('Use ordered thresholds and a valid previous detection state.');
+ if(magnitude>=operate)return true;
+ if(magnitude<=release)return false;
+ return previous;
+}
+
+export function hallExercise(){
+ const operate=7,release=5.6;
+ let previous=false;
+ const samples=[0,6,8,6,5].map(magnitude=>{
+  const detected=hallDetection({magnitude,previous,operate,release});
+  const row={magnitude,previous,detected};
+  previous=detected;
+  return row;
+ });
+ return {operate,release,samples};
+}
+
 // Ideal active-high switch: one rehearsed press/release and repeatable contact bounce.
 // A new edge at the filter deadline cancels the pending level before it can be accepted.
 export function switchDebounce({bounceMs,stableMs}){

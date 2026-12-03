@@ -23,9 +23,12 @@
   <url><loc>https://circuitscope.pages.dev/components/diode/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/contactor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/relay/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/hall-effect-sensor/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/inductive-proximity-sensor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/inductor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/ldr/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/led/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/reed-switch/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/varistor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/mcb/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/push-button/</loc></url>

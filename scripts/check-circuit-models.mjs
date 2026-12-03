@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,schmittDemo,switchDebounce,logicAt} from '../public/electro/circuit-models.mjs';
+import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt} from '../public/electro/circuit-models.mjs';
 const near=(a,b,eps=1e-9)=>assert.ok(Math.abs(a-b)<=eps,`${a} != ${b}`);
 const d={vin:3,rTop:10_000,rBottom:10_000,load:null};
 near(divider(d).voltage,1.5);near(divider(d).loadCurrent,0);
@@ -91,3 +91,20 @@ assert.throws(()=>schmittDemo({width:1.41}),RangeError);
 assert.throws(()=>schmittDemo({width:-.01}),RangeError);
 assert.throws(()=>schmittDemo({width:NaN}),RangeError);
 console.log('Schmitt hysteresis sample transitions and edge cases passed.');
+
+const hall=hallExercise();
+assert.equal(hall.operate,7);near(hall.release,5.6);
+assert.deepEqual(hall.samples.map(({magnitude})=>magnitude),[0,6,8,6,5]);
+assert.deepEqual(hall.samples.map(({detected})=>detected),[false,false,true,true,false]);
+assert.deepEqual(hall.samples.map(({previous})=>previous),[false,false,false,true,true]);
+assert.equal(hallDetection({magnitude:7,previous:false}),true);
+assert.equal(hallDetection({magnitude:5.6,previous:true}),false);
+assert.equal(hallDetection({magnitude:6,previous:false}),false);
+assert.equal(hallDetection({magnitude:6,previous:true}),true);
+assert.equal(hallDetection({magnitude:8,previous:false}),true);
+assert.equal(hallDetection({magnitude:0,previous:true}),false);
+assert.throws(()=>hallDetection({magnitude:-6}),RangeError);
+assert.throws(()=>hallDetection({magnitude:NaN}),RangeError);
+assert.throws(()=>hallDetection({magnitude:6,previous:1}),RangeError);
+assert.throws(()=>hallDetection({magnitude:6,operate:5,release:6}),RangeError);
+console.log('Hall hysteresis: preset sequence, both histories at 6 mT, exact model thresholds and invalid inputs passed.');

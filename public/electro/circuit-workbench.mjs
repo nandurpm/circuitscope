@@ -1,7 +1,8 @@
-import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,schmittDemo,switchDebounce,logicAt} from './circuit-models.mjs?v=bridge-smoothing-1';
+import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt} from './circuit-models.mjs?v=hall-hysteresis-1';
 
 const fmt=new Intl.NumberFormat('en',{maximumFractionDigits:4});
 const format=(n,unit='')=>(n!==0&&Math.abs(n)<1e-4?n.toExponential(2):fmt.format(n))+(unit?' '+unit:'');
+const hallState=detected=>detected?'Detected':'Not detected';
 const configs={
  'loaded-divider':{
   fields:[['vin','Input voltage (V)',3,0,24],['rTop','Upper resistor (kΩ)',10,.01,1000],['rBottom','Lower resistor (kΩ)',10,.01,1000],['load','Load resistor (kΩ; leave blank for no load)','',.01,1000]],
@@ -48,7 +49,7 @@ const configs={
   expected:'At 0.7 V width the thresholds are 1.30 V and 2.00 V. The single threshold gives ten transitions; the Schmitt model gives two, at 9 ms and 18 ms.',
   question:'Can a Schmitt trigger reject noise that crosses both of its thresholds?',
   answer:'Not in general. Hysteresis rejects chatter only while the noise fails to cross the opposite threshold after a transition.',
-  links:[['Schmitt-trigger inverter profile','/components/schmitt-trigger/'],['Compare time-based debounce','#tools/simulations/switch-debounce'],['Texas Instruments: Schmitt-trigger inverter datasheet','https://www.ti.com/lit/ds/symlink/sn74hc14.pdf']],
+  links:[['Schmitt-trigger inverter profile','/components/schmitt-trigger/'],['Compare time-based debounce','#tools/simulations/switch-debounce'],['See magnetic hysteresis','#tools/simulations/hall-hysteresis'],['Texas Instruments: Schmitt-trigger inverter datasheet','https://www.ti.com/lit/ds/symlink/sn74hc14.pdf']],
   values:v=>{
    const {durationMs,upper,lower,samples,plain,filtered}=schmittDemo(v);
    if(!Number.isFinite(v.cursorMs)||v.cursorMs<0||v.cursorMs>durationMs)throw new RangeError('Use a cursor from 0 to 19 ms.');
@@ -63,6 +64,26 @@ const configs={
    const steps=edges=>edges.map(({time,level})=>({time,value:level*3.3}));
    return {duration:durationMs,marker:v.cursorMs/durationMs,min:0,max:3.3,timeUnit:'ms',series:[['Noisy input',input],['Single threshold',null,steps(plain),3.3],['Schmitt output',null,steps(filtered),3.3]]};
   }
+ },
+ 'hall-hysteresis':{
+  fields:[['step','Readout sample (1–5)',4,1,5,1],['trial','Try a next field magnitude (mT)',6,0,20]],
+  objective:'Compare two visits to 6 mT. The magnetic field is the same, but the Hall switch remembers whether it was already detecting.',
+  tamil:'ஒரே 6 mT காந்தப்புலம் இரண்டு முறை வருகிறது. முதல்முறை சென்சார் காந்தத்தைக் கண்டறியவில்லை. 8 mT-ல் கண்டறிந்த பிறகு 6 mT-க்குத் திரும்பும்போது, அந்த நிலையிலேயே இருக்கும்.',
+  parts:'A virtual magnetic-field sequence and an idealized digital Hall switch. mT means millitesla. The readout is detection status, not the electrical HIGH/LOW voltage of the output pin.',
+  formula:'This model starts not detected. At or above 7 mT it detects; at or below 5.6 mT it releases. Between them it keeps its previous state. These are typical field magnitudes for the Texas Instruments DRV5032 AJ version. The datasheet’s min–max magnitudes are 4–9.5 mT to operate and 3–7.5 mT to release; typical points are not guarantees. The AJ version responds to either magnetic pole; only field magnitude is shown. Sampling time, actual pin voltage, and wiring are not modeled.',
+  steps:'Read sample 2, then sample 4: both are 6 mT. With sample 4 selected, try a next field of 5 mT, then 6 mT. Each trial starts from the selected sample, leaving the five-sample sequence unchanged.',
+  expected:'For 0, 6, 8, 6, and 5 mT, the model reads not detected, not detected, detected, detected, not detected.',
+  question:'Why is 6 mT not detected on the way up but detected on the way back down?',
+  answer:'On the way up, 6 mT has not reached the 7 mT operate threshold. On the way down, 6 mT has not fallen to the 5.6 mT release threshold, so detection stays on.',
+  answerTamil:'காந்தப்புலம் அதிகரிக்கும்போது 6 mT இன்னும் 7 mT இயக்க வரம்பை அடையவில்லை. குறையும்போது 6 mT இன்னும் 5.6 mT விடுவிப்பு வரம்பை எட்டவில்லை. அதனால் கண்டறிந்த நிலை தொடர்கிறது.',
+  links:[['Read the Hall-effect sensor profile','/components/hall-effect-sensor/'],['Compare voltage hysteresis (Schmitt trigger)','#tools/simulations/schmitt-hysteresis'],['Compare with time-based debounce','#tools/simulations/switch-debounce'],['TI DRV5032 datasheet: magnetic characteristics (PDF)','https://www.ti.com/lit/ds/symlink/drv5032.pdf#page=6']],
+  calculate:v=>{
+   const r=hallExercise(),sample=r.samples[v.step-1];
+   if(!Number.isInteger(v.step)||!sample)throw new RangeError('Choose a sample from 1 to 5.');
+   return {...r,sample,next:hallDetection({magnitude:v.trial,previous:sample.detected,operate:r.operate,release:r.release})};
+  },
+  values:(v,r)=>[['Readout field',format(r.sample.magnitude,'mT')],['Detection at sample',hallState(r.sample.detected)],['Trial detection',hallState(r.next)],['Operate threshold',format(r.operate,'mT')],['Release threshold',format(r.release,'mT')]],
+  table:(v,r)=>({caption:'Preset magnetic-field sequence',headers:['Sample','Field','Detection'],rows:r.samples.map((sample,i)=>[i+1,format(sample.magnitude,'mT'),hallState(sample.detected)]),activeIndex:v.step-1})
  },
  'switch-debounce':{
   fields:[['bounceMs','Bounce duration per action (ms)',8,0,20],['stableMs','Debounce stable window (ms)',12,0,30],['cursorMs','Readout cursor (ms)',25,0,120]],
@@ -164,9 +185,10 @@ function schematic(root,id){
   'half-wave-rectifier':['Sine source → diode anode','Diode cathode → Vout → load resistor → return'],
   'bridge-rectifier':['Sine source → AC terminals (~, ~)','Bridge DC terminals (+, −) → load resistor','Two diodes conduct in each half-cycle']
  };
- if(id==='switch-debounce'||id==='schmitt-hysteresis'||id==='bridge-smoothing'){
+ if(id==='switch-debounce'||id==='schmitt-hysteresis'||id==='bridge-smoothing'||id==='hall-hysteresis'){
   const diagram=el(root,'figure',null,{class:'circuit-schematic'});
   el(diagram,'figcaption','Signal flow · simplified');
+  if(id==='hall-hysteresis'){el(diagram,'code','Virtual magnetic field → two thresholds → detection state');return;}
   if(id==='bridge-smoothing'){el(diagram,'code','Simulated sine source → full-wave bridge → load with optional capacitor');return;}
   el(diagram,'code',id==='schmitt-hysteresis'?'Same noisy input → single-threshold inverter and Schmitt inverter → separate logic outputs':'Virtual button → raw logic input → stable-time filter → debounced output');
   return;
@@ -229,6 +251,18 @@ function plot(root,trace){
  }
  caption.className='circuit-caption';
 }
+function renderSampleTable(root,{caption,headers,rows,activeIndex}){
+ const table=el(el(root,'div',null,{class:'lab-table'}),'table');
+ el(table,'caption',caption);
+ const head=el(el(table,'thead'),'tr');
+ headers.forEach(label=>el(head,'th',label,{scope:'col'}));
+ const body=el(table,'tbody');
+ rows.forEach(([sample,...cells],i)=>{
+  const row=el(body,'tr');
+  el(row,'th',i===activeIndex?sample+' (readout)':sample,{scope:'row'});
+  cells.forEach(value=>el(row,'td',value));
+ });
+}
 export function mountWorkbench(root,id){
  const c=configs[id];if(!c)throw new Error('Unknown circuit');
  const section=el(root,'section',null,{class:'circuit-workbench'});
@@ -237,9 +271,9 @@ export function mountWorkbench(root,id){
  el(section,'p',c.tamil,{lang:'ta'});
  schematic(section,id);
  const form=el(section,'form',null,{class:'circuit-form'}),grid=el(form,'div',null,{class:'lab-fields'});
- const inputs=c.fields.map(([key,name,initial,min,max])=>{
+ const inputs=c.fields.map(([key,name,initial,min,max,step='any'])=>{
   const label=el(grid,'label',name);
-  const attrs={type:'number',name,min,max,step:'any',value:initial};
+  const attrs={type:'number',name,min,max,step,value:initial};
   if(key!=='load')attrs.required='';
   return [key,el(label,'input',null,attrs)];
  });
@@ -263,6 +297,7 @@ export function mountWorkbench(root,id){
    const dl=el(summary,'dl',null,{class:'circuit-metrics'});
    for(const [key,val] of calculated){const tile=el(dl,'div');el(tile,'dt',key);el(tile,'dd',val);}
    if(c.trace)plot(graph,c.trace(values,computed));
+   if(c.table)renderSampleTable(graph,c.table(values,computed));
   }catch(error){el(summary,'p',error.message,{role:'alert'});}
  }
  form.addEventListener('submit',event=>{event.preventDefault();run();});

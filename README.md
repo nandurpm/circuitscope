@@ -14,6 +14,7 @@ Short, bilingual practical notes for beginners:
 - [Why does a voltage divider sag under load?](docs/posts/loaded-voltage-divider.md)
 - [Why does a capacitor reach only 63% after one time constant?](docs/posts/rc-charging-time-constant.md)
 - [Why do I²C lines need pull-up resistors?](docs/posts/i2c-pull-up-resistor.md)
+- [Why does a bridge rectifier produce two pulses per AC cycle?](docs/posts/half-wave-vs-bridge-rectifier.md)
 
 ## Run and check locally
 

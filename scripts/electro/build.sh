@@ -19,3 +19,9 @@ cp "$here/Bridge.kt" engine/
 npm exec --yes --package=esbuild@0.27.0 -- esbuild js/engine.mjs --minify --target=es2022 --outfile=site/electro/engine.mjs
 cp site/electro/{engine.mjs,lessons.json} "$root/public/electro/"
 cp "$source_repo/app/src/main/assets/registry.json" "$root/public/electro/"
+
+mkdir -p "$root/public/electro/reference-data"
+for asset in pages.json modules.json components.json component_guides.json; do
+  git -C "$source_repo" show "$expected:app/src/main/assets/$asset" > "$root/public/electro/reference-data/$asset"
+done
+git -C "$source_repo" show "$expected:LICENSE" > "$root/public/electro/reference-data/LICENSE.txt"

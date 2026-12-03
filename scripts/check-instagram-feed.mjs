@@ -38,7 +38,9 @@ const posts = [
   post('V1', 25, 'VIDEO', {isReel:false, caption:'Regular video'}),
   post('R2', 24, 'VIDEO', {isReel:true, mediaUrl:null, caption:'Embed-only Reel'}),
   post('C2', 23, 'CAROUSEL_ALBUM', {children:[image(cover), image('https://cdninstagram.com.example.org/bad')], caption:'Incomplete carousel'}),
-  post('BAD',30,'IMAGE',{permalink:'https://example.org/p/nope/'})
+  post('BAD',30,'IMAGE',{permalink:'https://example.org/p/nope/'}),
+  post('YT',30,'IMAGE',{permalink:'https://www.youtube.com/watch?v=abcdefghijk'}),
+  post('OTHER',30,'STORY'), null
 ];
 async function render(feed) {
   const ids = ['explore','feed-status','player','embed','player-title','original','player-caption',

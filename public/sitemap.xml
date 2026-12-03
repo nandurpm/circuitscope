@@ -32,11 +32,13 @@
   <url><loc>https://circuitscope.pages.dev/components/led/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/reed-switch/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/varistor/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/feeler-gauge/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/mcb/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/push-button/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/mosfet/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/ntc-thermistor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/optocoupler/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/micrometer/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/photodiode/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/potentiometer/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/rccb/</loc></url>
@@ -48,6 +50,7 @@
   <url><loc>https://circuitscope.pages.dev/components/bridge-rectifier/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/toggle-switch/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/transformer/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/vernier-caliper/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/voltage-regulator/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/zener-diode/</loc></url>
 </urlset>

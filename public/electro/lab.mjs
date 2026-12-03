@@ -1,8 +1,9 @@
 import * as engine from './engine.mjs';
 import { mountPractice } from './practice.mjs';
-import { workbenchEntries } from './circuit-registry.mjs?v=h-bridge-logic-1';
+import { workbenchEntries } from './circuit-registry.mjs?v=vernier-caliper-1';
 const $=id=>document.getElementById(id);
-const raw='https://raw.githubusercontent.com/nandurpm/electro/bc4b161dad7aeeacef7ed95c31f8cdccb1a21a2f/app/src/main/assets/';
+const referenceData='./reference-data/';
+const illustrationSource='https://raw.githubusercontent.com/nandurpm/electro/bc4b161dad7aeeacef7ed95c31f8cdccb1a21a2f/app/src/main/assets/';
 const ui={nav:$('lab-nav'),list:$('lab-items'),search:$('lab-search'),status:$('lab-status'),detail:$('lab-detail'),listTitle:$('lab-list-title')};
 const navTabs=[
  ['home','Home','home'],['tools/calculators','Tools','calculator'],['learn/lessons','Learn','book'],['saved','Favorites','star'],['profile','About lab','user']
@@ -235,7 +236,7 @@ async function open(e,focus=false){
  try{
   if(e.type==='calculator')calculator(e,target);
   else if(e.type==='simulation'){
-   const { mountWorkbench }=await import('./circuit-workbench.mjs?v=h-bridge-logic-1');if(ticket!==attempt)return;mountWorkbench(target,id||e.id);
+   const { mountWorkbench }=await import('./circuit-workbench.mjs?v=vernier-caliper-1');if(ticket!==attempt)return;mountWorkbench(target,id||e.id);
   }
   else if(e.type==='utility')utility(e,target);
   else if(e.type==='converter')converter(e,target);
@@ -243,13 +244,13 @@ async function open(e,focus=false){
   else{
    const status=el('p','Loading reference…',{role:'status'},target);
    if(e.type==='reference'){
-    const pages=await json(raw+'pages.json'); if(ticket!==attempt)return;status.remove();
+    const pages=await json(referenceData+'pages.json'); if(ticket!==attempt)return;status.remove();
     if(!pages[id])throw Error('Reference entry unavailable.');
     reference(pages[id],target);
    }else if(e.type==='module'){
-    const modules=await json(raw+'modules.json');if(ticket!==attempt)return;status.remove();parts(modules[id]||[],target);
+    const modules=await json(referenceData+'modules.json');if(ticket!==attempt)return;status.remove();parts(modules[id]||[],target);
    }else{
-    const guides=await json(raw+'component_guides.json');if(ticket!==attempt)return;status.remove();component(e.data,guides[e.data.family],target);
+    const guides=await json(referenceData+'component_guides.json');if(ticket!==attempt)return;status.remove();component(e.data,guides[e.data.family],target);
    }
   }
  }catch{if(ticket!==attempt)return;target.replaceChildren();el('p','This entry could not load. Check your connection and try again.',{role:'status'},target);button('Retry',target,()=>open(e))}
@@ -329,9 +330,9 @@ function reference(page,root){el('p','Check the connector variant, mating-face o
 function table(headers,rows,root,title='Reference table'){const wrap=el('div',null,{class:'lab-table',role:'region','aria-label':title||'Reference table',tabindex:'0'},root);const t=el('table',null,{},wrap);const head=el('tr',null,{},el('thead',null,{},t));headers.forEach(h=>el('th',h,{scope:'col'},head));const body=el('tbody',null,{},t);for(const row of rows){const tr=el('tr',null,{},body);row.forEach(v=>el('td',v,{},tr));}}
 function pinDiagram(d,root){const f=el('figure',null,{},root);el('figcaption',d.caption+' (schematic pin positions)',{},f);const g=svg('svg',f,{class:'lab-pinout',role:'img','aria-label':d.caption,viewBox:'0 0 400 190'});svg('rect',g,{x:35,y:24,width:330,height:140,rx:16,stroke:'currentColor',fill:'none',opacity:'.55'});for(const p of d.pins||[]){if(!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;const x=36+p.x*328,y=25+p.y*138;svg('circle',g,{cx:x,cy:y,r:4,fill:'currentColor'});svg('text',g,{x,y:y-7,'text-anchor':'middle',fill:'currentColor','font-size':10}).textContent=p.label}}
 function parts(items,root){const q=field('Filter database by part or family','',root,{type:'search'}),detail=el('div',null,{},root);function refresh(){detail.replaceChildren();const list=items.filter(x=>normalization(x.name+' '+x.category).includes(normalization(q.value)));el('p',list.length+' of '+items.length+' records',{role:'status'},detail);list.forEach(x=>{const c=el('details',null,{},detail);el('summary',x.name+' · '+x.category,{},c);table(['Specification','Value'],Object.entries(x.specs||{}),c,x.name+' specifications');safeLink(x.source,'Manufacturer reference',c)})}q.addEventListener('input',refresh);refresh()}
-function component(c,info,root){const image=String(c.image);if(/^components\/[a-zA-Z0-9_\-]+\.png$/.test(image))el('img',null,{src:raw+image,alt:'Illustrative rendering of '+c.name,loading:'lazy'},root);el('p','Illustrative artwork, not a verified product photograph or wiring diagram.',{class:'lab-notice'},root);if(!info)return;for(const [name,field] of [['Principle','principle'],['Identification','identification'],['Application','application'],['Specifications','specifications'],['Testing notes','testing']]){if(!info[field])continue;el('h3',name,{},root);if(Array.isArray(info[field])){const ul=el('ul',null,{},root);info[field].forEach(v=>el('li',v,{},ul))}else el('p',info[field],{},root)}safeLink(info.source,'Technical reference',root)}
+function component(c,info,root){const image=String(c.image);if(/^components\/[a-zA-Z0-9_\-]+\.png$/.test(image))el('img',null,{src:illustrationSource+image,alt:'Illustrative rendering of '+c.name,loading:'lazy'},root);el('p','Illustrative artwork, not a verified product photograph or wiring diagram.',{class:'lab-notice'},root);if(!info)return;for(const [name,field] of [['Principle','principle'],['Identification','identification'],['Application','application'],['Specifications','specifications'],['Testing notes','testing']]){if(!info[field])continue;el('h3',name,{},root);if(Array.isArray(info[field])){const ul=el('ul',null,{},root);info[field].forEach(v=>el('li',v,{},ul))}else el('p',info[field],{},root)}safeLink(info.source,'Technical reference',root)}
 const exercises=[
- ['DC voltage','V⎓','V/Ω','Across the source','+1.50 V','Isolated AA cell, red probe on +. The sign reverses if the probes are swapped.'],
+ ['DC voltage','V⎓','V/Ω','Across the source','+1.50 V','The same isolated AA cell keeps the same voltage magnitude.'],
  ['AC voltage','V~','V/Ω','Across the source','6.00 V RMS','This is a simulated isolated low-voltage source, not a wall outlet.'],
  ['Resistance','Ω','V/Ω','Across an isolated component','1.00 kΩ','Resistance measurements require an unpowered, isolated component.'],
  ['Continuity','Continuity','V/Ω','Across an isolated component','BEEP · closed path','A beep is not an earth or insulation certification.'],
@@ -341,10 +342,29 @@ const exercises=[
 ];
 function meter(root){el('p','Virtual multimeter · simulation only',{class:'lab-notice'},root);const grid=el('div',null,{class:'lab-fields'},root);
  const exercise=fieldSelect('Exercise',exercises.map(x=>x[0]),grid);const m=fieldSelect('Meter mode',['Choose…',...exercises.map(x=>x[1])],grid);const jack=fieldSelect('Red jack',['Choose…','V/Ω','Fused mA'],grid);const wiring=fieldSelect('Probe placement',['Choose…','Across the source','Across an isolated component','In series'],grid);
+ const orientationBox=el('div',null,{},grid);
+ const orientation=fieldSelect('Probe orientation on the virtual cell',['Red on +, black on −','Red on −, black on +'],orientationBox);
  el('p','Black lead: COM',{},root);
  const readout=el('p','—',{role:'status',class:'lab-meter'},root);const tip=el('p','',{},root);
- button('Take simulated reading',root,()=>{const x=exercises[exercise.selectedIndex];if(jack.value==='Fused mA'&&wiring.value==='Across the source'){readout.textContent='Stop: short-circuit risk';tip.textContent='Never place a current input across a voltage source.';return}const ok=[m.value,jack.value,wiring.value].every((v,i)=>v===x[i+1]);readout.textContent=ok?x[4]:'Check mode, jack and placement';tip.textContent=ok?x[5]:'Hint: '+x[1]+' · red '+x[2]+' · '+x[3].toLowerCase()+'.'},{class:'run'});
- exercise.addEventListener('change',()=>{m.selectedIndex=jack.selectedIndex=wiring.selectedIndex=0; readout.textContent='—';tip.textContent=''});
+ const dcExplanation=el('div',null,{},root);
+ el('p','The meter shows red-point voltage minus black-point voltage. Swapping the probe tips changes the sign, not the cell voltage.',{},dcExplanation);
+ el('p','சிவப்பு முனை இருக்கும் புள்ளியின் மின்னழுத்தத்திலிருந்து கருப்பு முனை இருக்கும் புள்ளியின் மின்னழுத்தத்தைக் கழித்தே மீட்டர் காட்டுகிறது. முனைகளை மாற்றினால் குறி மட்டும் மாறும்.',{lang:'ta'},dcExplanation);
+ const clearReading=()=>{readout.textContent='—';tip.textContent=''};
+ const isDC=()=>exercise.selectedIndex===0;
+ button('Take simulated reading',root,()=>{
+  const x=exercises[exercise.selectedIndex];
+  if(jack.value==='Fused mA'&&wiring.value==='Across the source'){readout.textContent='Stop: short-circuit risk';tip.textContent='Never place a current input across a voltage source.';return}
+  const ok=[m.value,jack.value,wiring.value].every((v,i)=>v===x[i+1]);
+  readout.textContent=ok?(isDC()&&orientation.selectedIndex===1?'−1.50 V':x[4]):'Check mode, jack and placement';
+  tip.textContent=ok?x[5]:'Hint: '+x[1]+' · red '+x[2]+' · '+x[3].toLowerCase()+'.';
+ },{class:'run'});
+ for(const control of [m,jack,wiring,orientation])control.addEventListener('change',clearReading);
+ exercise.addEventListener('change',()=>{
+  m.selectedIndex=jack.selectedIndex=wiring.selectedIndex=orientation.selectedIndex=0;
+  orientationBox.hidden=dcExplanation.hidden=!isDC();
+  orientation.disabled=!isDC();
+  clearReading();
+ });
 }
 function lesson(l,root){if(l.id==='multimeter')meter(root);const row=el('div',null,{class:'lab-actions'},root);const e=button('English',row,()=>switchLang('en'));const t=button('தமிழ்',row,()=>switchLang('ta'),{lang:'ta'});const body=el('div',null,{},root);function switchLang(code){lang=code; e.setAttribute('aria-pressed',lang==='en');t.setAttribute('aria-pressed',lang==='ta');body.replaceChildren();l.sections.forEach(([title,en,ta])=>{el('h3',title,{},body);el('p',lang==='ta'?ta:en,{lang},body)})}switchLang(lang);if(l.sources.length){el('h3','Sources',{},root);for(const url of l.sources){const p=el('p',null,{},root);safeLink(url,url,p)}}}
 async function init(){
@@ -363,7 +383,7 @@ async function init(){
   ready=true;render();
  }catch{ready=true;loadFailed=true;render();return}
  try{
-  const components=await json(raw+'components.json');
+  const components=await json(referenceData+'components.json');
   entries.push(...components.map(c=>({id:'component-'+c.id,title:c.name,type:'component',group:'Components',data:c,keywords:c.category+' '+c.family})));
   if(view.category?.[0]==='components'&&view.id&&entries.some(e=>e.id===view.id&&e.type==='component'))render();
   else displayList();

@@ -31,3 +31,7 @@ Component illustrations are not verified product photographs.
 The ELECTRO launcher vector (electro-mark.svg) and multimeter illustration
 (meter.webp, resized from digital_multimeter.png) are adapted from the same
 ELECTRO repository revision listed above.
+
+The four JSON datasets in reference-data/ are unchanged from this revision.
+See reference-data/LICENSE.txt for the upstream license. Legacy component
+illustrations are not copied and are still loaded from the pinned source.

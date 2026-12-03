@@ -197,6 +197,22 @@ if (typeof player?.showModal === 'function') {
   });
 }
 
+function instagramGalleryEntries(feedPosts) {
+  const entries = [];
+  const displayed = new Set();
+  const posts = feedPosts.filter(post => post?.isReel === true || ['IMAGE', 'CAROUSEL_ALBUM', 'VIDEO'].includes(post?.mediaType))
+    .sort((left, right) => (Date.parse(right.timestamp) || 0) - (Date.parse(left.timestamp) || 0));
+
+  for (const post of posts) {
+    const permalink = typeof post.permalink === 'string' &&
+      post.permalink.match(/^https:\/\/(?:www\.)?instagram\.com\/(?:reel|p)\/([\w-]+)\/?(?:[?#].*)?$/i);
+    if (!permalink || displayed.has(permalink[1])) continue;
+    displayed.add(permalink[1]);
+    entries.push({post, shortcode:permalink[1]});
+  }
+  return entries;
+}
+
 async function loadLatestInstagramPosts() {
   const library = document.getElementById('explore');
   if (!library) return;
@@ -225,16 +241,8 @@ async function loadLatestInstagramPosts() {
 
     const grid = document.createElement('div');
     grid.className = 'instagram-grid';
-    const displayed = new Set();
-    const posts = feed.posts.filter(post => post?.isReel === true || ['IMAGE', 'CAROUSEL_ALBUM', 'VIDEO'].includes(post?.mediaType))
-      .sort((left, right) => (Date.parse(right.timestamp) || 0) - (Date.parse(left.timestamp) || 0));
-
-    for (const post of posts) {
-      const permalink = typeof post.permalink === 'string' &&
-        post.permalink.match(/^https:\/\/(?:www\.)?instagram\.com\/(?:reel|p)\/([\w-]+)\/?(?:[?#].*)?$/i);
-      if (!permalink || displayed.has(permalink[1])) continue;
-      displayed.add(permalink[1]);
-
+    const entries = instagramGalleryEntries(feed.posts);
+    for (const {post, shortcode} of entries) {
       const reel = post.isReel === true;
       const album = !reel && post.mediaType === 'CAROUSEL_ALBUM';
       const type = reel ? 'Reel' : album ? 'Carousel' : post.mediaType === 'VIDEO' ? 'Video' : 'Photo';
@@ -276,7 +284,7 @@ async function loadLatestInstagramPosts() {
       const link = document.createElement('a');
       link.className = 'channel-button instagram-action';
       link.href = post.permalink.split(/[?#]/)[0];
-      link.dataset.platformPost = permalink[1];
+      link.dataset.platformPost = shortcode;
       link.textContent = reel ? 'Watch Reel' : album ? 'View full carousel' : type === 'Video' ? 'Play video' : 'View full photo';
       link.setAttribute('aria-label', link.textContent + ': ' + title.textContent);
       const label = document.createElement('p');
@@ -297,7 +305,7 @@ async function loadLatestInstagramPosts() {
       grid.append(card);
     }
 
-    if (displayed.size) {
+    if (entries.length) {
       section.append(heading, grid);
       library.before(section);
     }

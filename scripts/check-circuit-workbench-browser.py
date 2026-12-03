@@ -12,7 +12,7 @@ with sync_playwright() as p:
     page.goto(base+'/electro/')
     page.get_by_role('link',name='Circuit simulations',exact=False).click()
     expect(page.locator('#lab-list-title')).to_have_text('Simulations')
-    expect(page.locator('#lab-items li')).to_have_count(10)
+    expect(page.locator('#lab-items li')).to_have_count(11)
     page.get_by_role('link',name='Switch bounce and debounce',exact=False).click()
     expect(page.locator('#detail-title')).to_have_text('Switch bounce and debounce')
     expect(page.locator('.circuit-metrics dd').nth(0)).to_have_text('10')
@@ -274,6 +274,25 @@ with sync_playwright() as p:
     page.get_by_role('link',name='Bridge rectifier profile').click()
     expect(page.locator('h1')).to_have_text('Single-phase bridge rectifier')
     assert page.locator('#photo-open img').evaluate('async img=>{await img.decode();return img.naturalWidth>0}')
+    page.goto(base+'/electro/#tools/simulations/vernier-caliper')
+    expect(page.locator('#detail-title')).to_have_text('Vernier caliper reading')
+    preset=page.get_by_role('combobox',name='Practice example',exact=True)
+    reading=page.locator('.circuit-metrics dd').last
+    expect(reading).to_have_text('16.15 mm')
+    expect(page.locator('.circuit-result figure')).to_contain_text('Vernier mark 3 aligns at the fixed 19 mm tick')
+    for index,value in enumerate(('23.28 mm','10.00 mm','41.95 mm'),1):
+        preset.press('ArrowDown')
+        expect(preset).to_have_value(str(index))
+        page.get_by_role('button',name='Run simulation').press('Enter')
+        expect(reading).to_have_text(value)
+    page.get_by_role('button',name='Reset inputs').press('Enter')
+    expect(reading).to_have_text('16.15 mm')
+    page.get_by_text('Guided experiment',exact=True).click()
+    page.get_by_text('Show answer',exact=True).click()
+    expect(page.locator('.circuit-experiment p[lang=ta]')).to_be_visible()
+    for w in (320,390,768,1440,2560):
+        page.set_viewport_size({'width':w,'height':900})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),w
     assert not errors,errors
     b.close()
 print('Workbench browser QA passed: five viewports, direct routes, inputs, tests, waveforms, bookmarks and profile link.')

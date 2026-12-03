@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,hBridgeState,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt} from '../public/electro/circuit-models.mjs';
+import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,hBridgeState,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt,vernierReading} from '../public/electro/circuit-models.mjs';
 const near=(a,b,eps=1e-9)=>assert.ok(Math.abs(a-b)<=eps,`${a} != ${b}`);
 const d={vin:3,rTop:10_000,rBottom:10_000,load:null};
 near(divider(d).voltage,1.5);near(divider(d).loadCurrent,0);
@@ -161,3 +161,16 @@ for(const input of [null,NaN,.5,2,'1'])assert.throws(()=>hBridgeState({in1:input
 assert.throws(()=>hBridgeState({in1:0,in2:-1}),RangeError);
 assert.throws(()=>hBridgeState({in1:1,in2:1,supply:0}),RangeError);
 console.log('H-bridge logic: all four output states, differential sign, undriven coast, and invalid inputs passed.');
+
+for(const [example,reading,whole,leastCount,match,alignment] of [
+ [0,1615,1600,5,3,1900],[1,2328,2300,2,14,3700],[2,1000,1000,5,0,1000],[3,4195,4100,5,19,6000]
+]){
+ const r=vernierReading({example});
+ assert.deepEqual([r.reading,r.whole,r.leastCount,r.match,r.alignment],[reading,whole,leastCount,match,alignment]);
+ assert.equal(r.reading,r.whole+r.fine);
+ assert.equal(r.ticks.filter(t=>t%100===0).length,example===2?2:1);
+ assert.equal(r.ticks.length,r.intervals+1);
+ assert.equal(r.ticks[1]-r.ticks[0],100-leastCount);
+}
+for(const example of [-1,4,1.5,'1',undefined,NaN])assert.throws(()=>vernierReading({example}),RangeError);
+console.log('Four virtual vernier readings, physical mark alignment, duplicate zero endpoint and invalid presets passed.');

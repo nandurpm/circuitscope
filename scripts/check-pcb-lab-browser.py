@@ -1,0 +1,47 @@
+from os import environ
+from playwright.sync_api import sync_playwright, expect
+
+base = environ.get('CIRCUITSCOPE_TEST_URL', 'http://127.0.0.1:8824').rstrip('/')
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path=environ.get('CIRCUITSCOPE_TEST_CHROMIUM'), args=['--no-sandbox'])
+    page = browser.new_page(viewport={'width': 390, 'height': 840})
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto(base + '/electro/')
+    page.get_by_role('link', name='Inspect a PCB').click()
+    expect(page.get_by_role('heading', level=1)).to_have_text('PCB Identification Lab')
+    assert page.url.endswith('/electro/pcb/')
+    assert page.locator('.pcb-photo img').evaluate('async img=>{await img.decode();return img.naturalWidth===1400&&img.naturalHeight===972}')
+    assert page.locator('.pcb-marker').count() == 6
+    for i in range(1, 7):
+        link = page.locator(f'.pcb-marker[href="#part-{i}"]')
+        link.focus()
+        link.press('Enter')
+        expect(link).to_have_attribute('aria-expanded', 'true')
+        expect(page.locator(f'#part-{i} summary')).to_be_focused()
+        expect(page.locator(f'#part-{i} [lang="ta"]')).to_be_visible()
+    for i, value in enumerate((1, 0, 2), 1):
+        page.locator(f'input[name="q{i}"][value="{value}"]').check()
+    page.get_by_role('button', name='Check answers').click()
+    expect(page.locator('#pcb-score')).to_have_text('Score: 3 of 3. Read the answer explanations to review.')
+    page.locator('input[name="q1"][value="0"]').check()
+    page.get_by_role('button', name='Check answers').click()
+    expect(page.locator('#pcb-score')).to_contain_text('Score: 2 of 3.')
+    page.get_by_role('button', name='Reset answers').click()
+    expect(page.locator('#pcb-score')).to_be_empty()
+    assert page.locator('#pcb-quiz input:checked').count() == 0
+    for width in (320, 390, 768, 1440, 2560):
+        page.set_viewport_size({'width': width, 'height': 900})
+        assert page.goto(base + '/electro/pcb/').status == 200
+        expect(page.locator('.pcb-marker')).to_have_count(6)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), width
+        assert page.locator('.pcb-marker').evaluate_all('markers => markers.every(a => a.getBoundingClientRect().width >= 44)')
+    plain = browser.new_page(java_script_enabled=False)
+    plain.goto(base + '/electro/pcb/')
+    plain.get_by_text('1. Reset push button', exact=True).filter(visible=True).last.click()
+    expect(plain.get_by_text('The small push button', exact=False)).to_be_visible()
+    plain.get_by_text('Read the answer explanations', exact=True).click()
+    expect(plain.get_by_text('Record visual evidence', exact=False)).to_be_visible()
+    assert not errors, errors
+    browser.close()
+print('PCB identification QA passed: five widths, image, six keyboard hotspots, scoring/reset, and no-JS fallback.')

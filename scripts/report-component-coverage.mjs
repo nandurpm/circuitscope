@@ -19,10 +19,17 @@ const rowKey = (category, topic) => JSON.stringify([category, canonical(topic)])
 const knownRows = new Set(slots.map(s => rowKey(s.category, s.topic)));
 const perTopic = new Map();
 const indexed = new Set();
+const coveredExtras = new Set();
 for (const profile of profiles) {
   const topic = canonical(profile.topic);
   assert.ok(!perTopic.has(topic), 'Multiple public profiles for ' + topic);
   perTopic.set(topic, profile.id);
+  if (profile.supplement) {
+    const extra = canonical(profile.supplement.topic);
+    assert.ok(extras.has(extra) && !coveredExtras.has(extra), 'Invalid or duplicate supplemental topic: ' + extra);
+    assert.ok(profile.supplement.en && profile.supplement.ta && profile.supplement.ref?.[1]);
+    coveredExtras.add(extra);
+  }
   for (const membership of [profile.category, ...(profile.additionalCategories ?? [])]) {
     const key = rowKey(membership, profile.topic);
     assert.ok(categoryIds.has(membership), 'Unknown profile category: ' + membership);
@@ -38,7 +45,7 @@ const groups = inventory.categories.map(category => {
 });
 const coveredSlots = groups.reduce((sum, group) => sum + group.covered, 0);
 const coveredConcepts = [...required].filter(topic => perTopic.has(topic)).length;
-const extra = inventory.additional.map(topic => ({name:topic, covered:perTopic.has(canonical(topic))}));
+const extra = inventory.additional.map(topic => ({name:topic, covered:perTopic.has(canonical(topic)) || coveredExtras.has(canonical(topic))}));
 const report = {publicProfiles:profiles.length, coveredSlots, inventorySlots:slots.length, coveredConcepts, inventoryConcepts:required.size, groups, extra};
 if (process.argv.includes('--json')) console.log(JSON.stringify(report, null, 2));
 else {

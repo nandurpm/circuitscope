@@ -228,4 +228,34 @@ ref:['Texas Instruments: DRV5032 digital Hall switch (separate IC example)','htt
 notes:[['Texas Instruments: DRV5055 linear Hall sensor (separate IC example)','https://www.ti.com/product/DRV5055']],
 photo:photo('Cyfrowy_czujnik_zbli%C5%BCeniowy_z_efektem_Halla.jpg','AgataOst','CC BY-SA 4.0','Representative cylindrical Hall-effect proximity sensor with a blue face and cable')
 }
+,
+{
+ id:'arduino-uno',topic:'Arduino',name:'Arduino UNO R3',category:13,sub:'Microcontroller development boards',level:'Beginner',aliases:['UNO Rev3','ATmega328P','Arduino board','ஆர்டுயினோ','அர்டுயினோ'],
+ detail:'A programmable 5 V development board for learning inputs, outputs and basic control.',
+ tamil:'ஆர்டுயினோ UNO R3 என்பது ATmega328P கொண்ட 5 V மைக்ரோகண்ட்ரோலர் பலகை. பொத்தான் போன்ற உள்ளீடுகளை வாசிக்கவும் LED போன்ற வெளியீடுகளைக் கட்டுப்படுத்தவும் நிரல் எழுதலாம். மற்ற Arduino பலகைகளின் மின்னழுத்தமும் பின் அமைப்பும் மாறலாம்.',
+ use:'Reading buttons or analog sensors and controlling small indicators in training projects.',
+ principle:'The ATmega328P runs the uploaded program, reads digital or analog inputs and drives digital outputs. Six of the UNO R3’s 14 digital pins can generate PWM. PWM is a timed digital pulse train, not a true analog output.',
+ identify:'The photo shows a through-hole UNO R3 with a socketed ATmega328P, USB Type-B, a barrel power jack and rows of labeled headers. Other Arduino and UNO revisions can have a different processor.',
+ choose:'Check the exact board’s logic voltage, input/output limits, memory and whether your project needs wireless connectivity.',
+ safety:'Use isolated low-voltage training circuits. Do not drive a motor or relay coil directly from a GPIO pin.',
+ limits:'The standard UNO R3 has no onboard Wi-Fi or Bluetooth; its flash and working memory are distinct resources.',
+ related:['esp32','led','push-button'],ref:['Arduino: UNO R3 hardware documentation','https://docs.arduino.cc/hardware/uno-rev3/'],
+ notes:[['Identify parts on an Arduino UNO R3 photo','/electro/pcb/']],
+ photo:photo('Arduino_Uno_Rev3_with_Atmega328P.jpg','HonCode','CC0 1.0','Arduino UNO R3 board with socketed ATmega328P, USB Type-B port and pin headers','Cropped, resized, and converted to WebP.')
+},
+{
+ id:'esp32',topic:'ESP32',name:'ESP32 development boards',category:13,sub:'Microcontroller development boards',level:'Intermediate',aliases:['ESP32-S3','ESP32-S3 N16R8','DevKitC-1','ESP32-S3-DevKitC-1-N16R8','Wi-Fi MCU','ஈஎஸ்பி32','மைக்ரோகண்ட்ரோலர்'],
+ detail:'A family of programmable microcontrollers; the featured ESP32-S3 board supports Wi-Fi and Bluetooth Low Energy.',
+ tamil:'ESP32 என்பது மைக்ரோகண்ட்ரோலர் குடும்பம். படத்தில் உள்ள ESP32-S3 பலகையில் Wi-Fi மற்றும் Bluetooth Low Energy வசதிகள் உள்ளன. S3 பின்கள் 3.3 V லாஜிக்கைப் பயன்படுத்துகின்றன; 5 V சிக்னலை நேரடியாக இணைக்கக் கூடாது.',
+ use:'Wireless sensor projects, data logging and low-voltage embedded prototypes.',
+ principle:'A development board combines a microcontroller or radio module, power regulation, programming interfaces and pin headers. On the pictured DevKitC-1, the ESP32-S3 runs the program and supports wireless communication; the board provides native USB and a separate USB-to-UART connection.',
+ identify:'Espressif’s representative photograph shows an ESP32-S3-DevKitC-1 v1.1 with a WROOM-1 module, two USB connectors and rows of pin headers. The image does not verify the memory suffix. Check the ordering code or the board supplier’s documentation.',
+ choose:'Check the exact module, board revision, flash, PSRAM, and available GPIO pins. Consult the applicable pinout rather than copying the pin assignments of another ESP32 board.',
+ safety:'Use isolated, low-voltage learning circuits. ESP32-S3 GPIO is not 5 V tolerant.',
+ limits:'Pin availability can vary with board revision and memory option. Bluetooth Low Energy on ESP32-S3 does not mean Bluetooth Classic support.',
+ related:['arduino-uno','hall-effect-sensor','digital-multimeter'],ref:['Espressif: ESP32-S3-DevKitC-1 v1.1 user guide','https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html'],
+ notes:[['Espressif documentation reuse terms','https://github.com/espressif/esp-dev-kits/blob/7f8b1c1334db243f284bcae0b4d46762dfbc4095/README.md#open-source-licensing']],
+ supplement:{topic:'ESP32-S3 N16R8',en:'Espressif lists ESP32-S3-DevKitC-1-N16R8 with 16 MB flash, 8 MB PSRAM and a WROOM-1 module with an onboard PCB antenna. The DevKitC-1U-N16R8 ordering variant uses a WROOM-1U external antenna connector and lists the same memory sizes. Flash stores the program and data without power; PSRAM is volatile working memory. These are documented ordering variants, not a memory identification from the representative photograph.',ta:'Espressif பட்டியலின்படி ESP32-S3-DevKitC-1-N16R8 பலகையில் 16 MB ஃபிளாஷ், 8 MB PSRAM மற்றும் பலகை ஆண்டெனா உள்ள WROOM-1 மாட்யூல் உள்ளது. DevKitC-1U-N16R8 வகையில் அதே நினைவக அளவுகளுடன் வெளிப்புற ஆண்டெனா இணைப்பு உள்ளது. மின்சாரம் அணைந்த பிறகும் ஃபிளாஷ் தரவை வைத்திருக்கும்; PSRAM தற்காலிக நினைவகம். படத்தைப் பார்த்து மட்டும் நினைவக வகையை உறுதி செய்ய முடியாது.',ref:['Espressif: N16R8 ordering information','https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html#ordering-information']},
+ photo:{url:'https://github.com/espressif/esp-dev-kits/blob/7f8b1c1334db243f284bcae0b4d46762dfbc4095/docs/_static/esp32-s3-devkitc-1/esp32-s3-devkitc-1-v1.1-isometric.png',credit:'Espressif Systems',license:['CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'],alt:'Representative ESP32-S3-DevKitC-1 v1.1 with a WROOM-1 module, two USB connectors and pin headers; memory option not identifiable',edits:'Converted to WebP; catalogue thumbnail resized. Memory suffix not confirmed by this photograph.'}
+}
 ];

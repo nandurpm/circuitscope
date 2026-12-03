@@ -10,6 +10,7 @@
   <url><loc>https://circuitscope.pages.dev/electro/contactor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/timer-555/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/arduino-uno/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/battery/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/bjt/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/brushed-dc-motor/</loc></url>
@@ -23,6 +24,7 @@
   <url><loc>https://circuitscope.pages.dev/components/diode/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/contactor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/relay/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/esp32/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/hall-effect-sensor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/inductive-proximity-sensor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/inductor/</loc></url>

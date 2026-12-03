@@ -1,8 +1,10 @@
-import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt} from './circuit-models.mjs?v=hall-hysteresis-1';
+import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt} from './circuit-models.mjs?v=adc-quantization-1';
 
 const fmt=new Intl.NumberFormat('en',{maximumFractionDigits:4});
 const format=(n,unit='')=>(n!==0&&Math.abs(n)<1e-4?n.toExponential(2):fmt.format(n))+(unit?' '+unit:'');
 const hallState=detected=>detected?'Detected':'Not detected';
+const voltageFormat=new Intl.NumberFormat('en',{maximumFractionDigits:7});
+const adcVolts=v=>voltageFormat.format(v)+' V';
 const configs={
  'loaded-divider':{
   fields:[['vin','Input voltage (V)',3,0,24],['rTop','Upper resistor (kΩ)',10,.01,1000],['rBottom','Lower resistor (kΩ)',10,.01,1000],['load','Load resistor (kΩ; leave blank for no load)','',.01,1000]],
@@ -63,6 +65,29 @@ const configs={
    const input=t=>{const i=Math.floor(t);return samples[i]+(t-i)*((samples[i+1]??samples[i])-samples[i]);};
    const steps=edges=>edges.map(({time,level})=>({time,value:level*3.3}));
    return {duration:durationMs,marker:v.cursorMs/durationMs,min:0,max:3.3,timeUnit:'ms',series:[['Noisy input',input],['Single threshold',null,steps(plain),3.3],['Schmitt output',null,steps(filtered),3.3]]};
+  }
+ },
+ 'adc-quantization':{
+  fields:[['bits','Resolution (bits)',4,2,12,1],['vin','Virtual input voltage (V)',1.3,-1,5]],
+  objective:'One voltage bin, one digital code. Change the input slightly and see when the code stays the same. The 3.3 V full scale belongs to this model, not to an ESP32-S3 input pin.',
+  tamil:'ADC, தொடர்ச்சியாக மாறும் உள்ளீட்டு மின்னழுத்தத்தை எண் குறியீடாக மாற்றுகிறது. ஒரே மின்னழுத்தப் படிக்குள் உள்ள மதிப்புகளுக்கு ஒரே குறியீடுதான் கிடைக்கும். பிட்கள் அதிகரித்தால் படியின் அகலம் குறையும்.',
+  parts:'A virtual input and an ideal unipolar ADC with a 3.3 V model full scale. This is not the ESP32-S3 measurement range or a voltage for a real pin.',
+  formula:'An N-bit model has 2ᴺ codes, numbered 0 to 2ᴺ − 1. One LSB (the bin width) is 3.3 V ÷ 2ᴺ. Inside the range, the model rounds Vin ÷ LSB down to the nearest integer. An exact interior boundary enters the higher bin. At or below 0 V the code is 0; at or above 3.3 V it is the maximum code. The table shows nominal bins within full scale: lower limit included, upper limit excluded. Real ADCs can use different transition conventions. This model omits offset, gain error, noise, and sampling behavior.',
+  steps:'At 4 bits, try 1.30 V and 1.35 V. Both are in one bin. Try 1.45 V to cross the upper edge, then compare 1.30 V and 1.35 V at 8 bits. Try −0.1 V and 3.4 V only as virtual inputs to see what clipping means.',
+  expected:'At 4 bits the width is 0.20625 V. Both 1.30 V and 1.35 V give 6 (0110); 1.45 V gives 7 (0111). At 8 bits the width is about 0.0128906 V, and 1.30 V and 1.35 V give different codes.',
+  question:'Does the binary code tell you the exact input voltage?',
+  answer:'No. Several input voltages can yield the same code because they fall in the same bin. More bits narrow that bin, but resolution alone does not establish a real ADC’s accuracy.',
+  answerTamil:'இல்லை. ஒரே படிக்குள் பல மின்னழுத்த மதிப்புகளுக்கு ஒரே குறியீடு கிடைக்கும். பிட்கள் அதிகமானால் படியின் அகலம் குறையும்; ஆனால் அதை மட்டும் வைத்து உண்மையான ADC-யின் துல்லியத்தைத் தீர்மானிக்க முடியாது.',
+  links:[['Analog Devices: ADC terminology and LSB size','https://www.analog.com/en/resources/technical-articles/types-of-adcs-and-dacs.html'],['Espressif: ESP32-S3 ADC range and calibration','https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-reference/peripherals/adc/index.html']],
+  calculate:quantizeAdc,
+  values:(v,r)=>[['Decimal code',String(r.code)],['Binary code',r.binary],['Step size (1 LSB)',adcVolts(r.lsb)],['Number of codes',String(r.levels)],['Input range status',({below:'Below range · clamped',above:'Above range · clamped','full-scale':'At full scale · maximum code',in:'Within model range'})[r.range]]],
+  table:(v,r)=>{
+   const first=Math.max(0,r.code-1),last=Math.min(r.maxCode,r.code+1);
+   const rows=Array.from({length:last-first+1},(_,i)=>{
+    const code=first+i;
+    return [code,adcVolts(code*r.lsb),adcVolts((code+1)*r.lsb)];
+   });
+   return {caption:'Nominal code bins (rounded for display)',headers:['Code','Lower limit','Upper limit'],rows,activeIndex:r.code-first};
   }
  },
  'hall-hysteresis':{
@@ -185,9 +210,10 @@ function schematic(root,id){
   'half-wave-rectifier':['Sine source → diode anode','Diode cathode → Vout → load resistor → return'],
   'bridge-rectifier':['Sine source → AC terminals (~, ~)','Bridge DC terminals (+, −) → load resistor','Two diodes conduct in each half-cycle']
  };
- if(id==='switch-debounce'||id==='schmitt-hysteresis'||id==='bridge-smoothing'||id==='hall-hysteresis'){
+ if(id==='switch-debounce'||id==='schmitt-hysteresis'||id==='bridge-smoothing'||id==='hall-hysteresis'||id==='adc-quantization'){
   const diagram=el(root,'figure',null,{class:'circuit-schematic'});
   el(diagram,'figcaption','Signal flow · simplified');
+  if(id==='adc-quantization'){el(diagram,'code','Virtual voltage → equal-width bins → straight binary code');return;}
   if(id==='hall-hysteresis'){el(diagram,'code','Virtual magnetic field → two thresholds → detection state');return;}
   if(id==='bridge-smoothing'){el(diagram,'code','Simulated sine source → full-wave bridge → load with optional capacitor');return;}
   el(diagram,'code',id==='schmitt-hysteresis'?'Same noisy input → single-threshold inverter and Schmitt inverter → separate logic outputs':'Virtual button → raw logic input → stable-time filter → debounced output');

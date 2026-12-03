@@ -104,6 +104,7 @@ with sync_playwright() as p:
       ('capacitor','RC charging and discharging','rc-step'),
       ('bridge-rectifier','Full-wave bridge rectifier','bridge-rectifier'),
       ('push-button','Switch bounce and debounce','switch-debounce'),
+      ('brushed-dc-motor','H-bridge direction, coast and brake','h-bridge-logic'),
       ('reed-switch','Switch bounce and debounce (generic contact model)','switch-debounce'),
   ]:
     page.goto(base+'/components/'+topic+'/')

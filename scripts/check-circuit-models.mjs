@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt} from '../public/electro/circuit-models.mjs';
+import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,hBridgeState,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt} from '../public/electro/circuit-models.mjs';
 const near=(a,b,eps=1e-9)=>assert.ok(Math.abs(a-b)<=eps,`${a} != ${b}`);
 const d={vin:3,rTop:10_000,rBottom:10_000,load:null};
 near(divider(d).voltage,1.5);near(divider(d).loadCurrent,0);
@@ -147,3 +147,17 @@ assert.throws(()=>adc(Infinity,4),RangeError);
 for(const bits of [1,4.5,13])assert.throws(()=>adc(1,bits),RangeError);
 for(const fs of [0,-1,NaN])assert.throws(()=>adc(1,4,fs),RangeError);
 console.log('ADC quantization: code bins, both endpoints, clipping and 24,570 boundary decisions passed.');
+
+const bridgeStates=[0,1,2,3].map(i=>hBridgeState({in1:i>>1,in2:i%2}));
+assert.deepEqual(bridgeStates,[
+ {out1:'Z',out2:'Z',mode:'Coast',differential:null},
+ {out1:'L',out2:'H',mode:'Reverse request',differential:-5},
+ {out1:'H',out2:'L',mode:'Forward request',differential:5},
+ {out1:'L',out2:'L',mode:'Brake',differential:0}
+]);
+assert.equal(hBridgeState({in1:1,in2:0,supply:3.3}).differential,3.3);
+assert.equal(hBridgeState({in1:0,in2:1,supply:3.3}).differential,-3.3);
+for(const input of [null,NaN,.5,2,'1'])assert.throws(()=>hBridgeState({in1:input,in2:0}),RangeError);
+assert.throws(()=>hBridgeState({in1:0,in2:-1}),RangeError);
+assert.throws(()=>hBridgeState({in1:1,in2:1,supply:0}),RangeError);
+console.log('H-bridge logic: all four output states, differential sign, undriven coast, and invalid inputs passed.');

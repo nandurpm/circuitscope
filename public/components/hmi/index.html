@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human–machine interface (HMI) | CircuitScope</title><meta name="description" content="Displays machine data and lets the operator send configured requests to a controller.">
+<link rel="canonical" href="https://circuitscope.pages.dev/components/hmi/">
+<meta property="og:type" content="article"><meta property="og:title" content="Human–machine interface (HMI) | CircuitScope"><meta property="og:description" content="Displays machine data and lets the operator send configured requests to a controller."><meta property="og:image" content="https://circuitscope.pages.dev/components/photos/hmi.webp"><meta property="og:url" content="https://circuitscope.pages.dev/components/hmi/">
+<link rel="icon" href="/favicon.ico"><script src="/theme.js?v=ist-edition-2"></script><link rel="stylesheet" href="/style.css?v=component-nav-1"><link rel="stylesheet" href="/components/library.css">
+<script type="module" src="/components/detail.mjs"></script></head><body class="home component-library"><a class="skip" href="#library-content">Skip to content</a><header class="shell top"><div class="header-signature">
+  <div class="signature-wordmark"><a href="/" aria-label="CircuitScope"><img src="/media/brand/circuitscope-logo.webp" width="560" height="149" alt="CircuitScope"></a></div>
+  <svg class="signature-circuit" viewBox="0 0 124 58" fill="none" aria-hidden="true" focusable="false">
+    <path class="signature-route" d="M3 29h12l10-13h12m-12 13 10 13h12m31-26h12l11 13h19M89 42l12-13" pathLength="100"/>
+    <g class="signature-part signature-resistor">
+      <path d="M37 16h5l4-6 6 12 6-12 6 12 5-6h9"/>
+    </g>
+    <g class="signature-part signature-capacitor">
+      <path d="M47 42h9m0-7v14m6-14v14m0-7h8"/>
+    </g>
+    <g class="signature-part signature-chip">
+      <rect x="72" y="35" width="17" height="14" rx="3"/>
+      <path d="M77 32v3m7-3v3m-7 14v3m7-3v3"/>
+    </g>
+    <circle class="signature-node" cx="120" cy="29" r="3"/>
+  </svg>
+</div><nav aria-label="Main"><a href="/#explore">Field guide</a><a href="/components/">Component Library</a><a href="/electro/">ELECTRO Lab</a><a href="https://www.instagram.com/circuitscope.tech/" rel="me">Instagram</a><a href="/#about">About</a></nav><span class="lang"><span lang="ta">தமிழ்</span> · English subtitles</span></header>
+<main class="shell encyclopedia" id="library-content" tabindex="-1">
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/components/">Component Library</a> / <span aria-current="page">HMI</span></nav>
+<article data-component-id="hmi" data-component-name="Human–machine interface (HMI)">
+<div class="detail-hero"><div><p class="eyebrow">Industrial Automation Components · Beginner</p><h1>Human–machine interface (HMI)</h1><p class="lead">Displays machine data and lets the operator send configured requests to a controller.</p><p lang="ta">HMI என்பது இயக்குநருக்கும் இயந்திரத்துக்கும் இடையிலான திரை அல்லது பொத்தான் முகப்பு. இயந்திரத்தின் நிலை, அளவீடு, எச்சரிக்கை போன்றவற்றைக் காட்டும். இயக்குநர் கொடுக்கும் கோரிக்கையை HMI அனுப்பலாம்; அதை ஏற்றுச் செயல்படுத்தலாமா என்பதை கட்டுப்படுத்தியின் நிரல் தீர்மானிக்கும். எச்சரிக்கையைப் பார்த்ததாகப் பதிவு செய்வது மட்டும் கோளாறைச் சரிசெய்யாது.</p><p class="detail-use"><strong>Typical use:</strong> Viewing a simulated machine’s status or alarm history, and entering permitted values on a training interface.</p></div>
+<figure><a id="photo-open" class="detail-photo" href="/components/photos/hmi.webp" aria-label="Enlarge photograph: Human–machine interface (HMI)"><img src="/components/photos/hmi.webp" alt="Front of a Siemens SIMATIC OP77B operator panel with a display, function keys and a numeric keypad"></a><figcaption>Real photograph · Alf van Beem · <a href="https://commons.wikimedia.org/wiki/File:Siemens_Operator_Panel_OP77B,_voorkant.JPG">Original</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a> · Resized and converted to WebP.</figcaption></figure></div>
+<div class="detail-sections"><section><h2>Identify it</h2><p>The pictured Siemens SIMATIC OP77B is a keypad-operated panel with a display and physical function keys. Not all HMIs are touchscreens. Key assignments and the information shown depend on the project.</p></section>
+<section><h2>How it works</h2><p>A configured operator screen displays values from named variables called tags. External tags can exchange data with a PLC. A button may send a command request, while a separate feedback tag reports the actual machine state. A display, request and confirmed state are different.</p><details><summary>Selection checks and limitations</summary><p>Check supported controller protocols, display and controls, engineering-software version, environment, permissions, and how communication failures will be shown to the operator.</p><p>A displayed value can be stale if communication is lost. Clear separation of requests, alarms and feedback helps prevent misinterpretation.</p></details></section>
+<section class="safe-note"><h2>Safe learning</h2><p>Practice on a mock HMI or software trainer. Do not send commands to installed machinery or rely on a standard HMI screen, alarm acknowledgement or stop button as a safety function.</p></section>
+<section><h2>References &amp; related topics</h2><ul><li><a href="https://cache.industry.siemens.com/dl/files/916/21084916/att_32248/v1/ba_op7xx_en_en-US.pdf#page=66">Siemens: OP 73, OP 77A and OP 77B operating instructions, section 5.2</a></li><li><a href="/components/plc/">Programmable logic controller (PLC)</a></li><li><a href="/components/vfd/">Variable-frequency drive (VFD)</a></li><li><a href="https://docs.tia.siemens.cloud/r/en-us/v20/communicating-with-plcs-basic-panels-panels-comfort-panels-rt-advanced-rt-professional/data-exchange-basic-panels-panels-comfort-panels-rt-advanced-rt-professional/data-exchange-using-tags-basic-panels-panels-comfort-panels-rt-advanced-rt-professional/external-tags-basic-panels-panels-comfort-panels-rt-advanced">Siemens WinCC: external tags and PLC data exchange</a></li></ul></section></div>
+</article>
+<dialog id="photo-dialog" aria-labelledby="photo-title"><div class="player-head"><h2 id="photo-title">Component photograph</h2><form method="dialog"><button aria-label="Close photograph">×</button></form></div><div class="photo-tools"><button type="button" id="photo-zoom" aria-pressed="false">Zoom in</button><a href="/components/photos/hmi.webp">Open full image</a></div><div id="zoom-area" class="zoom-area" tabindex="0" aria-label="Photograph viewing area"></div></dialog></main>
+<footer class="shell footer"><p>Real components. Tamil and English explanations.</p><nav aria-label="Related sections"><a href="/">CircuitScope</a> · <a href="/electro/">ELECTRO Lab</a></nav></footer></body></html>

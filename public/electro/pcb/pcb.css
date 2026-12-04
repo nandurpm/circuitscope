@@ -29,3 +29,15 @@
 .pcb-defect-grid img{display:block;width:100%;height:auto;border-radius:.45rem}
 .pcb-defect-grid figcaption{font-size:.9rem;margin-block:.55rem;overflow-wrap:anywhere}
 #solder-inspection{scroll-margin-top:1rem}
+.pcb-lesson-links{display:flex;flex-wrap:wrap;column-gap:1.15rem;row-gap:.4rem}
+#decoupling-layout{scroll-margin-top:1rem}
+.pcb-loop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;margin-block:1rem}
+.pcb-loop-grid figure{margin:0;padding:.8rem 1rem;border:1px solid var(--line);border-radius:.8rem;background:var(--surface);min-width:0}
+.pcb-loop-grid svg{display:block;width:min(100%,25rem);height:auto;margin-inline:auto}
+.pcb-loop-grid svg text{fill:currentColor;font-size:14px;font-weight:650}
+.pcb-loop-box{stroke:currentColor;fill:none;stroke-width:2}
+.pcb-loop-out,.pcb-loop-return{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.pcb-loop-return{stroke-dasharray:5 4}
+.pcb-loop-values{width:min(100%,38rem);margin-block:1rem;border-collapse:collapse}
+.pcb-loop-values caption{text-align:start;font-weight:700;padding-block-end:.4rem}
+.pcb-loop-values th,.pcb-loop-values td{border:1px solid var(--line);padding:.35rem .55rem;text-align:start}

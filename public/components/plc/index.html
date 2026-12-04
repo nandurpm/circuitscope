@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programmable logic controller (PLC) | CircuitScope</title><meta name="description" content="Reads machine signals and evaluates a stored program to decide how outputs should respond.">
+<link rel="canonical" href="https://circuitscope.pages.dev/components/plc/">
+<meta property="og:type" content="article"><meta property="og:title" content="Programmable logic controller (PLC) | CircuitScope"><meta property="og:description" content="Reads machine signals and evaluates a stored program to decide how outputs should respond."><meta property="og:image" content="https://circuitscope.pages.dev/components/photos/plc.webp"><meta property="og:url" content="https://circuitscope.pages.dev/components/plc/">
+<link rel="icon" href="/favicon.ico"><script src="/theme.js?v=ist-edition-2"></script><link rel="stylesheet" href="/style.css?v=component-nav-1"><link rel="stylesheet" href="/components/library.css">
+<script type="module" src="/components/detail.mjs"></script></head><body class="home component-library"><a class="skip" href="#library-content">Skip to content</a><header class="shell top"><div class="header-signature">
+  <div class="signature-wordmark"><a href="/" aria-label="CircuitScope"><img src="/media/brand/circuitscope-logo.webp" width="560" height="149" alt="CircuitScope"></a></div>
+  <svg class="signature-circuit" viewBox="0 0 124 58" fill="none" aria-hidden="true" focusable="false">
+    <path class="signature-route" d="M3 29h12l10-13h12m-12 13 10 13h12m31-26h12l11 13h19M89 42l12-13" pathLength="100"/>
+    <g class="signature-part signature-resistor">
+      <path d="M37 16h5l4-6 6 12 6-12 6 12 5-6h9"/>
+    </g>
+    <g class="signature-part signature-capacitor">
+      <path d="M47 42h9m0-7v14m6-14v14m0-7h8"/>
+    </g>
+    <g class="signature-part signature-chip">
+      <rect x="72" y="35" width="17" height="14" rx="3"/>
+      <path d="M77 32v3m7-3v3m-7 14v3m7-3v3"/>
+    </g>
+    <circle class="signature-node" cx="120" cy="29" r="3"/>
+  </svg>
+</div><nav aria-label="Main"><a href="/#explore">Field guide</a><a href="/components/">Component Library</a><a href="/electro/">ELECTRO Lab</a><a href="https://www.instagram.com/circuitscope.tech/" rel="me">Instagram</a><a href="/#about">About</a></nav><span class="lang"><span lang="ta">தமிழ்</span> · English subtitles</span></header>
+<main class="shell encyclopedia" id="library-content" tabindex="-1">
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/components/">Component Library</a> / <span aria-current="page">PLC</span></nav>
+<article data-component-id="plc" data-component-name="Programmable logic controller (PLC)">
+<div class="detail-hero"><div><p class="eyebrow">Industrial Automation Components · Beginner</p><h1>Programmable logic controller (PLC)</h1><p class="lead">Reads machine signals and evaluates a stored program to decide how outputs should respond.</p><p lang="ta">பி.எல்.சி. என்பது நிரல்படுத்தக்கூடிய தொழிற்சாலைக் கட்டுப்படுத்தி. உணரிகள் மற்றும் பொத்தான்களிலிருந்து உள்ளீடுகளைப் படித்து, சேமித்த நிரலில் உள்ள நிபந்தனைகளைச் சரிபார்த்து வெளியீட்டு மதிப்புகளை மாற்றுகிறது. ஒரே நிரலை மீண்டும் மீண்டும் இயக்கும் முறைக்கு ஸ்கேன் சுழற்சி என்று பெயர். திரையில் நிலையை காட்டுவது பொதுவாக HMI-யின் வேலை.</p><p class="detail-use"><strong>Typical use:</strong> Sequencing a simulated machine or counting items detected by a sensor in a software trainer.</p></div>
+<figure><a id="photo-open" class="detail-photo" href="/components/photos/plc.webp" aria-label="Enlarge photograph: Programmable logic controller (PLC)"><img src="/components/photos/plc.webp" alt="Siemens SIMATIC S7-1200 programmable logic controller shown beside expansion modules"></a><figcaption>Real photograph · UlrichAAB · <a href="https://commons.wikimedia.org/wiki/File:Simatic_S7-1200.JPG">Original</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Resized and converted to WebP.</figcaption></figure></div>
+<div class="detail-sections"><section><h2>Identify it</h2><p>The representative Siemens SIMATIC S7-1200 photograph shows the controller with expansion modules alongside it. To establish I/O type, count, supply and firmware compatibility, check the individual module labels and documentation.</p></section>
+<section><h2>How it works</h2><p>A typical cyclic task samples configured inputs, runs the user logic and calculates output values. Many PLCs use an input and output memory snapshot called a process image. Physical I/O refresh order and event handling depend on the CPU, task and configuration.</p><details><summary>Selection checks and limitations</summary><p>Check the required input and output signal types, timing, communication protocol and available expansion. A standard PLC and a safety-rated controller are not interchangeable.</p><p>A cyclic task can miss pulses shorter than its effective sampling interval; input filtering and task timing matter. Dedicated hardware or event features are model-dependent.</p></details></section>
+<section class="safe-note"><h2>Safe learning</h2><p>Use a software simulation for practice. Do not connect to or change configuration on installed machinery or substitute ordinary control logic for a validated safety function.</p></section>
+<section><h2>References &amp; related topics</h2><ul><li><a href="https://docs.tia.siemens.cloud/r/simatic_s7_1200_manual_collection_enus_20/plc-concepts/execution-of-the-user-program/processing-the-scan-cycle-in-run-mode">Siemens SIMATIC S7-1200: processing the scan cycle in RUN mode</a></li><li><a href="/components/hmi/">Human–machine interface (HMI)</a></li><li><a href="/components/vfd/">Variable-frequency drive (VFD)</a></li><li><a href="/components/inductive-proximity-sensor/">Inductive proximity sensor</a></li></ul></section></div>
+</article>
+<dialog id="photo-dialog" aria-labelledby="photo-title"><div class="player-head"><h2 id="photo-title">Component photograph</h2><form method="dialog"><button aria-label="Close photograph">×</button></form></div><div class="photo-tools"><button type="button" id="photo-zoom" aria-pressed="false">Zoom in</button><a href="/components/photos/plc.webp">Open full image</a></div><div id="zoom-area" class="zoom-area" tabindex="0" aria-label="Photograph viewing area"></div></dialog></main>
+<footer class="shell footer"><p>Real components. Tamil and English explanations.</p><nav aria-label="Related sections"><a href="/">CircuitScope</a> · <a href="/electro/">ELECTRO Lab</a></nav></footer></body></html>

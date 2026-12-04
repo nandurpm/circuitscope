@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PCB Identification Lab | CircuitScope</title>
-<meta name="description" content="Identify parts on a real Arduino Uno R3 printed circuit board, compare through-hole and surface-mount parts, and check what you learned.">
+<meta name="description" content="Identify parts on a real Arduino Uno R3 printed circuit board, compare through-hole and surface-mount parts, and explore how PCB decoupling paths affect a teaching model.">
 <link rel="canonical" href="https://circuitscope.pages.dev/electro/pcb/">
 <link rel="icon" href="/favicon.ico"><script src="/theme.js?v=ist-edition-2"></script>
-<link rel="stylesheet" href="/style.css?v=component-nav-1"><link rel="stylesheet" href="pcb.css?v=solder-practice-1">
+<link rel="stylesheet" href="/style.css?v=component-nav-1"><link rel="stylesheet" href="pcb.css?v=decoupling-layout-1">
 <script type="module" src="pcb.mjs?v=solder-practice-1"></script>
 </head>
 <body class="home">
@@ -58,7 +58,7 @@
 <details id="part-6"><summary>6. Main ICSP header</summary><p>This six-pin header near the main MCU is its programming header; the board has another header for the USB interface. Use the official schematic to confirm which header belongs to which device.</p><p lang="ta">இந்த ஆறு முனை ICSP இணைப்பி முதன்மை மைக்ரோகண்ட்ரோலருக்கானது; USB சிப்பிற்கு வேறு இணைப்பி உள்ளது.</p></details></div>
 </div>
 </section>
-<p><a href="#solder-inspection">Inspect three solder close-ups</a></p>
+<p class="pcb-lesson-links"><a href="#solder-inspection">Inspect three solder close-ups</a><a href="#decoupling-layout">Compare PCB decoupling loops</a></p>
 <section aria-labelledby="inspection-title">
 <h2 id="inspection-title">What to record</h2>
 <ol><li>Record the board revision and which side you can see.</li><li>Separate what you can identify from what you can’t verify. For example, the DIP package and the SMD IC are visible; most underside solder joints are not.</li><li>Use the schematic or assembly drawing to confirm designators. Prefixes such as R, C and U often denote a resistor, capacitor and integrated circuit, but conventions and numbering differ.</li></ol>
@@ -90,6 +90,54 @@
 <fieldset><legend>3. Does a dull solder surface by itself prove a crack?</legend><label><input type="radio" name="crack" required value="0"> Yes</label><label><input type="radio" name="crack" required value="1" data-correct> No, inspect for an actual separation</label></fieldset>
 <div class="pcb-quiz-actions" hidden><button type="submit" class="primary">Check solder answers</button><button type="reset" class="channel-button">Reset solder answers</button></div><p id="solder-score" role="status"></p></form>
 <details><summary>Read the solder answer explanations</summary><ol><li>Some adjacent pins are intentionally joined, so confirm the intended connection.</li><li>A gap between the lifted terminal and its pad is visible; the cause is not.</li><li>A visible break is useful evidence. Finish or dullness alone is insufficient.</li></ol></details>
+</section>
+<section id="decoupling-layout" aria-labelledby="decoupling-title">
+<h2 id="decoupling-title">PCB decoupling: compare two current loops</h2>
+<p>A local decoupling capacitor can supply a brief change in an IC’s current. Follow the full loop: from the capacitor to the IC supply pin, through the load, then back from the IC ground pin to the capacitor. The return path matters as much as the outward path.</p>
+<p lang="ta">IC-யின் மின்னோட்டம் திடீரென மாறும்போது, அருகிலுள்ள டிகப்பிளிங் மின்தேக்கி சிறிது நேரத்திற்கு மின்னோட்டத்தை வழங்கலாம். மின்தேக்கியிலிருந்து IC மின்வழங்கு முனை வழியாகச் சென்று, IC தரை முனையிலிருந்து மீண்டும் மின்தேக்கிக்குத் திரும்பும் முழுப் பாதையையும் பாருங்கள். திரும்பும் பாதையும் முக்கியம்.</p>
+<p class="pcb-notice"><strong>Teaching model only.</strong> These are original, simplified path diagrams, not traces from the Arduino photo or a routing template. The inductances are assumed, not measured or calculated from the drawings. Don’t infer a value from visible trace length alone.</p>
+<p lang="ta">இவை விளக்கத்திற்கான எளிய வரைபடங்கள்; Arduino படத்தில் உள்ள தடங்கள் அல்ல. காட்டிய மின்தூண்டல் மதிப்புகள் எடுத்துக்காட்டுக்காகக் கருதப்பட்டவை; அவை அளக்கப்பட்ட மதிப்புகள் அல்ல.</p>
+<div class="pcb-loop-grid">
+<figure>
+<svg viewBox="0 0 300 144" role="img" aria-labelledby="compact-loop-title compact-loop-desc">
+<title id="compact-loop-title">A. Compact outward and return paths</title><desc id="compact-loop-desc">The capacitor and IC are side by side. A straight supply leg and a short dashed return leg enclose a small loop.</desc>
+<rect class="pcb-loop-box" x="36" y="32" width="46" height="68" rx="6"/><rect class="pcb-loop-box" x="196" y="32" width="67" height="68" rx="6"/>
+<path class="pcb-loop-out" d="M82 49H196 M142 44l7 5-7 5"/><path class="pcb-loop-return" d="M196 81H82"/><path class="pcb-loop-out" d="M155 76l-7 5 7 5"/>
+<text x="59" y="70" text-anchor="middle">C</text><text x="229" y="70" text-anchor="middle">IC</text>
+<text x="139" y="39" text-anchor="middle">Supply</text><text x="139" y="102" text-anchor="middle">Return</text>
+</svg>
+<figcaption><strong>A. Compact loop.</strong> Both legs stay close together.</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 300 144" role="img" aria-labelledby="detour-loop-title detour-loop-desc">
+<title id="detour-loop-title">B. Compact supply leg with a detouring return</title><desc id="detour-loop-desc">The capacitor and IC are still side by side. A straight supply leg and a dashed return leg that detours downward enclose a larger loop.</desc>
+<rect class="pcb-loop-box" x="36" y="32" width="46" height="68" rx="6"/><rect class="pcb-loop-box" x="196" y="32" width="67" height="68" rx="6"/>
+<path class="pcb-loop-out" d="M82 49H196 M142 44l7 5-7 5"/><path class="pcb-loop-return" d="M196 81H172V112H106V81H82"/><path class="pcb-loop-out" d="M155 107l-7 5 7 5"/>
+<text x="59" y="70" text-anchor="middle">C</text><text x="229" y="70" text-anchor="middle">IC</text>
+<text x="139" y="39" text-anchor="middle">Supply</text><text x="139" y="134" text-anchor="middle">Return</text>
+</svg>
+<figcaption><strong>B. Return detour.</strong> The capacitor is still nearby, but the return widens the loop.</figcaption>
+</figure>
+</div>
+<h3>Two separate effects</h3>
+<p><strong>1. Inductive voltage.</strong> For a linear 10 mA current change in 10 ns, ΔI/Δt = 10<sup>6</sup> A/s. Multiply that slope by the assumed connection inductance. The table gives a magnitude, not the sign or the complete voltage at the IC.</p>
+<table class="pcb-loop-values">
+<caption>Same current slope, two hypothetical inductances</caption>
+<thead><tr><th scope="col">Model</th><th scope="col">Assumed L</th><th scope="col">|L × ΔI/Δt|</th></tr></thead>
+<tbody><tr><th scope="row">A. Compact loop</th><td>2 nH</td><td>2 mV</td></tr>
+<tr><th scope="row">B. Return detour</th><td>20 nH</td><td>20 mV</td></tr></tbody>
+</table>
+<p><strong>2. Capacitor droop.</strong> In a different example, an ideal 100 nF capacitor that supplies 10 mA for 100 ns loses 10 mV: ΔV = I × Δt/C. This is charge loss, not inductive voltage. Don’t add these example results to predict ripple: they use different current waveforms and omit the rest of the circuit.</p>
+<p lang="ta">முதல் எடுத்துக்காட்டில் வேகமாக மாறும் மின்னோட்டத்தால், இணைப்பின் மின்தூண்டலில் 2 mV அல்லது 20 mV உருவாகிறது. இரண்டாவது, தனி எடுத்துக்காட்டில், மின்தேக்கி மின்னூட்டத்தை வழங்குவதால் அதன் மின்னழுத்தம் 10 mV குறைகிறது. இவை வேறு விளைவுகள்; இரண்டு கணக்குகளையும் சேர்த்து உண்மைப் பலகையின் மின்னழுத்த ஏற்ற இறக்கத்தைக் கணிக்க முடியாது.</p>
+<h3>Check your reasoning</h3>
+<p>Both capacitors sit at the same distance from their IC. Which loop is wider? For the same current slope, which model has the larger inductive voltage?</p>
+<p lang="ta">இரு படங்களிலும் மின்தேக்கிக்கும் IC-க்கும் இடையிலான தூரம் ஒன்றே. எந்தச் சுற்றுப் பாதை அகலமானது? ஒரே மின்னோட்ட மாற்ற விகிதத்தில் எந்த மாதிரியில் தூண்டப்பட்ட மின்னழுத்தம் அதிகம்?</p>
+<details><summary>Reveal decoupling answer / <span lang="ta">விடையைப் பார்க்க</span></summary>
+<p><strong>B, the return-detour example.</strong> At the modeled current slope, its assumed inductance gives 20 mV, ten times A’s 2 mV. The position of the capacitor alone did not determine the whole loop.</p>
+<p>On a photographed board, package proximity does not establish the actual nets, return route, or capacitor value. Use the schematic to identify connections and board-layout documentation to follow the actual route.</p>
+<p lang="ta">விடை B. கருதிய மின்தூண்டல் அதிகம் என்பதால் 20 mV கிடைக்கிறது. IC-க்கு அருகில் ஒரு மின்தேக்கி இருப்பதைப் படம் காட்டலாம்; அதன் இணைப்பையோ மதிப்பையோ படம் மட்டும் உறுதிப்படுத்தாது.</p>
+</details>
+<p>References: <a href="https://www.analog.com/media/en/training-seminars/tutorials/MT-101.pdf#page=6">Analog Devices MT-101, Figure 6: supply and return paths (PDF)</a> · <a href="https://www.analog.com/media/en/technical-documentation/application-notes/an66f.pdf#page=69">Linear Technology AN66: inductive voltage and capacitor droop (PDF)</a> · <a href="/components/capacitor/">Capacitor profile</a>.</p>
 </section>
 </main>
 <footer class="shell footer"><a href="/electro/">Back to ELECTRO Lab</a> · <a href="/components/">Component Library</a></footer>

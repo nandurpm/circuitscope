@@ -303,5 +303,51 @@ photo:photo('Cyfrowy_czujnik_zbli%C5%BCeniowy_z_efektem_Halla.jpg','AgataOst','C
  related:['vernier-caliper','micrometer'],
  ref:['Starrett: 173MA metric thickness gauge (separate instrument example)','https://www.starrett.com/products/precision-measuring-tools/precision-hand-tools/fixed-gage-standards/thickness-or-feeler-gages/173MA'],
  photo:photo('Metric_feeler_gauge.jpg','Mauro Cateb','CC BY-SA 4.0','Metric feeler gauge with fanned metal leaves bearing thickness markings')
+},
+{
+ id:'wire-stripper',topic:'Wire Stripper',name:'Wire stripper',category:6,sub:'Wire preparation and termination',level:'Beginner',
+ aliases:['stripping pliers','insulation stripper','gauge slots','wire stripping','வயர் ஸ்ட்ரிப்பர்','கம்பி உறை நீக்கி'],
+ detail:'Removes insulation from the end of an individual conductor without cutting the metal underneath.',
+ tamil:'வயர் ஸ்ட்ரிப்பர் மின்கம்பியின் முனையிலுள்ள காப்பு உறையை மட்டும் நீக்கப் பயன்படுகிறது. கம்பியின் அளவுக்கும் அது ஒற்றைத் திடக் கம்பியா அல்லது பல இழைகள் கொண்ட கம்பியா என்பதற்கும் பொருந்தும் கருவியைத் தேர்ந்தெடுக்க வேண்டும். உலோகத்தில் கீறலோ அறுந்த இழைகளோ இருந்தால் அந்த முனையை இணைப்புக்குப் பயன்படுத்த வேண்டாம்.',
+ use:'Preparing a loose training conductor for an appropriate terminal or connector.',
+ principle:'Stripping jaws score the insulation while leaving clearance for the metal conductor, so the cut sleeve can separate from the end. An adjustable model uses a stop to limit jaw closure; a fixed-notch model instead provides openings for specific sizes. A separate cutting edge, if included, severs the wire.',
+ identify:'The photograph shows an open adjustable manual stripper with a stop screw and facing stripping jaws. The linked Klein model is a separate fixed-notch example; its slots and marked size ranges are not features of the pictured tool.',
+ choose:'Check conductor size and whether the manufacturer lists solid, stranded or both; their compatible size ranges can differ. Use the terminal manufacturer’s specified strip length, not a universal length.',
+ safety:'Use only loose, unpowered training wire on a bench. Keep fingers clear of blades; a plastic grip does not establish electrical insulation.',
+ limits:'An opening that is too small can nick metal or cut strands; an oversized opening can leave insulation attached. Fine strands and some insulation materials can require a dedicated stripper.',
+ related:['cable-cutter','crimping-tool'],
+ ref:['Klein Tools: 11055 solid and stranded wire stripper/cutter data sheet (separate example)','https://data.kleintools.com/sites/all/product_assets/documents/brochures/klein/kleintools_datasheet_11055.pdf'],
+ photo:photo('Wire_stripper.jpg','Raul654','CC BY-SA 3.0','Open manual wire stripper with red grips, opposing stripping jaws and an adjustment screw')
+},
+{
+ id:'cable-cutter',topic:'Cable Cutter',name:'Cable cutter',category:6,sub:'Wire preparation and termination',level:'Beginner',
+ aliases:['cable shears','cable-cutting pliers','cable scissors','conductor cutter','கேபிள் கட்டர்','கேபிள் வெட்டி'],
+ detail:'Shears through the full cable cross-section instead of just removing insulation.',
+ tamil:'கேபிள் கட்டர் உறையையும் உள்ளே உள்ள கடத்திகளையும் சேர்த்துக் கேபிளை முழுவதுமாக வெட்டுகிறது. கேபிளின் பொருள், வெளி விட்டம் மற்றும் அமைப்பு ஆகியவை கருவியின் அனுமதிக்கப்பட்ட வரம்புக்குள் இருக்க வேண்டும். செம்பு அல்லது அலுமினியத்துக்கு ஏற்ற கட்டர் எல்லாம் எஃகு கம்பிக்குப் பொருந்தாது.',
+ use:'Cutting an unpowered sample cable to length before preparing the end.',
+ principle:'Curved shearing jaws close around the cable and concentrate force at the cutting edges. Unlike a stripper, a cutter severs both the covering and conductors.',
+ identify:'The photograph shows hand-operated cable-cutting pliers with curved cutting jaws and covered grips. The separate KNIPEX datasheet illustrates material and size restrictions; do not transfer those ratings to the pictured tool.',
+ choose:'Match the manufacturer’s material and capacity limits to the cable’s construction and outside diameter. Do not infer a steel, hard-drawn copper or armoured-cable rating from a soft copper or aluminium rating.',
+ safety:'This profile is for loose, unpowered cable samples only. Keep hands clear of jaws and control loose cut ends. Never use a tool’s grip colour to infer an electrical safety rating.',
+ limits:'An incompatible cable can damage the cutting edge or leave a crushed or burred end. A cutter does not set strip length or form a terminal crimp.',
+ related:['wire-stripper','crimping-tool'],
+ ref:['KNIPEX: Cable Shears 95 11 165, materials and cutting capacity (separate example)','https://www.knipex.com/products/cable-and-wire-rope-shears/cable-shears/cable-shears/9511165'],
+ photo:photo('Z50106160.JPG','Dmitry G','CC BY-SA 3.0','Manual cable cutter with curved shearing jaws and covered handles')
+},
+{
+ id:'crimping-tool',topic:'Crimping Tool',name:'Hand crimping tool',category:6,sub:'Wire preparation and termination',level:'Intermediate',
+ aliases:['terminal crimper','crimp pliers','hand crimper','crimp die','wire terminal','கிரிம்பிங் கருவி','கிரிம்பிங் பிளையர்'],
+ detail:'Forms a compatible terminal barrel around the prepared conductor with a shaped die.',
+ tamil:'கிரிம்பிங் கருவியின் வடிவ அச்சு, டெர்மினலின் உலோகப் பகுதியைக் கம்பியைச் சுற்றிப் பொருந்துமாறு அழுத்தி வடிவமைக்கிறது. டெர்மினல், கம்பி மற்றும் அச்சு மூன்றும் ஒன்றுக்கொன்று பொருந்த வேண்டும். வெளிப்புறத் தோற்றம் மட்டும் நல்ல இணைப்பை உறுதிப்படுத்தாது; உற்பத்தியாளர் குறிப்பிட்ட பரிசோதனை முறையே முக்கியம்.',
+ use:'Making a terminal connection on a loose, unpowered training wire using a compatible, documented tool and terminal.',
+ principle:'A die plastically deforms the metal barrel to grip the conductor. The intended shape comes from the exact terminal and die geometry, not from squeezing harder with ordinary pliers. Some terminals have separate conductor and insulation-support crimps.',
+ identify:'The close-up photograph shows a red-insulated terminal held in the shaped die of a hand crimping tool. The red sleeve is an identification clue in this photo, not a universal wire-size or terminal standard. Confirm the exact terminal and die specification.',
+ choose:'Match the terminal part number, conductor size and construction, strip length, approved tool and die, and the specified inspection method. A ferrule, an open-barrel contact and an insulated terminal may require different dies.',
+ safety:'Use only disconnected training specimens. Keep fingers clear of the closing die and do not use these identification notes to approve an installed connection.',
+ limits:'Appearance alone does not establish retention or electrical performance. Apply the exact manufacturer inspection criteria and specified checks, such as crimp height or pull force where required.',
+ related:['wire-stripper','cable-cutter','terminal-block'],
+ ref:['TE Connectivity: Crimp Quality Guidelines','https://www.te.com/content/dam/te-com/documents/application-tooling/global/65784_Crimp%20Quality%20Poster_ENGLISH_26x13%20version.pdf'],
+ notes:[['TE Connectivity: hand crimping tool 2385410-1 (separate open-barrel tool example)','https://www.te.com/en/product-2385410-1.html']],
+ photo:photo('Crimping_tool_04.jpg','Hundehalter','CC BY-SA 3.0','Close-up of a hand crimping tool holding a red-insulated wire terminal in its shaped die')
 }
 ];

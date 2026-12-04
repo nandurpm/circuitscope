@@ -1,4 +1,4 @@
-import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,hBridgeState,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt,vernierReading,pwmLedCurrent} from './circuit-models.mjs?v=pwm-led-dimming-1';
+import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,hBridgeState,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt,vernierReading,pwmLedCurrent,currentLoop} from './circuit-models.mjs?v=current-loop-1';
 
 const fmt=new Intl.NumberFormat('en',{maximumFractionDigits:4});
 const format=(n,unit='')=>(n!==0&&Math.abs(n)<1e-4?n.toExponential(2):fmt.format(n))+(unit?' '+unit:'');
@@ -85,6 +85,25 @@ const configs={
   calculate:pwmLedCurrent,
   values:(v,r)=>[['PWM frequency',format(r.frequencyHz,'Hz')],['Period',format(r.periodMs,'ms')],['ON time',format(r.onMs,'ms')],['OFF time',format(r.offMs,'ms')],['ON-current setting',format(r.onCurrentMa,'mA')],['Average LED current',format(r.avgCurrentMa,'mA')]],
   trace:(v,r)=>({duration:2*r.periodMs,min:0,max:r.onCurrentMa,timeUnit:'ms',valueUnit:'mA',quantity:'Current',series:[['Instantaneous LED current',null,r.edges,r.initial],['Average LED current',null,[],r.avgCurrentMa]]})
+ },
+ 'current-loop':{
+  fields:[['processPercent','Virtual process value (%)',0,0,100,1],['open','Loop condition',0,0,1,1,[[0,'Intact loop'],[1,'Simulated open loop']]]],
+  notice:'Simulation only. These are ideal teaching values, not settings, wiring instructions or device fault thresholds.',
+  objective:'Compare 0% of a valid process signal with the loss of current in the model’s open loop. Both may be described as zero, but they are not the same reading.',
+  tamil:'இந்த மெய்நிகர் மின்னோட்ட வளையத்தில், அளவிடும் மதிப்பு 0% என்றாலும் வளையத்தில் 4 mA ஓடும். இதுவே live zero. வளையம் துண்டிக்கப்பட்டதாக அமைத்தால் 0 mA கிடைக்கும்; அது செல்லுபடியான 0% அளவீடு அல்ல.',
+  parts:'An ideal 4–20 mA transmitter, one simulated break and a fixed ideal 250 Ω measuring resistor (shunt). The voltage across the resistor is the modeled receiver input.',
+  formula:'Commanded current = 4 mA + 16 mA × process value / 100. The intact ideal loop carries the requested current; an open path carries none. Receiver voltage = measured current in amperes × 250 Ω. Supply headroom, resistor tolerance, overload, real fault signaling and PLC input configuration are not modeled.',
+  steps:'Run the intact loop at 0%, 50% and 100%. Then choose Simulated open loop at 0% and 100%. Compare commanded and measured current.',
+  expected:'The intact loop gives 4, 12 and 20 mA, or 1, 3 and 5 V. An open loop gives 0 mA and 0 V in this model; its process reading is unavailable.',
+  question:'If the virtual receiver reads 0 V, should the process display say 0%?',
+  answer:'No. A valid 0% signal produces 4 mA and 1 V. The simulated break gives no valid reading. This example does not identify the cause of a zero reading on a real installation.',
+  answerTamil:'இல்லை. செல்லுபடியான 0% அளவீட்டில் 4 mA மற்றும் 1 V கிடைக்கும். துண்டிக்கப்பட்ட மாதிரியில் செல்லுபடியான அளவீடு இல்லை. நிஜ அமைப்பில் 0 V வருவதற்கான காரணத்தை இந்த மாதிரியால் கண்டறிய முடியாது.',
+  links:[['Programmable logic controller profile','/components/plc/'],['NI: current loop fundamentals','https://www.ni.com/en/shop/data-acquisition/fundamentals--system-design--and-setup-for-the-4-to-20-ma-curren.html'],['TI Precision Labs: current loop transmitters','https://www.ti.com/video/series/precision-labs/ti-precision-labs-special-function-amplifiers.html']],
+  calculate:currentLoop,
+  values:(v,r)=>[['Commanded current',format(r.commandMa,'mA')],['Measured loop current',format(r.currentMa,'mA')],['Shunt resistance',format(r.resistance,'Ω')],['Receiver voltage',format(r.voltage,'V')],['Process reading',r.readingPercent===null?'Unavailable (simulated open loop)':r.readingPercent+'%']],
+  table:(v)=>({caption:'Reference readings for the ideal 250 Ω receiver',headers:['Case','Measured current','Receiver voltage'],rows:[[0,0],[50,0],[100,0],[0,1]].map(([processPercent,open])=>{
+   const r=currentLoop({processPercent,open});return [open?'Simulated open loop':processPercent+'% intact',format(r.currentMa,'mA'),format(r.voltage,'V')];
+  }),activeIndex:v.open?3:[0,50,100].indexOf(v.processPercent)})
  },
  'vernier-caliper':{
   fields:[['example','Practice example',0,0,3,1,[[0,'A · 0.05 mm vernier'],[1,'B · 0.02 mm vernier'],[2,'C · 0.05 mm vernier'],[3,'D · 0.05 mm vernier']]]],
@@ -300,9 +319,10 @@ function schematic(root,id){
   'half-wave-rectifier':['Sine source → diode anode','Diode cathode → Vout → load resistor → return'],
   'bridge-rectifier':['Sine source → AC terminals (~, ~)','Bridge DC terminals (+, −) → load resistor','Two diodes conduct in each half-cycle']
  };
- if(id==='pwm-led-dimming'||id==='switch-debounce'||id==='schmitt-hysteresis'||id==='bridge-smoothing'||id==='hall-hysteresis'||id==='adc-quantization'||id==='h-bridge-logic'){
+ if(id==='current-loop'||id==='pwm-led-dimming'||id==='switch-debounce'||id==='schmitt-hysteresis'||id==='bridge-smoothing'||id==='hall-hysteresis'||id==='adc-quantization'||id==='h-bridge-logic'){
   const diagram=el(root,'figure',null,{class:'circuit-schematic'});
   el(diagram,'figcaption','Signal flow · simplified');
+  if(id==='current-loop'){el(diagram,'code','Virtual process value → loop current → voltage across the ideal shunt');return;}
   if(id==='pwm-led-dimming'){el(diagram,'code','Virtual duty command → ideal ON/OFF LED current → period average');return;}
   if(id==='h-bridge-logic'){el(diagram,'code','Two virtual logic inputs → bridge state → two output terminals');return;}
   if(id==='adc-quantization'){el(diagram,'code','Virtual voltage → equal-width bins → straight binary code');return;}

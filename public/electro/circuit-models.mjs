@@ -192,3 +192,12 @@ export function pwmLedCurrent({dutyPercent}){
  ];
  return {frequencyHz,periodMs,onCurrentMa,onMs,offMs:periodMs-onMs,avgCurrentMa,initial,edges};
 }
+
+// An ideal 4–20 mA measurement and one simulated open connection, not fault thresholds.
+export function currentLoop({processPercent,open}){
+ if(!Number.isInteger(processPercent)||processPercent<0||processPercent>100||![0,1].includes(open))
+  throw new RangeError('Choose a whole-number process value from 0% to 100% and a valid loop state.');
+ const resistance=250,commandMa=4+16*processPercent/100;
+ const currentMa=open?0:commandMa, voltage=currentMa*resistance/1000;
+ return {resistance,commandMa,currentMa,voltage,readingPercent:open?null:processPercent};
+}

@@ -362,6 +362,7 @@ photo:photo('Cyfrowy_czujnik_zbli%C5%BCeniowy_z_efektem_Halla.jpg','AgataOst','C
  safety:'Use a software simulation for practice. Do not connect to or change configuration on installed machinery or substitute ordinary control logic for a validated safety function.',
  limits:'A cyclic task can miss pulses shorter than its effective sampling interval; input filtering and task timing matter. Dedicated hardware or event features are model-dependent.',
  related:['hmi','vfd','inductive-proximity-sensor'],
+ notes:[['Try the virtual 4–20 mA receiver exercise','/electro/#tools/simulations/current-loop']],
  ref:['Siemens SIMATIC S7-1200: processing the scan cycle in RUN mode','https://docs.tia.siemens.cloud/r/simatic_s7_1200_manual_collection_enus_20/plc-concepts/execution-of-the-user-program/processing-the-scan-cycle-in-run-mode'],
  photo:photo('Simatic_S7-1200.JPG','UlrichAAB','CC BY-SA 3.0','Siemens SIMATIC S7-1200 programmable logic controller shown beside expansion modules')
 },

@@ -12,7 +12,7 @@ with sync_playwright() as p:
     page.goto(base+'/electro/')
     page.get_by_role('link',name='Circuit simulations',exact=False).click()
     expect(page.locator('#lab-list-title')).to_have_text('Simulations')
-    expect(page.locator('#lab-items li')).to_have_count(12)
+    expect(page.locator('#lab-items li')).to_have_count(13)
     page.get_by_role('link',name='Switch bounce and debounce',exact=False).click()
     expect(page.locator('#detail-title')).to_have_text('Switch bounce and debounce')
     expect(page.locator('.circuit-metrics dd').nth(0)).to_have_text('10')
@@ -318,6 +318,30 @@ with sync_playwright() as p:
     for w in (320,390,768,1440,2560):
         page.set_viewport_size({'width':w,'height':900})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),w
+    page.goto(base+'/electro/#tools/simulations/current-loop')
+    expect(page.locator('#detail-title')).to_have_text('4–20 mA current loop')
+    percent=page.get_by_role('spinbutton',name='Virtual process value (%)')
+    loop=page.get_by_role('combobox',name='Loop condition')
+    metrics=page.locator('.circuit-metrics dd')
+    expect(metrics).to_have_text(['4 mA','4 mA','250 Ω','1 V','0%'])
+    for value,current,voltage in [('50','12 mA','3 V'),('100','20 mA','5 V')]:
+        percent.fill(value)
+        percent.press('Enter')
+        expect(metrics).to_have_text([current,current,'250 Ω',voltage,value+'%'])
+    loop.select_option('1')
+    page.get_by_role('button',name='Run simulation').press('Enter')
+    expect(metrics).to_have_text(['20 mA','0 mA','250 Ω','0 V','Unavailable (simulated open loop)'])
+    expect(page.get_by_role('rowheader',name='Simulated open loop (readout)')).to_be_visible()
+    page.get_by_role('button',name='Reset inputs').press('Enter')
+    expect(metrics).to_have_text(['4 mA','4 mA','250 Ω','1 V','0%'])
+    page.get_by_text('Guided experiment',exact=True).click()
+    page.get_by_text('Show answer',exact=True).click()
+    expect(page.locator('.circuit-experiment p[lang=ta]')).to_be_visible()
+    for w in (320,390,768,1440,2560):
+        page.set_viewport_size({'width':w,'height':900})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),w
+    page.get_by_role('link',name='Programmable logic controller profile').click()
+    expect(page.get_by_role('link',name='Try the virtual 4–20 mA receiver exercise')).to_be_visible()
     assert not errors,errors
     b.close()
 print('Workbench browser QA passed: five viewports, direct routes, inputs, tests, waveforms, bookmarks and profile link.')

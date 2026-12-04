@@ -9,6 +9,7 @@ const entries=[
  {id:'adc-quantization',title:'ADC quantization and resolution',description:'Change a virtual input voltage and bit depth to see the ADC code and its voltage bin.',keywords:'ADC analog digital converter quantization resolution binary LSB voltage step Tamil மின்னழுத்தம் பிட்'},
  {id:'h-bridge-logic',title:'H-bridge direction, coast and brake',description:'Set two virtual logic inputs and compare four H-bridge output states.',keywords:'H bridge H-bridge DRV8833 DC motor driver polarity direction coast brake truth table Tamil மோட்டார் திசை'},
  {id:'pwm-led-dimming',title:'PWM LED dimming',description:'Compare current pulse width and average current at different LED duty cycles.',keywords:'PWM pulse width modulation duty cycle average current LED Tamil துடிப்பு அகலப் பண்பேற்றம் சராசரி மின்னோட்டம்'},
+ {id:'current-loop',title:'4–20 mA current loop',description:'Compare a valid live zero with an open loop at an ideal receiver.',keywords:'current loop live zero process transmitter shunt PLC analog மின்னோட்ட வளையம் நேரியல் பூஜ்யம்'},
  {id:'vernier-caliper',title:'Vernier caliper reading',description:'Read a simulated main scale and sliding vernier to find a length in millimetres.',keywords:'vernier caliper calliper least count measurement workshop அளவீடு வெர்னியர்'},
  {id:'switch-debounce',title:'Switch bounce and debounce',description:'See why a push button may register extra transitions and how a stable-time filter removes them.',keywords:'switch button contact bounce digital input debounce logic பொத்தான் சுவிட்ச் மின்னணு'}
 ];

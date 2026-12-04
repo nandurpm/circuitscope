@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,hBridgeState,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt,vernierReading,pwmLedCurrent} from '../public/electro/circuit-models.mjs';
+import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,hBridgeState,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt,vernierReading,pwmLedCurrent,currentLoop} from '../public/electro/circuit-models.mjs';
 const near=(a,b,eps=1e-9)=>assert.ok(Math.abs(a-b)<=eps,`${a} != ${b}`);
 const d={vin:3,rTop:10_000,rBottom:10_000,load:null};
 near(divider(d).voltage,1.5);near(divider(d).loadCurrent,0);
@@ -193,3 +193,17 @@ for(let dutyPercent=0;dutyPercent<=100;dutyPercent++){
 }
 for(const dutyPercent of [-1,101,50.5,'50',NaN,Infinity,undefined])assert.throws(()=>pwmLedCurrent({dutyPercent}),RangeError);
 console.log('PWM LED: three teaching values, zero/full output, all 101 waveform averages and invalid ranges passed.');
+
+for(const open of [0,1]){
+ for(let processPercent=0;processPercent<=100;processPercent++){
+  const r=currentLoop({processPercent,open});
+  near(r.commandMa,4+.16*processPercent);
+  near(r.currentMa,open?0:4+.16*processPercent);
+  assert.equal(r.resistance,250);
+  near(r.voltage,open?0:1+.04*processPercent);
+  assert.equal(r.readingPercent,open?null:processPercent);
+ }
+}
+for (const processPercent of [-1,101,.5,NaN,Infinity,'50']) assert.throws(()=>currentLoop({processPercent,open:0}),RangeError);
+for (const open of [2,NaN,false,undefined]) assert.throws(()=>currentLoop({processPercent:50,open}),RangeError);
+console.log('Ideal current loop: 202 process/topology combinations, valid zero versus open loop, and invalid inputs passed.');

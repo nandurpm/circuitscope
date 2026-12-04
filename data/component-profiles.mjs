@@ -349,5 +349,52 @@ photo:photo('Cyfrowy_czujnik_zbli%C5%BCeniowy_z_efektem_Halla.jpg','AgataOst','C
  ref:['TE Connectivity: Crimp Quality Guidelines','https://www.te.com/content/dam/te-com/documents/application-tooling/global/65784_Crimp%20Quality%20Poster_ENGLISH_26x13%20version.pdf'],
  notes:[['TE Connectivity: hand crimping tool 2385410-1 (separate open-barrel tool example)','https://www.te.com/en/product-2385410-1.html']],
  photo:photo('Crimping_tool_04.jpg','Hundehalter','CC BY-SA 3.0','Close-up of a hand crimping tool holding a red-insulated wire terminal in its shaped die')
+},
+{
+ id:'plc',topic:'PLC',name:'Programmable logic controller (PLC)',category:7,sub:'Machine control and drives',level:'Beginner',
+ aliases:['programmable logic controller','SIMATIC S7-1200','PLC scan cycle','process image','பி.எல்.சி.','நிரல்படுத்தக்கூடிய கட்டுப்படுத்தி'],
+ detail:'Reads machine signals and evaluates a stored program to decide how outputs should respond.',
+ tamil:'பி.எல்.சி. என்பது நிரல்படுத்தக்கூடிய தொழிற்சாலைக் கட்டுப்படுத்தி. உணரிகள் மற்றும் பொத்தான்களிலிருந்து உள்ளீடுகளைப் படித்து, சேமித்த நிரலில் உள்ள நிபந்தனைகளைச் சரிபார்த்து வெளியீட்டு மதிப்புகளை மாற்றுகிறது. ஒரே நிரலை மீண்டும் மீண்டும் இயக்கும் முறைக்கு ஸ்கேன் சுழற்சி என்று பெயர். திரையில் நிலையை காட்டுவது பொதுவாக HMI-யின் வேலை.',
+ use:'Sequencing a simulated machine or counting items detected by a sensor in a software trainer.',
+ principle:'A typical cyclic task samples configured inputs, runs the user logic and calculates output values. Many PLCs use an input and output memory snapshot called a process image. Physical I/O refresh order and event handling depend on the CPU, task and configuration.',
+ identify:'The representative Siemens SIMATIC S7-1200 photograph shows the controller with expansion modules alongside it. To establish I/O type, count, supply and firmware compatibility, check the individual module labels and documentation.',
+ choose:'Check the required input and output signal types, timing, communication protocol and available expansion. A standard PLC and a safety-rated controller are not interchangeable.',
+ safety:'Use a software simulation for practice. Do not connect to or change configuration on installed machinery or substitute ordinary control logic for a validated safety function.',
+ limits:'A cyclic task can miss pulses shorter than its effective sampling interval; input filtering and task timing matter. Dedicated hardware or event features are model-dependent.',
+ related:['hmi','vfd','inductive-proximity-sensor'],
+ ref:['Siemens SIMATIC S7-1200: processing the scan cycle in RUN mode','https://docs.tia.siemens.cloud/r/simatic_s7_1200_manual_collection_enus_20/plc-concepts/execution-of-the-user-program/processing-the-scan-cycle-in-run-mode'],
+ photo:photo('Simatic_S7-1200.JPG','UlrichAAB','CC BY-SA 3.0','Siemens SIMATIC S7-1200 programmable logic controller shown beside expansion modules')
+},
+{
+ id:'hmi',topic:'HMI',name:'Human–machine interface (HMI)',category:7,sub:'Machine control and drives',level:'Beginner',
+ aliases:['human machine interface','operator panel','operator interface','SIMATIC OP77B','alarm display','HMI tags','எச்.எம்.ஐ.','இயக்குநர் திரை'],
+ detail:'Displays machine data and lets the operator send configured requests to a controller.',
+ tamil:'HMI என்பது இயக்குநருக்கும் இயந்திரத்துக்கும் இடையிலான திரை அல்லது பொத்தான் முகப்பு. இயந்திரத்தின் நிலை, அளவீடு, எச்சரிக்கை போன்றவற்றைக் காட்டும். இயக்குநர் கொடுக்கும் கோரிக்கையை HMI அனுப்பலாம்; அதை ஏற்றுச் செயல்படுத்தலாமா என்பதை கட்டுப்படுத்தியின் நிரல் தீர்மானிக்கும். எச்சரிக்கையைப் பார்த்ததாகப் பதிவு செய்வது மட்டும் கோளாறைச் சரிசெய்யாது.',
+ use:'Viewing a simulated machine’s status or alarm history, and entering permitted values on a training interface.',
+ principle:'A configured operator screen displays values from named variables called tags. External tags can exchange data with a PLC. A button may send a command request, while a separate feedback tag reports the actual machine state. A display, request and confirmed state are different.',
+ identify:'The pictured Siemens SIMATIC OP77B is a keypad-operated panel with a display and physical function keys. Not all HMIs are touchscreens. Key assignments and the information shown depend on the project.',
+ choose:'Check supported controller protocols, display and controls, engineering-software version, environment, permissions, and how communication failures will be shown to the operator.',
+ safety:'Practice on a mock HMI or software trainer. Do not send commands to installed machinery or rely on a standard HMI screen, alarm acknowledgement or stop button as a safety function.',
+ limits:'A displayed value can be stale if communication is lost. Clear separation of requests, alarms and feedback helps prevent misinterpretation.',
+ related:['plc','vfd'],
+ ref:['Siemens: OP 73, OP 77A and OP 77B operating instructions, section 5.2','https://cache.industry.siemens.com/dl/files/916/21084916/att_32248/v1/ba_op7xx_en_en-US.pdf#page=66'],
+ notes:[['Siemens WinCC: external tags and PLC data exchange','https://docs.tia.siemens.cloud/r/en-us/v20/communicating-with-plcs-basic-panels-panels-comfort-panels-rt-advanced-rt-professional/data-exchange-basic-panels-panels-comfort-panels-rt-advanced-rt-professional/data-exchange-using-tags-basic-panels-panels-comfort-panels-rt-advanced-rt-professional/external-tags-basic-panels-panels-comfort-panels-rt-advanced']],
+ photo:photo('Siemens_Operator_Panel_OP77B,_voorkant.JPG','Alf van Beem','CC0 1.0','Front of a Siemens SIMATIC OP77B operator panel with a display, function keys and a numeric keypad')
+},
+{
+ id:'vfd',topic:'VFD',name:'Variable-frequency drive (VFD)',category:7,sub:'Machine control and drives',level:'Intermediate',
+ aliases:['variable frequency drive','AC drive','VVVF','VVVF Drive','variable voltage variable frequency','வி.எஃப்.டி.','மாறும் அதிர்வெண் இயக்கி','மோட்டார் வேகக் கட்டுப்பாடு'],
+ detail:'Changes the output frequency and effective voltage to control a compatible AC motor.',
+ tamil:'வி.எஃப்.டி. என்பது ஏ.சி. மோட்டாரின் வேகத்தைக் கட்டுப்படுத்தும் இயக்கி. வேகம் மாறும் இயக்கிகள் என்ற பரந்த வகையில், டி.சி. மோட்டாருக்கான இயக்கியும் அடங்கும்; அது வி.எஃப்.டி. அல்ல. ஒரு பொதுவான வி.எஃப்.டி. வகையில், உள்ளீட்டு ஏ.சி. முதலில் டி.சி. ஆக மாற்றப்படுகிறது. அதிலிருந்து இன்வெர்டர் தேவையான அதிர்வெண்ணும் பயனுள்ள மின்னழுத்தமும் கொண்ட வெளியீட்டை உருவாக்குகிறது. திரையில் காட்டும் அதிர்வெண் மட்டும் மோட்டாரின் உண்மையான தண்டு வேகத்தையோ பாதுகாப்பான மின்துண்டிப்பையோ உறுதிப்படுத்தாது.',
+ use:'Adjusting the speed of a compatible AC motor to suit the demand of a pump, fan or conveyor.',
+ principle:'Variable-speed drive is the broader term: a DC motor drive can adjust speed without varying an AC output frequency. In a common voltage-source VFD, the rectifier feeds a DC link and a switched inverter produces a waveform whose fundamental frequency and effective voltage can be adjusted. Frequency sets the rotating-field speed for a given pole count. An induction motor’s shaft speed also depends on slip and load.',
+ identify:'The representative photo shows a compact AC drive with a numeric display, keypad and ventilation slots. The visible terminals are identification context only; neither the photograph nor the separate ABB reference establishes this unit’s wiring or ratings.',
+ choose:'Check the supply and motor compatibility, output current and overload duty, enclosure, cooling requirements and specified control features. A frequency setting is not a motor nameplate rating.',
+ safety:'This is an identification profile, not wiring or commissioning guidance. A drive’s DC link can retain hazardous energy after switch-off, and a stopped display or motor does not prove isolation. Use only software examples for learning.',
+ limits:'Cooling and available torque depend on the motor, drive and speed. Energy savings depend on the load and operating pattern, and are not guaranteed.',
+ related:['plc','hmi','bridge-rectifier'],
+ ref:['ABB: variable-speed drive conversion stages and motor speed control','https://www.abb.com/global/en/areas/motion/drives/expertise-technology/what-is-a-variable-speed-drive'],
+ notes:[['Danfoss: what is a variable frequency drive?','https://www.danfoss.com/en/about-danfoss/our-businesses/drives/what-is-a-variable-frequency-drive/'],['ABB: DCS880-S industrial DC drives (different drive type)','https://new.abb.com/drives/dc-drives/dcs880-s']],
+ photo:photo('Small_variable-frequency_drive.jpg','C J Cowie','CC BY-SA 3.0','Compact variable-frequency drive with a numeric display, keypad and ventilation slots')
 }
 ];

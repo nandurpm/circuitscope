@@ -90,3 +90,6 @@ console.log(`Component Library verified: 360 inventory slots, ${rows.length} liv
 
 assert.match(index,/data-compare-preset="wire-stripper cable-cutter crimping-tool"/);
 for(const id of ['wire-stripper','cable-cutter','crimping-tool']) assert.equal(rows.find(r=>r.id===id)?.category,6,id);
+
+assert.match(index,/data-compare-preset="plc hmi vfd"/);
+assert.match(get('public/components/capacitor/index.html'),/href="\/electro\/pcb\/#decoupling-layout"/);

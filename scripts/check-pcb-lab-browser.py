@@ -47,10 +47,28 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Reset solder answers', exact=True).click()
     expect(page.locator('#solder-score')).to_be_empty()
     assert page.locator('#solder-quiz input:checked').count() == 0
+    page.get_by_role('link', name='Compare PCB decoupling loops', exact=True).click()
+    assert page.url.endswith('#decoupling-layout')
+    decoupling = page.locator('#decoupling-layout')
+    expect(decoupling.get_by_role('heading', name='PCB decoupling: compare two current loops')).to_be_visible()
+    expect(decoupling.get_by_role('img', name='A. Compact outward and return paths')).to_be_visible()
+    expect(decoupling.get_by_role('img', name='B. Compact supply leg with a detouring return')).to_be_visible()
+    expect(decoupling.get_by_role('rowheader', name='A. Compact loop')).to_be_visible()
+    expect(decoupling.get_by_role('row', name='A. Compact loop 2 nH 2 mV')).to_be_visible()
+    expect(decoupling.get_by_role('row', name='B. Return detour 20 nH 20 mV')).to_be_visible()
+    expect(decoupling.get_by_text('an ideal 100 nF capacitor', exact=False)).to_contain_text('loses 10 mV')
+    assert decoupling.get_by_role('link', name='Capacitor profile').get_attribute('href') == '/components/capacitor/'
+    reveal = decoupling.locator('summary')
+    expect(decoupling.get_by_text('B, the return-detour example.', exact=True)).to_be_hidden()
+    reveal.press('Enter')
+    expect(decoupling.get_by_text('B, the return-detour example.', exact=True)).to_be_visible()
+    expect(decoupling.locator('details [lang=ta]').last).to_be_visible()
     for width in (320, 390, 768, 1440, 2560):
         page.set_viewport_size({'width': width, 'height': 900})
         assert page.goto(base + '/electro/pcb/').status == 200
         expect(page.locator('.pcb-marker')).to_have_count(6)
+        for card in page.locator('.pcb-loop-grid figure').all():
+            assert card.evaluate('card=>card.scrollWidth <= card.clientWidth + 1'), width
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), width
         assert page.locator('.pcb-marker').evaluate_all('markers => markers.every(a => a.getBoundingClientRect().width >= 44)')
     plain = browser.new_page(java_script_enabled=False)
@@ -61,6 +79,9 @@ with sync_playwright() as p:
     expect(plain.get_by_text('Record visual evidence', exact=False)).to_be_visible()
     plain.get_by_text('Read the solder answer explanations', exact=True).click()
     expect(plain.get_by_text('Some adjacent pins are intentionally joined', exact=False)).to_be_visible()
+    plain.get_by_role('link', name='Compare PCB decoupling loops', exact=True).click()
+    plain.locator('#decoupling-layout summary').click()
+    expect(plain.locator('#decoupling-layout details p[lang=ta]')).to_be_visible()
     assert not errors, errors
     browser.close()
-print('PCB identification QA passed: five widths, image, six keyboard hotspots, scoring/reset, and no-JS fallback.')
+print('PCB identification QA passed: five widths, image, six keyboard hotspots, scoring/reset, decoupling diagrams and keyboard reveal, and no-JS fallback.')

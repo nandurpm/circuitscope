@@ -15,6 +15,7 @@
   <url><loc>https://circuitscope.pages.dev/components/bjt/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/brushed-dc-motor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/buzzer/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/cable-cutter/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/capacitor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/fuse/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/clamp-meter/</loc></url>
@@ -26,6 +27,7 @@
   <url><loc>https://circuitscope.pages.dev/components/relay/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/esp32/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/hall-effect-sensor/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/crimping-tool/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/inductive-proximity-sensor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/inductor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/ldr/</loc></url>
@@ -52,5 +54,6 @@
   <url><loc>https://circuitscope.pages.dev/components/transformer/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/vernier-caliper/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/voltage-regulator/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/wire-stripper/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/zener-diode/</loc></url>
 </urlset>

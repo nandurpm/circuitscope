@@ -1,4 +1,4 @@
-import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,hBridgeState,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt,vernierReading} from './circuit-models.mjs?v=vernier-caliper-1';
+import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,hBridgeState,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt,vernierReading,pwmLedCurrent} from './circuit-models.mjs?v=pwm-led-dimming-1';
 
 const fmt=new Intl.NumberFormat('en',{maximumFractionDigits:4});
 const format=(n,unit='')=>(n!==0&&Math.abs(n)<1e-4?n.toExponential(2):fmt.format(n))+(unit?' '+unit:'');
@@ -68,6 +68,23 @@ const configs={
    const steps=edges=>edges.map(({time,level})=>({time,value:level*3.3}));
    return {duration:durationMs,marker:v.cursorMs/durationMs,min:0,max:3.3,timeUnit:'ms',series:[['Noisy input',input],['Single threshold',null,steps(plain),3.3],['Schmitt output',null,steps(filtered),3.3]]};
   }
+ },
+ 'pwm-led-dimming':{
+  fields:[['dutyPercent','Duty cycle (%)',25,0,100,1]],
+  notice:'Simulation only. These values are not hardware settings, drive advice or LED ratings.',
+  objective:'Change duty cycle and compare the width of the LED current pulses. The ON-current setting stays at 10 mA; only the fraction of time spent ON changes.',
+  tamil:'துடிப்பு அகலப் பண்பேற்றத்தில் (PWM), LED எரியும் நேரத்தின் விகிதத்தை மாற்றுகிறோம். எரியும் போது மாதிரியின் மின்னோட்டம் 10 mA; அணைந்தால் 0 mA. அதனால் சராசரி மின்னோட்டம் = 10 mA × (ON நேரச் சதவீதம் ÷ 100).',
+  parts:'An ideal LED current waveform at 200 Hz (5 ms per period). No real LED, driver, GPIO output, or wiring is modeled.',
+  formula:'ON time = period × duty cycle / 100. Average current = 10 mA × duty cycle / 100, because the OFF current is 0 mA. This model switches instantly. It does not predict flicker, perceived brightness, or a real controller’s behavior.',
+  steps:'Run at 25%, 50% and 75%. Compare pulse width, average current and the unchanged 10 mA ON-current setting. Try 0% and 100% to see the constant OFF and ON boundaries.',
+  expected:'At 25%, 50% and 75%, ON times are 1.25, 2.50 and 3.75 ms, and the average currents are 2.5, 5 and 7.5 mA, respectively. The graph shows two periods.',
+  question:'At 50% duty cycle, does the LED carry 5 mA while ON?',
+  answer:'No. It carries the model’s 10 mA during the ON half and 0 mA during the OFF half. The average is 5 mA. That is not a claim that it looks half as bright.',
+  answerTamil:'இல்லை. ON பாதியில் 10 mA, OFF பாதியில் 0 mA. எனவே சராசரி 5 mA. இதனால் LED பாதி பிரகாசமாகத் தோன்றும் என்று சொல்ல முடியாது.',
+  links:[['LED photo profile','/components/led/'],['Texas Instruments AN-1644: PWM average current, equation 2 (PDF)','https://www.ti.com/lit/an/snva247a/snva247a.pdf#page=3']],
+  calculate:pwmLedCurrent,
+  values:(v,r)=>[['PWM frequency',format(r.frequencyHz,'Hz')],['Period',format(r.periodMs,'ms')],['ON time',format(r.onMs,'ms')],['OFF time',format(r.offMs,'ms')],['ON-current setting',format(r.onCurrentMa,'mA')],['Average LED current',format(r.avgCurrentMa,'mA')]],
+  trace:(v,r)=>({duration:2*r.periodMs,min:0,max:r.onCurrentMa,timeUnit:'ms',valueUnit:'mA',quantity:'Current',series:[['Instantaneous LED current',null,r.edges,r.initial],['Average LED current',null,[],r.avgCurrentMa]]})
  },
  'vernier-caliper':{
   fields:[['example','Practice example',0,0,3,1,[[0,'A · 0.05 mm vernier'],[1,'B · 0.02 mm vernier'],[2,'C · 0.05 mm vernier'],[3,'D · 0.05 mm vernier']]]],
@@ -283,9 +300,10 @@ function schematic(root,id){
   'half-wave-rectifier':['Sine source → diode anode','Diode cathode → Vout → load resistor → return'],
   'bridge-rectifier':['Sine source → AC terminals (~, ~)','Bridge DC terminals (+, −) → load resistor','Two diodes conduct in each half-cycle']
  };
- if(id==='switch-debounce'||id==='schmitt-hysteresis'||id==='bridge-smoothing'||id==='hall-hysteresis'||id==='adc-quantization'||id==='h-bridge-logic'){
+ if(id==='pwm-led-dimming'||id==='switch-debounce'||id==='schmitt-hysteresis'||id==='bridge-smoothing'||id==='hall-hysteresis'||id==='adc-quantization'||id==='h-bridge-logic'){
   const diagram=el(root,'figure',null,{class:'circuit-schematic'});
   el(diagram,'figcaption','Signal flow · simplified');
+  if(id==='pwm-led-dimming'){el(diagram,'code','Virtual duty command → ideal ON/OFF LED current → period average');return;}
   if(id==='h-bridge-logic'){el(diagram,'code','Two virtual logic inputs → bridge state → two output terminals');return;}
   if(id==='adc-quantization'){el(diagram,'code','Virtual voltage → equal-width bins → straight binary code');return;}
   if(id==='hall-hysteresis'){el(diagram,'code','Virtual magnetic field → two thresholds → detection state');return;}
@@ -321,18 +339,18 @@ function schematic(root,id){
  for(const line of circuits[id])el(diagram,'code',line);
 }
 function plot(root,trace){
- const {duration,marker,min,max,series,timeUnit='s'}=trace;
+ const {duration,marker,min,max,series,timeUnit='s',valueUnit='V',quantity='Voltage'}=trace;
  const section=el(root,'section',null,{class:'circuit-scope','aria-label':'Virtual oscilloscope'});
  el(section,'h3','Virtual oscilloscope');
- const caption=el(section,'p','Simulated voltage versus time. Dashed vertical line marks the readout.');
- const chart=svg(section,'svg',{viewBox:'0 0 340 158',role:'img','aria-label':'Voltage versus time: '+series.map(([label])=>label).join(', ')});
+ const caption=el(section,'p','Simulated '+quantity.toLowerCase()+' versus time.'+(marker==null?'':' Dashed vertical line marks the readout.'));
+ const chart=svg(section,'svg',{viewBox:'0 0 340 158',role:'img','aria-label':quantity+' versus time: '+series.map(([label])=>label).join(', ')});
  const x=t=>34+t*286,y=v=>127-(v-min)/(max-min)*110;
  for(let i=0;i<=4;i++){
   const xx=x(i/4),yy=17+i*27.5;
   svg(chart,'path',{d:`M${xx} 17V127 M34 ${yy}H320`,class:'scope-grid'});
  }
  svg(chart,'path',{d:`M34 ${y(0)}H320`,class:'scope-zero'});
- svg(chart,'path',{d:`M${x(marker)} 17V127`,class:'scope-cursor'});
+ if(marker!=null)svg(chart,'path',{d:`M${x(marker)} 17V127`,class:'scope-cursor'});
  const legend=el(section,'ul',null,{class:'scope-legend'});
  series.forEach(([label,fn,steps,initial=0],i)=>{
   if(steps){
@@ -346,7 +364,7 @@ function plot(root,trace){
   }
   el(legend,'li',label,{class:'trace-key trace-'+i});
  });
- for(const [xx,yy,label] of [[34,146,'0 '+timeUnit],[320,146,format(duration,timeUnit)],[26,22,format(max,'V')],[26,129,format(min,'V')]]){
+ for(const [xx,yy,label] of [[34,146,'0 '+timeUnit],[320,146,format(duration,timeUnit)],[26,22,format(max,valueUnit)],[26,129,format(min,valueUnit)]]){
   svg(chart,'text',{x:xx,y:yy,'text-anchor':xx===34?'start':'end'}).textContent=label;
  }
  caption.className='circuit-caption';

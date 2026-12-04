@@ -12,7 +12,7 @@ with sync_playwright() as p:
     page.goto(base+'/electro/')
     page.get_by_role('link',name='Circuit simulations',exact=False).click()
     expect(page.locator('#lab-list-title')).to_have_text('Simulations')
-    expect(page.locator('#lab-items li')).to_have_count(11)
+    expect(page.locator('#lab-items li')).to_have_count(12)
     page.get_by_role('link',name='Switch bounce and debounce',exact=False).click()
     expect(page.locator('#detail-title')).to_have_text('Switch bounce and debounce')
     expect(page.locator('.circuit-metrics dd').nth(0)).to_have_text('10')
@@ -290,6 +290,31 @@ with sync_playwright() as p:
     page.get_by_text('Guided experiment',exact=True).click()
     page.get_by_text('Show answer',exact=True).click()
     expect(page.locator('.circuit-experiment p[lang=ta]')).to_be_visible()
+    for w in (320,390,768,1440,2560):
+        page.set_viewport_size({'width':w,'height':900})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),w
+    page.goto(base+'/electro/#tools/simulations/pwm-led-dimming')
+    expect(page.locator('#detail-title')).to_have_text('PWM LED dimming')
+    pwm=page.get_by_role('spinbutton',name='Duty cycle (%)',exact=True)
+    expect(page.locator('.circuit-metrics dd')).to_have_text(['200 Hz','5 ms','1.25 ms','3.75 ms','10 mA','2.5 mA'])
+    expect(page.get_by_role('img',name='Current versus time: Instantaneous LED current, Average LED current')).to_be_visible()
+    expect(page.locator('.circuit-scope .scope-cursor')).to_have_count(0)
+    pwm.press('ArrowUp')
+    page.get_by_role('button',name='Run simulation').press('Enter')
+    expect(page.locator('.circuit-metrics dd').last).to_have_text('2.6 mA')
+    for value,current in (('0','0 mA'),('50','5 mA'),('75','7.5 mA'),('100','10 mA')):
+        pwm.fill(value)
+        pwm.press('Enter')
+        expect(page.locator('.circuit-metrics dd').last).to_have_text(current)
+    pwm.fill('101')
+    assert not pwm.evaluate('node=>node.validity.valid')
+    page.get_by_role('button',name='Reset inputs').press('Enter')
+    expect(page.locator('.circuit-metrics dd').last).to_have_text('2.5 mA')
+    page.get_by_text('Guided experiment',exact=True).click()
+    page.get_by_text('Show answer',exact=True).click()
+    expect(page.locator('.circuit-experiment p[lang=ta]')).to_be_visible()
+    assert page.get_by_role('link',name='LED photo profile').get_attribute('href')=='/components/led/'
+    assert page.get_by_role('link',name='Texas Instruments AN-1644',exact=False).get_attribute('href').endswith('snva247a.pdf#page=3')
     for w in (320,390,768,1440,2560):
         page.set_viewport_size({'width':w,'height':900})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),w

@@ -179,3 +179,16 @@ export function vernierReading({example}){
  const match=ticks.findIndex((tick,i)=>i<intervals&&tick%100===0);
  return {reading,whole,leastCount,intervals,ticks,match,alignment:ticks[match],fine:match*leastCount};
 }
+
+// Ideal current pulses; constants are teaching values, not LED/driver ratings.
+export function pwmLedCurrent({dutyPercent}){
+ if(!Number.isInteger(dutyPercent)||dutyPercent<0||dutyPercent>100)
+  throw new RangeError('Choose a whole-number duty cycle from 0% to 100%.');
+ const frequencyHz=200,periodMs=1000/frequencyHz,onCurrentMa=10;
+ const onMs=periodMs*dutyPercent/100,avgCurrentMa=onCurrentMa*dutyPercent/100;
+ const initial=dutyPercent===0?0:onCurrentMa;
+ const edges=dutyPercent===0||dutyPercent===100?[]:[
+  {time:onMs,value:0},{time:periodMs,value:onCurrentMa},{time:periodMs+onMs,value:0}
+ ];
+ return {frequencyHz,periodMs,onCurrentMa,onMs,offMs:periodMs-onMs,avgCurrentMa,initial,edges};
+}

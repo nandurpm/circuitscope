@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,hBridgeState,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt,vernierReading} from '../public/electro/circuit-models.mjs';
+import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,hBridgeState,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt,vernierReading,pwmLedCurrent} from '../public/electro/circuit-models.mjs';
 const near=(a,b,eps=1e-9)=>assert.ok(Math.abs(a-b)<=eps,`${a} != ${b}`);
 const d={vin:3,rTop:10_000,rBottom:10_000,load:null};
 near(divider(d).voltage,1.5);near(divider(d).loadCurrent,0);
@@ -174,3 +174,22 @@ for(const [example,reading,whole,leastCount,match,alignment] of [
 }
 for(const example of [-1,4,1.5,'1',undefined,NaN])assert.throws(()=>vernierReading({example}),RangeError);
 console.log('Four virtual vernier readings, physical mark alignment, duplicate zero endpoint and invalid presets passed.');
+
+for(const [dutyPercent,onMs,current] of [[0,0,0],[25,1.25,2.5],[50,2.5,5],[75,3.75,7.5],[100,5,10]]){
+ const r=pwmLedCurrent({dutyPercent});
+ assert.deepEqual([r.frequencyHz,r.periodMs,r.onCurrentMa,r.onMs,r.avgCurrentMa],[200,5,10,onMs,current]);
+ if(dutyPercent===0||dutyPercent===100)assert.deepEqual(r.edges,[]);
+}
+for(let dutyPercent=0;dutyPercent<=100;dutyPercent++){
+ const r=pwmLedCurrent({dutyPercent});
+ let previous=0,current=r.initial,total=0;
+ for(const {time,value} of [...r.edges,{time:2*r.periodMs,value:0}]){
+  assert(time>=previous);
+  total+=(time-previous)*current;
+  previous=time;current=value;
+ }
+ near(total/(2*r.periodMs),r.avgCurrentMa);
+ near(r.onMs+r.offMs,r.periodMs);
+}
+for(const dutyPercent of [-1,101,50.5,'50',NaN,Infinity,undefined])assert.throws(()=>pwmLedCurrent({dutyPercent}),RangeError);
+console.log('PWM LED: three teaching values, zero/full output, all 101 waveform averages and invalid ranges passed.');

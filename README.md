@@ -15,6 +15,7 @@ Short, bilingual practical notes for beginners:
 - [Why does a capacitor reach only 63% after one time constant?](docs/posts/rc-charging-time-constant.md)
 - [Why do I²C lines need pull-up resistors?](docs/posts/i2c-pull-up-resistor.md)
 - [Why does a bridge rectifier produce two pulses per AC cycle?](docs/posts/half-wave-vs-bridge-rectifier.md)
+- [Why can a multimeter change the current it measures?](docs/posts/multimeter-burden-voltage.md)
 
 ## Run and check locally
 

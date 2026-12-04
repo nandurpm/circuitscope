@@ -13,9 +13,11 @@
   <url><loc>https://circuitscope.pages.dev/components/arduino-uno/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/battery/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/bjt/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/bootlace-ferrule/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/brushed-dc-motor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/buzzer/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/cable-cutter/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/cable-gland/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/capacitor/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/fuse/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/clamp-meter/</loc></url>
@@ -48,6 +50,7 @@
   <url><loc>https://circuitscope.pages.dev/components/rccb/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/rcbo/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/resistor/</loc></url>
+  <url><loc>https://circuitscope.pages.dev/components/round-lug/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/schmitt-trigger/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/schottky-diode/</loc></url>
   <url><loc>https://circuitscope.pages.dev/components/terminal-block/</loc></url>

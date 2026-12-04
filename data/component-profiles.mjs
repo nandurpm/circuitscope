@@ -163,7 +163,7 @@ ref:['Hager: MLN710 C10 miniature circuit breaker data (separate example)','http
 photo:photo('MCB_Hager_C10.jpg','Marco-279','CC BY-SA 4.0','Annotated Hager C10 miniature circuit breaker cutaway with internal contacts and release mechanisms')
 },
 {
-id:'terminal-block',topic:'Terminal Block',name:'Screw terminal block',category:10,sub:'Wire termination',level:'Beginner',aliases:['barrier strip','terminal strip','screw connection','டெர்மினல் பிளாக்','முனையத் தொகுதி'],detail:'Joins or terminates conductors at defined, insulated positions.',tamil:'கம்பிகளை ஒழுங்காக இணைக்க டெர்மினல் பிளாக் பயன்படுகிறது. பக்கத்தில் இருக்கும் முனைகள் ஒன்றோடொன்று இணைந்திருக்கும் என்று தோற்றத்தைப் பார்த்து மட்டும் முடிவு செய்யக்கூடாது.',use:'Organizing replaceable connections in a control panel or low-voltage assembly.',principle:'A screw-operated clamp applies pressure to the conductor. The current path is through the conductive terminal parts. Internal bridges, multiple levels and fuses vary by model.',identify:'The photograph shows a four-position screw barrier terminal strip. A DIN-rail feed-through block is another format; a physical row of poles is not necessarily electrically common.',choose:'Check the conductor range and type, rated voltage and current, specified torque, temperature, ferrule compatibility and mounting form.',safety:'Identify or measure continuity only on a fully disconnected training part. Do not tighten live terminals or assume a wire is isolated from appearance.',limits:'Incorrect stripping, torque or conductor choice can cause a high-resistance connection; a standard terminal is not protection or isolation.',related:['fuse','contactor','digital-multimeter'],
+id:'terminal-block',topic:'Terminal Block',name:'Screw terminal block',category:10,sub:'Wire termination',level:'Beginner',aliases:['barrier strip','terminal strip','screw connection','டெர்மினல் பிளாக்','முனையத் தொகுதி'],detail:'Joins or terminates conductors at defined, insulated positions.',tamil:'கம்பிகளை ஒழுங்காக இணைக்க டெர்மினல் பிளாக் பயன்படுகிறது. பக்கத்தில் இருக்கும் முனைகள் ஒன்றோடொன்று இணைந்திருக்கும் என்று தோற்றத்தைப் பார்த்து மட்டும் முடிவு செய்யக்கூடாது.',use:'Organizing replaceable connections in a control panel or low-voltage assembly.',principle:'A screw-operated clamp applies pressure to the conductor. The current path is through the conductive terminal parts. Internal bridges, multiple levels and fuses vary by model.',identify:'The photograph shows a four-position screw barrier terminal strip. A DIN-rail feed-through block is another format; a physical row of poles is not necessarily electrically common.',choose:'Check the conductor range and type, rated voltage and current, specified torque, temperature, ferrule compatibility and mounting form.',safety:'Identify or measure continuity only on a fully disconnected training part. Do not tighten live terminals or assume a wire is isolated from appearance.',limits:'Incorrect stripping, torque or conductor choice can cause a high-resistance connection; a standard terminal is not protection or isolation.',related:['bootlace-ferrule','fuse','contactor','digital-multimeter'],
 ref:['Phoenix Contact: UK 5 N screw feed-through terminal (separate format)','https://www.phoenixcontact.com/en-gb/products/feed-through-terminal-block-uk-5-n-3004362'],
 photo:photo('Screw-type_terminal_block,_10mm_spacing_01.jpg','Retired electrician','CC0 1.0','Four-position screw barrier terminal strip with insulated dividers')
 },
@@ -345,7 +345,7 @@ photo:photo('Cyfrowy_czujnik_zbli%C5%BCeniowy_z_efektem_Halla.jpg','AgataOst','C
  choose:'Match the terminal part number, conductor size and construction, strip length, approved tool and die, and the specified inspection method. A ferrule, an open-barrel contact and an insulated terminal may require different dies.',
  safety:'Use only disconnected training specimens. Keep fingers clear of the closing die and do not use these identification notes to approve an installed connection.',
  limits:'Appearance alone does not establish retention or electrical performance. Apply the exact manufacturer inspection criteria and specified checks, such as crimp height or pull force where required.',
- related:['wire-stripper','cable-cutter','terminal-block'],
+ related:['wire-stripper','cable-cutter','terminal-block','round-lug','bootlace-ferrule'],
  ref:['TE Connectivity: Crimp Quality Guidelines','https://www.te.com/content/dam/te-com/documents/application-tooling/global/65784_Crimp%20Quality%20Poster_ENGLISH_26x13%20version.pdf'],
  notes:[['TE Connectivity: hand crimping tool 2385410-1 (separate open-barrel tool example)','https://www.te.com/en/product-2385410-1.html']],
  photo:photo('Crimping_tool_04.jpg','Hundehalter','CC BY-SA 3.0','Close-up of a hand crimping tool holding a red-insulated wire terminal in its shaped die')
@@ -396,5 +396,52 @@ photo:photo('Cyfrowy_czujnik_zbli%C5%BCeniowy_z_efektem_Halla.jpg','AgataOst','C
  ref:['ABB: variable-speed drive conversion stages and motor speed control','https://www.abb.com/global/en/areas/motion/drives/expertise-technology/what-is-a-variable-speed-drive'],
  notes:[['Danfoss: what is a variable frequency drive?','https://www.danfoss.com/en/about-danfoss/our-businesses/drives/what-is-a-variable-frequency-drive/'],['ABB: DCS880-S industrial DC drives (different drive type)','https://new.abb.com/drives/dc-drives/dcs880-s']],
  photo:photo('Small_variable-frequency_drive.jpg','C J Cowie','CC BY-SA 3.0','Compact variable-frequency drive with a numeric display, keypad and ventilation slots')
+},
+{
+ id:'round-lug',topic:'Round Lug',name:'Round lug (ring terminal)',category:10,sub:'Wire termination',level:'Beginner',
+ aliases:['ring terminal','ring lug','ring cable lug','வளைய லக்','வளைய முனையம்'],
+ detail:'Terminates a wire at a stud using a closed ring.',
+ tamil:'வளைய முனையுள்ள கேபிள் லக், கம்பியை ஒரு போல்ட் முனையுடன் இணைக்கிறது. கம்பியின் பொருள், இழைகளின் வகை மற்றும் குறுக்குவெட்டுப் பரப்பளவு ஒரு பக்கம்; போல்ட் அளவு இன்னொரு பக்கம். ஒரே 25 mm² கடத்திக்கான இரண்டு லக்குகளில் M6, M8 என்று வேறு போல்ட் அளவுகள் இருக்கலாம்.',
+ use:'Makes a detachable bolted electrical connection at the end of a compatible wire.',
+ principle:'The crimp barrel grips the conductor and makes electrical contact. The ring tongue provides a separate interface for a stud or bolt.',
+ identify:'The representative photo shows blue-insulated ring terminals. It does not show the referenced Klauke tubular lug or establish a wire size from colour.',
+ choose:'Match conductor material, construction and cross-section, the stud designation and the maker-specified tool/die. For example, Klauke 4R6 and 4R8 both list 25 mm² copper but use M6 and M8 studs respectively.',
+ safety:'Identify or compare only isolated sample parts. The example does not specify any installed equipment or approve a connection.',
+ limits:'A hole that fits the stud does not confirm conductor compatibility or electrical rating.',
+ related:['crimping-tool','bootlace-ferrule','terminal-block'],
+ ref:['Klauke: tubular copper cable lugs (4R6 and 4R8 examples)','https://www.klauke.com/gb/en/tubular-cable-lugs-cu-standard-type-4957'],
+ photo:photo('Ring_wire_end_connector.jpg','Mataresephotos','CC BY 3.0','Blue-insulated wire terminals with metal ring ends and crimp barrels')
+},
+{
+ id:'bootlace-ferrule',topic:'Bootlace Ferrule',name:'Bootlace ferrule',category:10,sub:'Wire termination',level:'Beginner',
+ aliases:['wire ferrule','cord end terminal','wire-end sleeve','end sleeve','பூட்லேஸ் ஃபெரூல்','கம்பி முனைக் குழாய்'],
+ detail:'Holds the strands at the end of a flexible conductor in a crimped metal sleeve.',
+ tamil:'பல இழைக் கம்பியின் முனையில் கிரிம்ப் செய்யப்படும் சிறிய உலோகக் குழாய் ஃபெரூல். கம்பியின் அளவு மட்டும் போதாது. உலோகத் தொடர்புப் பகுதியின் நீளம், பிளாஸ்டிக் காலரின் வடிவம், இணைக்கும் டெர்மினல் ஏற்கும் அளவு ஆகியவையும் பொருந்த வேண்டும்.',
+ use:'Prepares stranded wire for a receiving terminal that explicitly accepts the ferrule.',
+ principle:'The crimp sleeve holds the strands together. An optional plastic collar guides entry; it does not make an electrical connection.',
+ identify:'The representative photo shows a crimped metal sleeve, plastic collar and visible wire end. It is not a workmanship acceptance example or the referenced Phoenix Contact part.',
+ choose:'Compare conductor cross-section, applicable strand class, terminal acceptance, contact and preparation lengths, and tool profile. The Phoenix Contact 3200043 lists up to 1.5 mm² flexible wire, an 8 mm contact range, a 14 mm sleeve length and an 11 mm strip length; these are different measurements for that model.',
+ safety:'Use de-energized samples for identification. Refer to the exact ferrule and terminal documentation for an installed connection.',
+ limits:'Ferrules are not accepted by every terminal. The overall sleeve or collar may not fit the receiving clamp, even if the bare wire fits.',
+ related:['terminal-block','crimping-tool','round-lug'],
+ ref:['Phoenix Contact: AI 1,5-8 BK / 3200043 datasheet','https://www.phoenixcontact.com/en-us/products/ferrule-ai-15-8-bk-3200043?type=pdf'],
+ notes:[['WAGO: ferrule fit and receiving connector guidance','https://www.wago.com/global/industries/building-technology/electrical-installers/helpful-tips/ferrules']],
+ photo:photo('Wire_ferrule_crimped.jpg','Simon A. Eugster (LivingShadow)','CC BY-SA 3.0','Metal bootlace ferrule crimped onto a brown stranded wire with a grey collar')
+},
+{
+ id:'cable-gland',topic:'Cable Gland',name:'Cable gland',category:10,sub:'Enclosure cable entry',level:'Beginner',
+ aliases:['cord grip','strain relief','enclosure cable entry','cable entry gland','கேபிள் கிளாண்ட்','கேபிள் பிடிப்பான்'],
+ detail:'Grips a cable jacket where it passes through an enclosure wall.',
+ tamil:'கேபிள் பெட்டிக்குள் நுழையும் இடத்தில் அதன் வெளிப்புற உறையைப் பிடித்து நிலையாக வைத்திருப்பது கேபிள் கிளாண்ட். கேபிளின் வெளிப்புற விட்டத்தைப் பிடிப்பு வரம்புடன் ஒப்பிடுங்கள். பெட்டியில் பொருந்தும் திருகு அளவும் சீல் தேவையும் தனியாகச் சரிபார்க்கப்பட வேண்டும்.',
+ use:'Supports strain relief at an enclosure entry; some models also provide a specified seal when correctly fitted.',
+ principle:'A compression mechanism presses an insert around the outside jacket. The enclosure-side thread is a different interface from the cable-side grip.',
+ identify:'The representative photo shows a disassembled plastic gland with a locknut, body, seal and cap; it does not identify a LAPP product or establish an ingress rating.',
+ choose:'Compare the jacket outside diameter, entry thread, mounting and sealing conditions. As a diameter-only exercise, LAPP 53111410 (4–10 mm) and 53111510 (3.5–7 mm) both use M16 × 1.5 threads. An 8 mm jacket falls within the first range only.',
+ safety:'Compare loose samples or catalogue specifications. Do not infer enclosure suitability, a seal or electrical bonding from this example.',
+ limits:'Conductor cross-section is not jacket diameter. Neither a matching thread nor a fitting jacket alone confirms suitability for an enclosure.',
+ related:['cable-cutter','terminal-block','round-lug'],
+ ref:['LAPP: SKINTOP ST-M 53111410 (M16 × 1.5, 4–10 mm)','https://www.lapp.com/en/fr/skintop-st-m/skintop-str-m/p/53111410'],
+ notes:[['LAPP: SKINTOP STR-M 53111510 (M16 × 1.5, 3.5–7 mm)','https://www.lapp.com/en_GB/gb/GBP/skintop-st-m/skintop-str-m/p/53111510']],
+ photo:photo('Cable_glands06.jpg','Leotard','CC0 1.0','Disassembled plastic cable gland showing a locknut, threaded body, seal and compression cap')
 }
 ];

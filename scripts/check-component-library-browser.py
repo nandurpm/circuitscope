@@ -9,11 +9,11 @@ with sync_playwright() as p:
   page=b.new_page(viewport={'width':1440,'height':1050})
   bad=[]
   page.on('pageerror',lambda ex:bad.append(str(ex)))
-  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(50)
+  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(53)
   if out: page.screenshot(path=out/'component-library-desktop.png')
   page.locator('#query').fill('fixed resistor');expect(page.locator('.component-card:visible')).to_have_count(1)
   page.locator('#query').fill('RCD');expect(page.locator('.component-card:visible')).to_have_count(2)
-  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(50)
+  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(53)
   page.locator('#category').select_option('3');expect(page.locator('.component-card:visible')).to_have_count(3)
   page.locator('#subcategory').select_option('Residual-current protection');expect(page.locator('.component-card:visible')).to_have_count(2)
   page.locator('#level').select_option('Beginner');expect(page.locator('#results')).to_contain_text('No matching')
@@ -83,6 +83,7 @@ with sync_playwright() as p:
       ('MCB vs RCCB vs RCBO',['mcb','rccb','rcbo']),
       ('Stripper vs cutter vs crimper',['wire-stripper','cable-cutter','crimping-tool']),
       ('PLC vs HMI vs VFD',['plc','hmi','vfd']),
+      ('Round lug vs ferrule vs cable gland',['round-lug','bootlace-ferrule','cable-gland']),
   ]:
     page.get_by_role('button',name=label,exact=True).click()
     expect(page.locator('#compare-dialog')).to_be_visible()
@@ -104,6 +105,11 @@ with sync_playwright() as p:
   expect(page.locator('.component-card:visible')).to_have_count(3)
   page.locator('#query').fill('VVVF')
   expect(page.locator('.component-card:visible')).to_have_attribute('data-id','vfd')
+  page.get_by_role('button',name='Reset filters').click()
+  page.locator('#category').select_option('10')
+  expect(page.locator('.component-card:visible')).to_have_count(4)
+  page.locator('#query').fill('கேபிள் கிளாண்ட்')
+  expect(page.locator('.component-card:visible')).to_have_attribute('data-id','cable-gland')
   page.get_by_role('button',name='Reset filters').click()
   ids=page.locator('.component-card').evaluate_all('cards => cards.map(x=>x.dataset.id)')
   for slug in ids:
@@ -143,7 +149,7 @@ with sync_playwright() as p:
   assert not bad,bad
   nojs=b.new_page(java_script_enabled=False)
   nojs.goto(base+'/components/')
-  expect(nojs.locator('.component-card:visible')).to_have_count(50)
+  expect(nojs.locator('.component-card:visible')).to_have_count(53)
   assert nojs.get_by_role('link',name='Resistor',exact=True).is_visible()
   b.close()
-print('Browser QA passed: 6 widths, 5 routes, 50 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')
+print('Browser QA passed: 6 widths, 5 routes, 53 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')

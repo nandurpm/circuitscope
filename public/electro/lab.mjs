@@ -1,6 +1,6 @@
 import * as engine from './engine.mjs';
 import { mountPractice } from './practice.mjs';
-import { workbenchEntries } from './circuit-registry.mjs?v=pwm-led-1';
+import { workbenchEntries } from './circuit-registry.mjs?v=current-loop-1';
 const $=id=>document.getElementById(id);
 const referenceData='./reference-data/';
 const illustrationSource='https://raw.githubusercontent.com/nandurpm/electro/bc4b161dad7aeeacef7ed95c31f8cdccb1a21a2f/app/src/main/assets/';
@@ -236,7 +236,7 @@ async function open(e,focus=false){
  try{
   if(e.type==='calculator')calculator(e,target);
   else if(e.type==='simulation'){
-   const { mountWorkbench }=await import('./circuit-workbench.mjs?v=pwm-led-1');if(ticket!==attempt)return;mountWorkbench(target,id||e.id);
+   const { mountWorkbench }=await import('./circuit-workbench.mjs?v=current-loop-1');if(ticket!==attempt)return;mountWorkbench(target,id||e.id);
   }
   else if(e.type==='utility')utility(e,target);
   else if(e.type==='converter')converter(e,target);

@@ -26,6 +26,7 @@ The deployed site is not modified by this branch. Base: fd9bf1c. Cloudflare Page
 - [x] Begin the Embedded Systems category with photographed Arduino UNO R3 and ESP32 profiles, including a sourced bilingual ESP32-S3 N16R8 ordering-variant section.
 - [x] Add an ideal unipolar ADC quantization exercise with explicit bin, full-scale, and calibration limitations.
 - [x] Add a DRV8833-style H-bridge truth table with bilingual direction, floating coast, and braking examples.
+- [x] Add an ideal 4–20 mA receiver exercise distinguishing the 4 mA live zero from an open connection.
 - [ ] Remaining component profiles, linked references, coverage review and additional categories. Keep separate counts for inventory slots, completed profiles and verified images. Expand to additional photo angles as suitable licenses permit.
 - [ ] Expand photo viewer to multi-image galleries and swipe navigation when profiles have multiple approved images.
 - [ ] Expand predefined comparisons, ratings, symbols, diagrams, vetted links to existing CircuitScope videos and worked examples.

@@ -201,3 +201,14 @@ export function currentLoop({processPercent,open}){
  const currentMa=open?0:commandMa, voltage=currentMa*resistance/1000;
  return {resistance,commandMa,currentMa,voltage,readingPercent:open?null:processPercent};
 }
+
+// Ideal steady-state buck, restricted to a verified continuous-current teaching range.
+export const buckDutyPresets=Object.freeze([.2,5/12,.5,.8]);
+export function idealBuck({duty}){
+ if(!Number.isFinite(duty)||duty<.2||duty>.8)throw new RangeError('Use duty between 20% and 80%.');
+ const inputV=12,periodUs=10,inductanceUh=100,loadOhms=10;
+ const outputV=inputV*duty,onUs=periodUs*duty,offUs=periodUs-onUs,averageA=outputV/loadOhms;
+ const risePerUs=(inputV-outputV)/inductanceUh,fallPerUs=outputV/inductanceUh;
+ const rippleA=risePerUs*onUs,valleyA=averageA-rippleA/2,peakA=averageA+rippleA/2;
+ return {inputV,periodUs,inductanceUh,loadOhms,outputV,onUs,offUs,averageA,rippleA,valleyA,peakA,risePerUs,fallPerUs};
+}

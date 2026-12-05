@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,hBridgeState,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt,vernierReading,pwmLedCurrent,currentLoop} from '../public/electro/circuit-models.mjs';
+import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,hBridgeState,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt,vernierReading,pwmLedCurrent,currentLoop,idealBuck,buckDutyPresets} from '../public/electro/circuit-models.mjs';
 const near=(a,b,eps=1e-9)=>assert.ok(Math.abs(a-b)<=eps,`${a} != ${b}`);
 const d={vin:3,rTop:10_000,rBottom:10_000,load:null};
 near(divider(d).voltage,1.5);near(divider(d).loadCurrent,0);
@@ -207,3 +207,23 @@ for(const open of [0,1]){
 for (const processPercent of [-1,101,.5,NaN,Infinity,'50']) assert.throws(()=>currentLoop({processPercent,open:0}),RangeError);
 for (const open of [2,NaN,false,undefined]) assert.throws(()=>currentLoop({processPercent:50,open}),RangeError);
 console.log('Ideal current loop: 202 process/topology combinations, valid zero versus open loop, and invalid inputs passed.');
+
+const buckFixtures=[[.2,2.4,2,.192,.144,.336],[5/12,5,25/6,7/24,17/48,31/48],[.5,6,5,.3,.45,.75],[.8,9.6,8,.192,.864,1.056]];
+for(const [i,[d,v,t,ripple,low,high]] of buckFixtures.entries()){
+ assert.equal(buckDutyPresets[i],d);
+ const m=idealBuck({duty:d});
+ for(const [actual,expected] of [[m.outputV,v],[m.onUs,t],[m.rippleA,ripple],[m.valleyA,low],[m.peakA,high]])near(actual,expected);
+}
+let prior=0,minValley=Infinity;
+for(let i=200;i<=800;i++){
+ const m=idealBuck({duty:i/1000});
+ assert.ok(m.outputV>prior);
+ near(m.risePerUs*m.onUs,m.fallPerUs*m.offUs);
+ near(m.peakA-m.fallPerUs*m.offUs,m.valleyA);
+ near((m.valleyA+m.peakA)/2,m.outputV/10);
+ minValley=Math.min(minValley,m.valleyA);
+ prior=m.outputV;
+}
+near(minValley,.144);
+for(const duty of [NaN,Infinity,.1999,.8001,'0.5',null])assert.throws(()=>idealBuck({duty}),RangeError);
+console.log('Ideal buck: 601 continuous-current cases, four fixtures, voltage monotonicity and cycle closure passed.');

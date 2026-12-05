@@ -56,7 +56,7 @@ for(const r of rows){
   found.add(id);
  }
 }
-assert.deepEqual([...found].sort(),['adc-quantization','bridge-rectifier','current-loop','h-bridge-logic','half-wave-rectifier','hall-hysteresis','loaded-divider','pwm-led-dimming','rc-step','schmitt-hysteresis','switch-debounce','vernier-caliper']);
+assert.deepEqual([...found].sort(),['adc-quantization','bridge-rectifier','buck-converter','current-loop','h-bridge-logic','half-wave-rectifier','hall-hysteresis','loaded-divider','pwm-led-dimming','rc-step','schmitt-hysteresis','switch-debounce','vernier-caliper']);
 assert.match(index,/data-compare-preset="vernier-caliper micrometer feeler-gauge"/);
 for (const [id,creator,license] of [['digital-multimeter','Whiteknight','CC BY-SA 4.0'],['clamp-meter','Shriram','CC BY-SA 3.0'],['oscilloscope','Draconichiaro','CC BY-SA 4.0']]) {
  const photo=rows.find(r=>r.id===id).photo;
@@ -93,3 +93,5 @@ for(const id of ['wire-stripper','cable-cutter','crimping-tool']) assert.equal(r
 
 assert.match(index,/data-compare-preset="plc hmi vfd"/);
 assert.match(get('public/components/capacitor/index.html'),/href="\/electro\/pcb\/#decoupling-layout"/);
+
+assert.deepEqual(rows.find(r=>r.id==='buck-converter').photo.license,['CC0 1.0','https://creativecommons.org/publicdomain/zero/1.0/']);

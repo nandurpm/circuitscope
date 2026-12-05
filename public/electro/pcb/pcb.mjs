@@ -20,7 +20,11 @@ for(const form of document.querySelectorAll('#pcb-quiz, #solder-quiz')){
   event.preventDefault();
   const answers=form.querySelectorAll('[data-correct]');
   const matched=[...answers].filter(el=>el.checked).length;
-  score.textContent=`Score: ${matched} of ${answers.length}. Read the answer explanations to review.`;
+  const tamil=document.createElement('span');
+  tamil.lang='ta';
+  tamil.className='pcb-quiz-ta';
+  tamil.textContent=`மதிப்பெண்: ${answers.length}-ல் ${matched}. விடைகளின் விளக்கங்களைப் படியுங்கள்.`;
+  score.replaceChildren(`Score: ${matched} of ${answers.length}. Read the answer explanations to review. `,tamil);
  });
  form.addEventListener('change',()=>{score.textContent='';});
  form.addEventListener('reset',()=>{score.textContent='';});

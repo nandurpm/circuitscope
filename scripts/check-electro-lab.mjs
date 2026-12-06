@@ -39,6 +39,12 @@ assert.equal(engine.utility('cable',['15','0','0.02','1']).ok,false);
 assert.equal(engine.unitGroups().length,8);
 assert.equal(engine.convert('Voltage','V','mV','2.5').text,'2500 mV');
 assert.equal(engine.convert('Temperature','°C','K','-274').ok,false);
+// Energy Meter guide: compare the existing tools at fixed active power.
+assert.match(run(21,{v:'400',kw:'2.4',pf:'0.8'},3).text,/Apparent power: 3 kVA[\s\S]*Active power: 2\.4 kW[\s\S]*Current: 4\.33013 A/);
+assert.match(run(21,{v:'400',kw:'2.4',pf:'1'},3).text,/Apparent power: 2\.4 kVA[\s\S]*Active power: 2\.4 kW[\s\S]*Current: 3\.4641 A/);
+assert.match(engine.utility('energy',['2400','0.5','0']).text,/Energy: 1\.2 kWh/);
+assert.match(engine.utility('energy',['2400',String(1/3),'0']).text,/Energy: 0\.8 kWh/);
+assert.match(engine.utility('energy',['1200',String(1/6),'0']).text,/Energy: 0\.2 kWh/);
 const baseline=process.argv[2];
 if(baseline)for(const row of readFileSync(baseline,'utf8').trim().split('\n')){
  const [id,mode,ok,expected,n]=row.split('\t');

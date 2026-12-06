@@ -9,11 +9,11 @@ with sync_playwright() as p:
   page=b.new_page(viewport={'width':1440,'height':1050})
   bad=[]
   page.on('pageerror',lambda ex:bad.append(str(ex)))
-  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(56)
+  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(57)
   if out: page.screenshot(path=out/'component-library-desktop.png')
   page.locator('#query').fill('fixed resistor');expect(page.locator('.component-card:visible')).to_have_count(1)
   page.locator('#query').fill('RCD');expect(page.locator('.component-card:visible')).to_have_count(2)
-  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(56)
+  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(57)
   page.locator('#category').select_option('11')
   expect(page.locator('.component-card:visible')).to_have_attribute('data-id','buck-converter')
   page.locator('#query').fill('பக் கன்வெர்டர்')
@@ -161,6 +161,39 @@ with sync_playwright() as p:
   page.get_by_role('link',name='Virtual multimeter',exact=True).click()
   expect(page.get_by_text('Virtual multimeter · simulation only')).to_be_visible()
   assert page.url.endswith('#learn/lessons/multimeter')
+  page.goto(base+'/components/')
+  for term in ('kWh meter', 'மின் ஆற்றல் மீட்டர்', 'Secure Elite 440'):
+    page.locator('#query').fill(term)
+    expect(page.locator('.component-card:visible')).to_have_count(1)
+    expect(page.locator('.component-card:visible')).to_have_attribute('data-id','energy-meter')
+  page.get_by_role('link',name='Electrical energy meter',exact=True).click()
+  expect(page.locator('h1')).to_have_text('Electrical energy meter')
+  expect(page.locator('figcaption')).to_contain_text('Mamlik')
+  expect(page.get_by_role('region',name='Compare power factor and energy').locator('[lang=ta]')).to_contain_text('1.20 kWh')
+  for label, href in [
+      ('AC Power calculator','/electro/#tools/calculators/c21'),
+      ('Energy consumption utility','/electro/#tools/utilities/util-energy'),
+  ]:
+    expect(page.get_by_role('link',name=label,exact=True)).to_have_attribute('href',href)
+  page.get_by_role('link',name='AC Power calculator',exact=True).click()
+  expect(page.locator('#detail-title')).to_have_text('Power Calculator')
+  page.locator('form select').select_option(label='Three phase from kW')
+  page.get_by_label('RMS voltage (line-line for 3φ) (V)',exact=True).fill('400')
+  page.get_by_label('Active power (kW)',exact=True).fill('2.4')
+  page.get_by_label('Power factor',exact=True).fill('0.80')
+  expect(page.locator('.lab-output')).to_contain_text('Apparent power: 3 kVA')
+  expect(page.locator('.lab-output')).to_contain_text('Current: 4.33013 A')
+  page.get_by_label('Power factor',exact=True).fill('1.00')
+  expect(page.locator('.lab-output')).to_contain_text('Current: 3.4641 A')
+  expect(page.locator('.lab-output')).to_contain_text('Active power: 2.4 kW')
+  page.goto(base+'/components/energy-meter/')
+  page.get_by_role('link',name='Energy consumption utility',exact=True).click()
+  expect(page.locator('#detail-title')).to_have_text('Energy consumption')
+  page.get_by_label('Power (W)',exact=True).fill('2400')
+  page.get_by_label('Time (h)',exact=True).fill('0.5')
+  page.get_by_label('Price per kWh',exact=True).fill('0')
+  page.get_by_role('button',name='Calculate',exact=True).click()
+  expect(page.locator('.lab-output')).to_contain_text('Energy: 1.2 kWh')
   page.goto(base+'/components/contactor/')
   page.get_by_role('link',name='Thermal overload relay',exact=True).click()
   expect(page.locator('h1')).to_have_text('Thermal overload relay')
@@ -172,7 +205,7 @@ with sync_playwright() as p:
   expect(page.get_by_text('The coordinated short-circuit protective device has a separate job.',exact=False)).to_be_visible()
   for width in (320,390,768,1024,1440,2560):
     page.set_viewport_size({'width':width,'height':1180})
-    for route in ('/','/electro/','/components/','/components/rcbo/','/components/zener-diode/','/components/thermal-overload-relay/','/components/buck-converter/','/components/hrc-fuse/'):
+    for route in ('/','/electro/','/components/','/components/rcbo/','/components/zener-diode/','/components/thermal-overload-relay/','/components/buck-converter/','/components/hrc-fuse/','/components/energy-meter/'):
       assert page.goto(base+route).status==200
       assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),(width,route)
       assert page.locator('header nav a[href="/components/"]').is_visible()
@@ -180,7 +213,7 @@ with sync_playwright() as p:
   assert not bad,bad
   nojs=b.new_page(java_script_enabled=False)
   nojs.goto(base+'/components/')
-  expect(nojs.locator('.component-card:visible')).to_have_count(56)
+  expect(nojs.locator('.component-card:visible')).to_have_count(57)
   assert nojs.get_by_role('link',name='Resistor',exact=True).is_visible()
   b.close()
-print('Browser QA passed: 6 widths, 8 routes, 56 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')
+print('Browser QA passed: 6 widths, 9 routes, 57 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')

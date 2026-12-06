@@ -1,4 +1,4 @@
-import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,hBridgeState,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt,vernierReading,pwmLedCurrent,currentLoop} from './circuit-models.mjs?v=current-loop-1';
+import {divider,rcStep,bridgeAt,bridgeSmoothing,halfWaveAt,quantizeAdc,hBridgeState,schmittDemo,hallDetection,hallExercise,switchDebounce,logicAt,vernierReading,pwmLedCurrent,currentLoop,idealBuck,buckDutyPresets} from './circuit-models.mjs?v=buck-1';
 
 const fmt=new Intl.NumberFormat('en',{maximumFractionDigits:4});
 const format=(n,unit='')=>(n!==0&&Math.abs(n)<1e-4?n.toExponential(2):fmt.format(n))+(unit?' '+unit:'');
@@ -81,10 +81,30 @@ const configs={
   question:'At 50% duty cycle, does the LED carry 5 mA while ON?',
   answer:'No. It carries the model’s 10 mA during the ON half and 0 mA during the OFF half. The average is 5 mA. That is not a claim that it looks half as bright.',
   answerTamil:'இல்லை. ON பாதியில் 10 mA, OFF பாதியில் 0 mA. எனவே சராசரி 5 mA. இதனால் LED பாதி பிரகாசமாகத் தோன்றும் என்று சொல்ல முடியாது.',
-  links:[['LED photo profile','/components/led/'],['Texas Instruments AN-1644: PWM average current, equation 2 (PDF)','https://www.ti.com/lit/an/snva247a/snva247a.pdf#page=3']],
+  links:[['LED photo profile','/components/led/'],['Compare an ideal buck converter','#tools/simulations/buck-converter'],['Texas Instruments AN-1644: PWM average current, equation 2 (PDF)','https://www.ti.com/lit/an/snva247a/snva247a.pdf#page=3']],
   calculate:pwmLedCurrent,
   values:(v,r)=>[['PWM frequency',format(r.frequencyHz,'Hz')],['Period',format(r.periodMs,'ms')],['ON time',format(r.onMs,'ms')],['OFF time',format(r.offMs,'ms')],['ON-current setting',format(r.onCurrentMa,'mA')],['Average LED current',format(r.avgCurrentMa,'mA')]],
   trace:(v,r)=>({duration:2*r.periodMs,min:0,max:r.onCurrentMa,timeUnit:'ms',valueUnit:'mA',quantity:'Current',series:[['Instantaneous LED current',null,r.edges,r.initial],['Average LED current',null,[],r.avgCurrentMa]]})
+ },
+ 'buck-converter':{
+  fields:[['example','Duty-cycle example',1,0,3,1,[[0,'20%'],[1,'41.7% approx. (exactly 5/12)'],[2,'50%'],[3,'80%']]]],
+  notice:'Simulation only. These teaching values are not XL4015 settings or instructions for configuring a real converter.',
+  objective:'Compare switch-node voltage, average output voltage and inductor current in an ideal steady-state buck converter.',
+  tamil:'ஒரு முழு சுழற்சியில் ஸ்விட்ச் ON நிலையில் இருக்கும் நேரத்தின் விகிதமே duty cycle. 12 V உள்ளீட்டில் duty 5/12 (சுமார் 41.7%) என்றால், இந்த இலட்சிய மாதிரியின் சராசரி வெளியீடு 5 V. ஸ்விட்ச் OFF ஆனாலும் இன்டக்டர் மின்னோட்டம் உடனே நிற்காது.',
+  parts:'Fixed 12 V ideal input, 100 kHz switching, ideal 100 µH inductor, fixed 10 Ω load, ideal freewheel path and an output assumed constant within each cycle.',
+  formula:'Average Vout = D × Vin. Inductor current rises with slope (Vin − Vout)/L during ON and falls with slope −Vout/L during OFF. Average current = Vout/R. This steady-state continuous-conduction model does not predict output ripple, losses, feedback response or behavior at light load.',
+  steps:'Start at the exact 5/12 example and compare the separate voltage and current graphs. Then select 20%, 50% and 80%. Notice that the switch node still toggles between 12 V and 0 V while average output rises with duty.',
+  expected:'At exact 5/12: 5 V average output, 4.1667 µs ON time, about 0.2917 A peak-to-peak current ripple, and about 0.3542–0.6458 A inductor current.',
+  question:'Does inductor current instantly fall to zero when the switch turns OFF?',
+  answer:'No. It continues through the ideal freewheel path and decreases gradually. At 5/12 duty the switch node falls to 0 V, the average output is 5 V, and the inductor current stays above zero.',
+  answerTamil:'இல்லை. ஸ்விட்ச் OFF ஆனதும் மின்னோட்டம் மாற்றுப் பாதையில் தொடர்ந்து பாய்ந்து படிப்படியாகக் குறைகிறது. 5/12 duty-ல் ஸ்விட்ச் முனை 0 V ஆகும்; சராசரி வெளியீடு 5 V, இன்டக்டர் மின்னோட்டம் பூஜ்யத்துக்கு மேல் இருக்கும்.',
+  links:[['Buck converter photo profile','/components/buck-converter/'],['PWM LED duty-cycle exercise','#tools/simulations/pwm-led-dimming'],['TI: buck power stage, continuous conduction (PDF)','https://www.ti.com/lit/an/slva057/slva057.pdf']],
+  calculate:({example})=>idealBuck({duty:buckDutyPresets[example]}),
+  values:(v,r)=>[['Average output voltage',format(r.outputV,'V')],['ON time',format(r.onUs,'µs')],['Inductor ripple (peak to peak)',format(r.rippleA,'A')],['Minimum inductor current',format(r.valleyA,'A')],['Maximum inductor current',format(r.peakA,'A')]],
+  traces:(v,r)=>[
+   {duration:r.periodUs,min:0,max:r.inputV,timeUnit:'µs',series:[['Switch-node voltage',null,[{time:r.onUs,value:0}],r.inputV],['Average output voltage',null,[],r.outputV]]},
+   {duration:r.periodUs,min:0,max:1.2,timeUnit:'µs',valueUnit:'A',quantity:'Current',series:[['Inductor current',t=>t<=r.onUs?r.valleyA+t*r.risePerUs:r.peakA-(t-r.onUs)*r.fallPerUs]]}
+  ]
  },
  'current-loop':{
   fields:[['processPercent','Virtual process value (%)',0,0,100,1],['open','Loop condition',0,0,1,1,[[0,'Intact loop'],[1,'Simulated open loop']]]],
@@ -319,9 +339,10 @@ function schematic(root,id){
   'half-wave-rectifier':['Sine source → diode anode','Diode cathode → Vout → load resistor → return'],
   'bridge-rectifier':['Sine source → AC terminals (~, ~)','Bridge DC terminals (+, −) → load resistor','Two diodes conduct in each half-cycle']
  };
- if(id==='current-loop'||id==='pwm-led-dimming'||id==='switch-debounce'||id==='schmitt-hysteresis'||id==='bridge-smoothing'||id==='hall-hysteresis'||id==='adc-quantization'||id==='h-bridge-logic'){
+ if(id==='buck-converter'||id==='current-loop'||id==='pwm-led-dimming'||id==='switch-debounce'||id==='schmitt-hysteresis'||id==='bridge-smoothing'||id==='hall-hysteresis'||id==='adc-quantization'||id==='h-bridge-logic'){
   const diagram=el(root,'figure',null,{class:'circuit-schematic'});
   el(diagram,'figcaption','Signal flow · simplified');
+  if(id==='buck-converter'){el(diagram,'code','Virtual DC source → switch node → inductor and output filter → virtual load');return;}
   if(id==='current-loop'){el(diagram,'code','Virtual process value → loop current → voltage across the ideal shunt');return;}
   if(id==='pwm-led-dimming'){el(diagram,'code','Virtual duty command → ideal ON/OFF LED current → period average');return;}
   if(id==='h-bridge-logic'){el(diagram,'code','Two virtual logic inputs → bridge state → two output terminals');return;}
@@ -441,6 +462,7 @@ export function mountWorkbench(root,id){
    for(const [key,val] of calculated){const tile=el(dl,'div');el(tile,'dt',key);el(tile,'dd',val);}
    if(c.diagram)c.diagram(graph,computed);
    if(c.trace)plot(graph,c.trace(values,computed));
+   if(c.traces)for(const trace of c.traces(values,computed))plot(graph,trace);
    if(c.table)renderSampleTable(graph,c.table(values,computed));
   }catch(error){el(summary,'p',error.message,{role:'alert'});}
  }

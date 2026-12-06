@@ -136,7 +136,7 @@ ref:['ARATAS (formerly Omron Components): B3F tactile switches (separate example
 photo:photo('Electronic-Component-Microswitch.jpg','Evan-Amos','Public domain','Small through-hole momentary tactile push button with a round actuator')
 },
 {
-id:'contactor',topic:'Contactor',name:'Electromechanical contactor',category:1,sub:'Switching and control',level:'Intermediate',aliases:['magnetic contactor','motor starter contactor','power relay','கான்டாக்டர்','மின்காந்தத் தொடர்பி'],detail:'Uses a coil to close or open power contacts that switch a separately supplied load.',tamil:'காயிலுக்கு கட்டுப்பாட்டு மின்னழுத்தம் கொடுக்கும்போது மின்காந்தம் இயங்கி பிரதான தொடர்புகளை நகர்த்தும். மோட்டார் போன்ற சுமையின் மின்னோட்டம் அந்தத் தொடர்புகள் வழியாகப் பாயும்.',use:'Repeatedly switching rated motors and other electrical loads as part of a designed control system.',principle:'An energized coil moves an armature that operates main contacts and, where provided, auxiliary contacts. Selection depends on the duty and load type; a nameplate current alone does not define motor switching suitability.',identify:'The real installation photo shows an electromechanical contactor mounted in a panel. Determine coil, main power and auxiliary terminals from the specific model diagram, not wire color or apparent position.',choose:'Check coil voltage and AC/DC type, poles, switching category such as AC-3 where applicable, auxiliary contacts, duty and protective device coordination.',safety:'This is visual identification only. Do not operate or test a live panel for this lesson. A contactor is not by itself an isolation or overload protection device.',limits:'Contacts can wear or weld and coils can fail. A separate protection and isolation scheme is normally required.',related:['relay','toggle-switch','push-button','fuse'],
+id:'contactor',topic:'Contactor',name:'Electromechanical contactor',category:1,sub:'Switching and control',level:'Intermediate',aliases:['magnetic contactor','motor starter contactor','power relay','கான்டாக்டர்','மின்காந்தத் தொடர்பி'],detail:'Uses a coil to close or open power contacts that switch a separately supplied load.',tamil:'காயிலுக்கு கட்டுப்பாட்டு மின்னழுத்தம் கொடுக்கும்போது மின்காந்தம் இயங்கி பிரதான தொடர்புகளை நகர்த்தும். மோட்டார் போன்ற சுமையின் மின்னோட்டம் அந்தத் தொடர்புகள் வழியாகப் பாயும்.',use:'Repeatedly switching rated motors and other electrical loads as part of a designed control system.',principle:'An energized coil moves an armature that operates main contacts and, where provided, auxiliary contacts. Selection depends on the duty and load type; a nameplate current alone does not define motor switching suitability.',identify:'The real installation photo shows an electromechanical contactor mounted in a panel. Determine coil, main power and auxiliary terminals from the specific model diagram, not wire color or apparent position.',choose:'Check coil voltage and AC/DC type, poles, switching category such as AC-3 where applicable, auxiliary contacts, duty and protective device coordination.',safety:'This is visual identification only. Do not operate or test a live panel for this lesson. A contactor is not by itself an isolation or overload protection device.',limits:'Contacts can wear or weld and coils can fail. A separate protection and isolation scheme is normally required.',related:['relay','toggle-switch','push-button','fuse','thermal-overload-relay'],
 ref:['Schneider Electric: TeSys LC1D09J7 data sheet (separate example)','https://iportal.se.com/Contents/docs/SQD-LC1D09J7.PDF'],
 photo:photo('ACcontactor.JPG','david shummer','Public domain','Electromechanical contactor installed in a real electrical control panel')
 }
@@ -444,5 +444,42 @@ photo:photo('Cyfrowy_czujnik_zbli%C5%BCeniowy_z_efektem_Halla.jpg','AgataOst','C
  ref:['LAPP: SKINTOP ST-M 53111410 (M16 × 1.5, 4–10 mm)','https://www.lapp.com/en/fr/skintop-st-m/skintop-str-m/p/53111410'],
  notes:[['LAPP: SKINTOP STR-M 53111510 (M16 × 1.5, 3.5–7 mm)','https://www.lapp.com/en_GB/gb/GBP/skintop-st-m/skintop-str-m/p/53111510']],
  photo:photo('Cable_glands06.jpg','Leotard','CC0 1.0','Disassembled plastic cable gland showing a locknut, threaded body, seal and compression cap')
+},
+{
+  id: "thermal-overload-relay",
+  topic: "Thermal Overload Relay",
+  name: "Thermal overload relay",
+  category: 3,
+  sub: "Motor overload protection",
+  level: "Intermediate",
+  aliases: ["motor overload relay","thermal motor protection","bimetal overload relay","overload relay","வெப்ப ஓவர்லோடு ரிலே","மோட்டார் மிகைச்சுமை ரிலே"],
+  detail: "Detects sustained motor overcurrent and changes an auxiliary contact state so the starter can stop the motor.",
+  tamil: "மோட்டாரில் அதிக மின்னோட்டம் தொடர்ந்து பாயும்போது, வெப்ப ஓவர்லோடு ரிலே செயல்பட்டு அதன் துணைத் தொடர்பின் நிலையை மாற்றும். அந்தச் சிக்னலைப் பயன்படுத்தி மோட்டார் ஸ்டார்டர் மோட்டாரை நிறுத்தும். குறுக்குச் சுற்றைப் பாதுகாப்பதற்கான சாதனத்தின் பணி வேறு.",
+  use: "In one common motor starter, the contactor switches motor power, the overload relay detects sustained overload, and a coordinated fuse or breaker clears a short circuit. Some designs combine roles.",
+  principle: "Sustained current heats the relay’s bimetal elements. As they bend far enough, the trip mechanism changes the auxiliary contact state. The time to trip depends on the current and how warm the relay already is.",
+  identify: "The photo shows a MAXGE SGR2-D1321 thermal overload relay. Schneider’s TeSys LRD22 is a separate datasheet example with a 16–24 A adjustment range and class 10A. Read the exact model markings and terminal diagram.",
+  choose: "Read the manufacturer’s adjustment range, trip class, mounting and starter compatibility, and coordination documentation for the exact model. The model’s adjustment range is one selection input.",
+  safety: "Use the photo or an unpowered training sample for identification. Real selection and settings depend on the motor nameplate, the relay’s position in the circuit and the approved design.",
+  limits: "A thermal overload relay handles sustained overload. The coordinated short-circuit protective device has a separate job.",
+  related: ["contactor","vfd","fuse"],
+  ref: ["Schneider Electric TeSys LRD22 (different device from the photo)","https://www.se.com/in/en/product/LRD22/thermal-overload-relay-tesys-lrd-16-24-a-class-10a/"],
+  photo: photo('MAXGE_SGR2-D1321.JPG', 'Dmitry G', 'CC BY-SA 3.0',
+    'MAXGE SGR2-D1321 thermal overload relay')
+},
+{
+ id:'buck-converter',topic:'Buck Converter',name:'Buck converter (DC step-down)',category:11,sub:'DC power conversion',level:'Intermediate',
+ aliases:['step-down DC DC converter','XL4015','switching regulator','பக் கன்வெர்டர்','மின்னழுத்தக் குறைப்பி'],
+ detail:'Converts a higher DC input voltage to a lower DC output voltage by switching energy through an inductor.',
+ tamil:'பக் கன்வெர்டர், அதிக DC மின்னழுத்தத்தை குறைந்த DC மின்னழுத்தமாக மாற்றுகிறது. ஸ்விட்ச் ON நிலையில் இருக்கும் நேரத்தின் விகிதம் (duty cycle) மாறும்போது வெளியீட்டு மின்னழுத்தம் மாறுகிறது. தொடர்ச்சியான மின்னோட்ட நிலையில், ஸ்விட்ச் OFF ஆன பிறகும் இன்டக்டர் மின்னோட்டம் உடனே பூஜ்யம் ஆகாது.',
+ use:'Teaching how a DC switching regulator can supply a lower-voltage load more efficiently than a resistive drop in suitable applications.',
+ principle:'During ON, the inductor current rises; during OFF, it can continue through a freewheel path. The output capacitor helps smooth the output. Ideal steady-state continuous conduction gives average Vout ≈ duty × Vin. A regulating design uses feedback to adjust duty when operating conditions change.',
+ identify:'The real photo shows two XL4015-based CC/CV modules with toroidal inductors, electrolytic capacitors and trim potentiometers. The XLSEMI datasheet specifies a nominal fixed 180 kHz for the IC in normal operation. This is not the virtual lab’s 100 kHz, or a tested module rating.',
+ choose:'Compare the input range, output load and transient requirements, ripple, thermal limits and device documentation. The IC headline rating is not proof of safe continuous current for a pictured board.',
+ safety:'Use the virtual exercise for this lesson. It is not a wiring, adjustment or test procedure for a real board or power source.',
+ limits:'Real output voltage and ripple depend on component losses, control and load. Light loads may leave continuous conduction; these simplified values do not predict a particular module.',
+ related:['inductor','capacitor','voltage-regulator'],
+ ref:['XLSEMI XL4015 datasheet (Rev 2.0, PDF)','https://www.xlsemi.com/datasheet/XL4015-EN.pdf'],
+ notes:[['Try the ideal buck converter exercise','/electro/#tools/simulations/buck-converter'],['TI: Understanding buck power stages (PDF)','https://www.ti.com/lit/an/slva057/slva057.pdf']],
+ photo:photo('XL4015-based_CC-CV_buck_converter_modules_01.jpg','Retired electrician','CC0 1.0','Two XL4015-based buck converter boards showing toroidal inductors, electrolytic capacitors and trim potentiometers')
 }
 ];

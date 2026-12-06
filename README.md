@@ -17,6 +17,7 @@ Short, bilingual practical notes for beginners:
 - [Why does a bridge rectifier produce two pulses per AC cycle?](docs/posts/half-wave-vs-bridge-rectifier.md)
 - [Why can a multimeter change the current it measures?](docs/posts/multimeter-burden-voltage.md)
 - [Is the cable responsible for all of the voltage drop?](docs/posts/usb-source-sag-vs-cable-drop.md)
+- [Can a higher-resolution ADC fix input loading?](docs/posts/adc-resolution-vs-loading-error.md)
 
 ## Run and check locally
 

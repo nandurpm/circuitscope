@@ -164,6 +164,29 @@ id:'push-button',topic:'Push Button',name:'Momentary push button',category:1,sub
 ref:['ARATAS (formerly Omron Components): B3F tactile switches (separate examples)','https://www.aratas.com/eu-en/products/switches/B3F'],
 photo:photo('Electronic-Component-Microswitch.jpg','Evan-Amos','Public domain','Small through-hole momentary tactile push button with a round actuator')
 },
+
+{
+ id:'limit-switch',topic:'Limit Switch',name:'Mechanical limit switch',category:1,sub:'Switching and position sensing',level:'Beginner',
+ aliases:['position switch','end-of-travel switch','roller lever','mechanical position sensor','லிமிட் சுவிட்ச்','நிலை உணரி'],
+ detail:'Changes an electrical contact when a moving part reaches a defined position and operates its actuator.',
+ tamil:'நகரும் பகுதி ஒரு குறிப்பிட்ட நிலையை அடைந்து இயக்கியை அழுத்தும்போது, லிமிட் சுவிட்சின் மின் தொடர்பு மாறும். வழக்கமாகத் திறந்த (NO), வழக்கமாக மூடிய (NC) என்பவை இயக்கி அழுத்தப்படாத நிலையைச் சுட்டுகின்றன.',
+ use:'Sending a position signal to a controller, such as confirming that a non-safety training slide reached the end of its travel.',
+ principle:'A moving target operates a roller, lever or plunger. The internal contacts then change state. The released and operated electrical states depend on the exact contact diagram and mechanism; switch bounce can produce brief extra edges.',
+ identify:'The photograph shows mounted blue limit-switch housings beside a metal platform. Use the original photograph for visual identification only; actuator details, ratings and the exact models cannot be established from the image.',
+ choose:'Verify actuator type, direction of operation, travel, contact arrangement, electrical ratings and enclosure suitability in the model documentation. The manufacturer link is a general design reference, not a match to the pictured switches.',
+ safety:'This exercise is a simulated status input, not an escalator or machine safety circuit. Never bypass, reposition or test a fitted safety switch on operating equipment. A general-purpose position switch is not automatically suitable for a safety function.',
+ limits:'A mechanical switch requires contact with a moving target and can wear or bounce. An inductive proximity sensor detects suitable metal targets without contact; it is not a direct replacement without a design review.',
+ related:['push-button','toggle-switch','inductive-proximity-sensor'],
+ labExercise:{
+   title:'Read the state of a position input',
+   en:'In a simulated switch with one NO and one NC contact, the actuator starts released: NO is open and NC is closed. When a training slide operates the switch, NO closes and NC opens. In this example, the controller labels the closed NO input “at end”.',
+   ta:'ஒரு NO, ஒரு NC தொடர்புள்ள மாதிரி சுவிட்சில், இயக்கி அழுத்தப்படாதபோது NO திறந்திருக்கும்; NC மூடியிருக்கும். பயிற்சி மாதிரியில் நகரும் பகுதி இயக்கியை அழுத்தியதும் NO மூடும்; NC திறக்கும். இந்த எடுத்துக்காட்டில், NO மூடிய நிலையை “இறுதி நிலை” எனக் காட்டுகிறோம்.',
+   extension:'Open the switch-bounce simulator to see why an otherwise correct mechanical transition can briefly appear as several edges. It models contact bounce, not the slide or a safety-rated response.',
+   links:[['Switch bounce and debounce simulation','/electro/#tools/simulations/switch-debounce']],
+ },
+ ref:['OMRON Industrial Automation: Further information on limit switches','https://www.ia.omron.com/support/guide/30/further_information.html'],
+ photo:photo('Limit_Switches.JPG','Mixabest','CC BY-SA 3.0','Two blue mechanical limit switches installed near the edge of a metal platform')
+},
 {
 id:'contactor',topic:'Contactor',name:'Electromechanical contactor',category:1,sub:'Switching and control',level:'Intermediate',aliases:['magnetic contactor','motor starter contactor','power relay','கான்டாக்டர்','மின்காந்தத் தொடர்பி'],detail:'Uses a coil to close or open power contacts that switch a separately supplied load.',tamil:'காயிலுக்கு கட்டுப்பாட்டு மின்னழுத்தம் கொடுக்கும்போது மின்காந்தம் இயங்கி பிரதான தொடர்புகளை நகர்த்தும். மோட்டார் போன்ற சுமையின் மின்னோட்டம் அந்தத் தொடர்புகள் வழியாகப் பாயும்.',use:'Repeatedly switching rated motors and other electrical loads as part of a designed control system.',principle:'An energized coil moves an armature that operates main contacts and, where provided, auxiliary contacts. Selection depends on the duty and load type; a nameplate current alone does not define motor switching suitability.',identify:'The real installation photo shows an electromechanical contactor mounted in a panel. Determine coil, main power and auxiliary terminals from the specific model diagram, not wire color or apparent position.',choose:'Check coil voltage and AC/DC type, poles, switching category such as AC-3 where applicable, auxiliary contacts, duty and protective device coordination.',safety:'This is visual identification only. Do not operate or test a live panel for this lesson. A contactor is not by itself an isolation or overload protection device.',limits:'Contacts can wear or weld and coils can fail. A separate protection and isolation scheme is normally required.',related:['relay','toggle-switch','push-button','fuse','thermal-overload-relay'],
 ref:['Schneider Electric: TeSys LC1D09J7 data sheet (separate example)','https://iportal.se.com/Contents/docs/SQD-LC1D09J7.PDF'],

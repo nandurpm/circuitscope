@@ -26,7 +26,7 @@ Burned in, Inter Medium 46, max 2 lines (~30 chars/line), balanced wrap, 0.12 s 
 Language: cinematic reveal, smooth orbit (<= 14 deg/s, smoothstep), macro, microscopic zoom, exploded view (1.6 s), cross-section, cutaway, labels (in 0.28 s, stagger 0.45 s), subtle directional arrows, accurate signals/fields/optics/thermal. Transitions: fade 0.4 s default, cutaway-reveal 0.8 s, zoom-through 0.8 s, soft-push 0.35 s. No unnecessary animation.
 
 ## Audio
-48 kHz AAC 192 kbps. Music -22 dB under voice, extra ducking while speaking; SFX peak -16 dBFS, >= 16 dB below narration, < 35 cues/min, none in the outro; true peak <= -1 dBTP; narration only ever level-changed.
+48 kHz AAC 192 kbps. Use `assets/music/TamilCircuitGroove.mp3` only when no SFX/effect cues beyond narration are present; if any are used, omit BGM. When eligible, cap BGM at 20% linear source amplitude (gain <= 0.20, approx. -14 dB; do not normalize upward) and keep it <= -22 dB under narration with ducking, applying the quieter limit. Never loop BGM or place it under the original logo sting. SFX peak -16 dBFS, >= 16 dB below narration, < 35 cues/min, none in the outro; true peak <= -1 dBTP; narration only ever level-changed.
 
 ## Cover
 1080x1920 PNG; safe box x 80–1000, y 285–1635 (4:5 crop); Tamil headline inside the 1:1 band (y 420–1500); hero render y 540–1075; logo top-centre; emerald+blue accent bar; English title below. `scripts/make_cover.py` verifies Tamil text before export.

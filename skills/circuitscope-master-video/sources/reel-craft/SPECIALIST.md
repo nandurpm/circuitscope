@@ -43,9 +43,9 @@ Every lane shares: `references/scripting.md`, `references/voiceover.md`, `refere
    Gate: no line without a picture. If a line has no image, find one; never fill it with text.
 4. **Build.** Lane A in Remotion with the kit; lane B with your cutter. Nothing appears before its
    word is spoken. Hold each image long enough to read.
-5. **Sound.** Voice + SFX only, no music bed (the poster adds music in-app). An ambience bed under
-   every scene, one chosen sound per real event, 2-4 silence drops before the big reveals
-   (`sound.md`).
+5. **Sound.** Follow the CircuitScope master skill's BGM gate: use its bundled track only when no
+   SFX/effect cues beyond narration are present; any SFX means no BGM. Apply its 20% linear gain
+   ceiling and under-voice limit. Do not add this lane's default music/ambience when SFX are used.
 6. **QA.** Stills on every key word, 6-frame strips across every transition, a contact sheet of
    the whole reel, watch it at speed and at 0.5x, the trope checklist, then an independent
    reviewer who did not build it scores CRAFT and WATCH (`qa.md`). Posting bar: craft 8/10.

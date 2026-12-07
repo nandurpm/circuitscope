@@ -2,6 +2,9 @@
 
 Tool: `scripts/sfx_mix.py` — synthesizes effects (no copyrighted samples) and adds them UNDER the finished reel's audio.
 
+## BGM gate
+Use the bundled `assets/music/TamilCircuitGroove.mp3` only when the finished video has no SFX/effect cues beyond narration. If any SFX or designed effect is present, omit this BGM completely; never mix this track with SFX. The original CircuitScope logo sting remains unchanged and must not be covered by BGM. When eligible, cap the supplied track at 20% linear amplitude (gain <= 0.20, approximately -14 dB relative to its decoded source; do not normalize upward) and also keep it no louder than -22 dB under narration with ducking, applying the quieter limit. Do not loop it; trim the music to the video duration only.
+
 ```
 python3 scripts/sfx_mix.py reel.mp4 reel_sfx.mp4 --cues cues.json --vo vo/vo.wav --vo-offset 0.3
 python3 scripts/sfx_mix.py --list
@@ -9,12 +12,12 @@ python3 scripts/sfx_mix.py --list
 `cues.json`: `[{"t": 1.1, "sfx": "power_down"}, {"t": 6.0, "sfx": "whoosh", "gain": -3}]` — `t` is seconds on the FINAL video timeline (video time = voice-over time + voOffset). Optional `gain` (dB) and `pan` (-1..1).
 
 ## Why the narration cannot be affected
-- Output audio = original audio + SFX track, sample for sample. The narration/music are never filtered, ducked or re-leveled.
+- For an SFX mix, the input must not contain the bundled BGM. Output audio = original narration/outro audio + SFX track, sample for sample. The narration is never filtered, ducked or re-leveled.
 - SFX peak at -16 dBFS by default and are ducked a further 9 dB wherever the narrator speaks (envelope taken from the isolated `--vo` file when given).
 - The script measures narration-to-SFX ratio during speech and REFUSES to write the file under 16 dB; if the sum would clip it lowers the SFX, never the voice.
 - The video stream is copied untouched (`-c:v copy`); only the audio track is re-encoded (AAC 192k, 48 kHz).
 - Cues inside the final 1.2 s (the original-logo outro, which has its own sting) are skipped.
-- Always run the tool on the reel BEFORE delivering, using the file that already contains narration + music + outro, and check the printed ratio internally (it must stay >= 16 dB).
+- Always run the tool on the reel BEFORE delivering, using the file that contains narration + outro but no BGM, and check the printed ratio internally (it must stay >= 16 dB).
 
 ## Effect library
 `whoosh` shot transitions · `click`/`tick` small UI beats · `relay` switch/contactor flips · `spark` faults and arcs · `power_down` blackouts/trips · `beep` UPS/meter alarms · `warn` danger/low-quality verdicts · `pop` cards/labels appearing · `hit` big title impact · `riser` build-ups · `whine` inverters/motors spinning up · `hum` mains hum (use sparingly, low gain) · `chime`/`success` correct/verified results · `thunder` soft low rumble for storm/lightning strikes (keep gain at -4 or lower).

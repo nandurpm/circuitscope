@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Ask an electronics question in English or Tamil and find related CircuitScope component guides, simulations, and lessons.">
+  <meta name="theme-color" content="#f7f4ec">
+  <title>Ask CircuitScope | Engineering, in Tamil</title>
+  <link rel="canonical" href="https://circuitscope.pages.dev/ask/">
+  <link rel="icon" href="/favicon.ico">
+  <script src="/theme.js?v=ist-edition-2"></script>
+  <link rel="stylesheet" href="/style.css?v=component-nav-1">
+  <link rel="stylesheet" href="/ask/ask.css">
+  <script type="module" src="/ask/ask.mjs"></script>
+</head>
+<body class="home ask-page">
+  <a class="skip" href="#ask-content">Skip to Ask CircuitScope</a>
+  <header class="shell top">
+    <div class="header-signature">
+      <div class="signature-wordmark">
+        <a href="/" aria-label="CircuitScope home"><img src="/media/brand/circuitscope-logo.webp" width="560" height="149" alt="CircuitScope"></a>
+      </div>
+    </div>
+    <nav aria-label="Main">
+      <a href="/#explore">Field guide</a>
+      <a href="/components/">Component Library</a>
+      <a href="/electro/">ELECTRO Lab</a>
+      <a href="/ask/" aria-current="page">Ask CircuitScope</a>
+    </nav>
+    <span class="lang"><span lang="ta">தமிழ்</span> · English</span>
+  </header>
+
+  <main class="shell ask-main" id="ask-content" tabindex="-1">
+    <nav class="ask-crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Ask CircuitScope</span></nav>
+    <section class="ask-intro" aria-labelledby="ask-title">
+      <p class="eyebrow">CIRCUITSCOPE REFERENCE DESK</p>
+      <h1 id="ask-title">Ask <em>CircuitScope.</em></h1>
+      <p class="ask-lead">Explore the components, circuits, and ideas behind your question. Start with published CircuitScope guides, simulations, and lessons.</p>
+      <p class="ask-tamil" lang="ta">தமிழிலும் ஆங்கிலத்திலும் கேட்கலாம்.</p>
+    </section>
+
+    <form id="ask-form" class="ask-panel" action="/ask/" method="get" aria-labelledby="question-title">
+      <p class="eyebrow">01 / YOUR QUESTION</p>
+      <h2 id="question-title">What are you trying to understand?</h2>
+      <label for="ask-question">Engineering question <span lang="ta">· உங்கள் கேள்வி</span></label>
+      <textarea id="ask-question" maxlength="400" rows="3" required autocomplete="off" aria-describedby="ask-help" placeholder="Example: Why does a relay coil need a flyback diode?"></textarea>
+      <p id="ask-help" class="ask-help">Up to 400 characters. Don’t include personal or confidential information. <strong>Ask</strong> may send your question to an AI provider. <strong>Search only</strong> searches the site without using AI.</p>
+      <div class="ask-actions">
+        <button type="submit" class="primary ask-primary" value="ask" disabled>Ask CircuitScope <span aria-hidden="true">→</span></button>
+        <button type="submit" class="channel-button" value="search" disabled>Search only</button>
+      </div>
+      <noscript><p class="ask-help">Enable JavaScript to use Ask CircuitScope, or browse the linked guides and labs below.</p></noscript>
+    </form>
+
+    <div class="ask-output" id="ask-output" hidden>
+      <section class="ask-panel ask-answer" id="ask-answer-panel" aria-labelledby="ask-answer-title">
+        <div class="ask-output-head">
+          <h2 id="ask-answer-title">Answer</h2>
+          <span class="ask-badge" id="ask-mode" hidden></span>
+        </div>
+        <p class="ask-status" id="ask-answer-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <p class="ask-answer-text" id="ask-answer" dir="auto" hidden></p>
+      </section>
+      <section class="ask-results" aria-labelledby="ask-results-title">
+        <p class="eyebrow">02 / SOURCES</p>
+        <h2 id="ask-results-title">Related CircuitScope pages</h2>
+        <p class="ask-status" id="ask-results-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <ul class="ask-result-grid" id="ask-results" role="list"></ul>
+      </section>
+    </div>
+
+    <aside class="ask-side" aria-labelledby="ask-starters">
+      <p class="eyebrow">EXPLORE BY TOPIC</p>
+      <h2 id="ask-starters">Try a starting point</h2>
+      <div class="ask-examples" id="ask-examples" hidden>
+        <button type="button" data-question="Why do relays need a flyback diode?">Why do relays need a flyback diode?</button>
+        <button type="button" data-question="Show me the Schmitt trigger simulation.">Find the Schmitt trigger simulation</button>
+        <button type="button" lang="ta" data-question="மின்தடையின் வேலை என்ன?">மின்தடையின் வேலை என்ன?</button>
+      </div>
+      <p class="ask-side-note">For learning and reference. Check the cited guide and manufacturer documentation before applying an answer to real equipment.</p>
+    </aside>
+
+    <nav class="ask-browse" aria-label="Browse instead">
+      <span>Browse directly:</span>
+      <a href="/#explore">Field guide</a>
+      <a href="/components/">Component Library</a>
+      <a href="/electro/">ELECTRO Lab</a>
+      <a href="/electro/pcb/">PCB lessons</a>
+    </nav>
+  </main>
+  <footer class="shell footer"><p>Tamil engineering explainers · English subtitles</p><a href="/">CircuitScope home</a></footer>
+</body>
+</html>

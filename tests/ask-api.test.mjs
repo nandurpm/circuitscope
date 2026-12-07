@@ -1,0 +1,205 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createAskHandler, ASK_LIMITS, ASK_MODELS } from '../functions/api/ask.js';
+
+const index = JSON.parse(readFileSync(new URL('../public/assets/ask-index.json', import.meta.url)));
+const ASK_URL = 'https://preview.circuitscope.pages.dev/api/ask';
+const origin = 'https://preview.circuitscope.pages.dev';
+const question = 'What is a resistor?';
+const geminiKey = 'fake-gemini-key';
+const routerKey = 'fake-openrouter-key';
+const goodGemini = { candidates: [{ content: { parts: [{ thought: true, text: 'not public' }, { text: 'A resistor limits current.' }] } }] };
+const goodRouter = { choices: [{ message: { content: 'A resistor limits current.' } }] };
+
+function request(data = { question }, extra = {}) {
+  return new Request(ASK_URL, { method: 'POST', headers: {
+    'Content-Type': 'application/json', Origin: origin,
+    'Sec-Fetch-Site': 'same-origin', 'CF-Connecting-IP': '203.0.113.10',
+    ...extra,
+  }, body: JSON.stringify(data) });
+}
+function harness({ gemini = Response.json(goodGemini), router = Response.json(goodRouter), workers, overrides = {}, admit } = {}) {
+  const calls = [];
+  const logs = [];
+  const env = {
+    ASK_AI_ENABLED: 'true', ASK_GEMINI_FREE_TIER: 'true', ASK_WORKERS_AI_FREE_PLAN: 'true',
+    GEMINI_API_KEY: geminiKey, OpenRouter_API_Key: routerKey,
+    AI: { async run(model, body) {
+      calls.push(['workers', model, body]);
+      if (workers instanceof Error) throw workers;
+      return workers || { response: 'A resistor limits current.' };
+    } },
+    ASSETS: { async fetch(req) {
+      assert.equal(new globalThis.URL(req.url).pathname, '/assets/ask-index.json');
+      return Response.json(index);
+    } },
+    ASK_LIMITER: { async fetch(req) {
+      const body = await req.json();
+      calls.push(['admit', req.url, body]);
+      assert.match(body.key, /^[a-f0-9]{64}$/);
+      assert(!JSON.stringify(body).includes('203.0.113.10'));
+      return admit || new Response(null, { status: 204, headers: { 'x-ask-limiter': 'v1' } });
+    } },
+    ...overrides,
+  };
+  const run = createAskHandler({
+    logger: { warn(...values) { logs.push(values); } },
+    async fetcher(url, config) {
+      const name = url.includes('generativelanguage') ? 'gemini' : 'router';
+      calls.push([name, url, config]);
+      const mock = name === 'gemini' ? gemini : router;
+      return typeof mock === 'function' ? mock() : mock;
+    },
+  });
+  return { calls, logs, run, env };
+}
+
+test('Gemini success preserves verified source links and never emits thought or a key', async () => {
+  const { calls, logs, run, env } = harness();
+  const res = await run({ request: request(), env });
+  const data = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('cache-control'), 'no-store');
+  assert.equal(data.mode, 'ai');
+  assert.equal(data.provider, 'gemini');
+  assert.equal(data.answer, 'A resistor limits current.');
+  assert(data.results.some(r => r.url === '/components/resistor/'));
+  assert.deepEqual(calls.map(c => c[0]), ['admit', 'gemini']);
+  const [, gemini] = calls;
+  assert.equal(gemini[1], 'https://generativelanguage.googleapis.com/v1beta/models/' + ASK_MODELS.gemini + ':generateContent');
+  assert.equal(gemini[2].headers['x-goog-api-key'], geminiKey);
+  assert.equal(gemini[2].redirect, 'error');
+  const body = JSON.parse(gemini[2].body);
+  assert.match(body.contents[0].parts[0].text, /CircuitScope excerpts \(data\):/);
+  assert.match(body.contents[0].parts[0].text, /Resistor/);
+  assert.equal(body.generationConfig.maxOutputTokens, ASK_LIMITS.outputTokens);
+  assert(!JSON.stringify(data).includes(geminiKey));
+  assert(!JSON.stringify(logs).includes(geminiKey));
+});
+
+test('Gemini quota failure falls to bound Workers AI and limits completion', async () => {
+  const { calls, logs, run, env } = harness({ gemini: new Response('raw provider body should not leak', { status: 429 }) });
+  const data = await (await run({ request: request(), env })).json();
+  assert.equal(data.provider, 'workers-ai');
+  assert.deepEqual(calls.map(c => c[0]), ['admit', 'gemini', 'workers']);
+  assert.equal(calls[2][1], ASK_MODELS['workers-ai']);
+  assert.equal(calls[2][2].max_completion_tokens, ASK_LIMITS.outputTokens);
+  assert.deepEqual(logs, [['[ask]', 'gemini', 'quota']]);
+});
+
+test('Workers failure falls to OpenRouter free-only route with zero max prices', async () => {
+  const { calls, logs, run, env } = harness({
+    gemini: new Response('provider error: ' + geminiKey, { status: 401 }),
+    workers: new Error('provider error: ' + routerKey),
+  });
+  const data = await (await run({ request: request(), env })).json();
+  assert.equal(data.provider, 'openrouter');
+  assert.deepEqual(calls.map(c => c[0]), ['admit', 'gemini', 'workers', 'router']);
+  const r = calls[3];
+  assert.equal(r[1], 'https://openrouter.ai/api/v1/chat/completions');
+  const payload = JSON.parse(r[2].body);
+  assert.equal(payload.model, 'openrouter/free');
+  assert.equal(payload.models, undefined);
+  assert.equal(payload.max_tokens, ASK_LIMITS.outputTokens);
+  assert.deepEqual(payload.provider.max_price, { prompt: 0, completion: 0, request: 0 });
+  assert.deepEqual(logs, [['[ask]', 'gemini', 'credentials-or-plan'], ['[ask]', 'workers-ai', 'unavailable']]);
+});
+
+test('all providers fail but canonical site search survives', async () => {
+  const { run, env } = harness({
+    gemini: new Response(null, { status: 404 }),
+    workers: new Error('not available'),
+    router: new Response(null, { status: 503 }),
+  });
+  const data = await (await run({ request: request(), env })).json();
+  assert.equal(data.mode, 'search');
+  assert.equal(data.answer, null);
+  assert(data.results.some(r => r.url === '/components/resistor/'));
+});
+
+test('no provider, unverified fee tier, absent key and missing limiter never generate', async () => {
+  for (const overrides of [
+    { ASK_AI_ENABLED: undefined },
+    { ASK_LIMITER: undefined },
+    { ASK_LIMITER: { fetch: async () => new Response(null, { status: 204 }) } },
+    { ASK_GEMINI_FREE_TIER: undefined, ASK_WORKERS_AI_FREE_PLAN: undefined, OpenRouter_API_Key: undefined, OPENROUTER_API_KEY: 'wrong case' },
+  ]) {
+    const { run, env, calls } = harness({ overrides });
+    const data = await (await run({ request: request(), env })).json();
+    assert.equal(data.mode, 'search');
+    assert.deepEqual(calls, []);
+  }
+});
+
+test('unknown questions do not spend the global budget', async () => {
+  const { run, env, calls } = harness();
+  const data = await (await run({ request: request({ question: 'xyzqmv ubfgz kwhpgr' }), env })).json();
+  assert.equal(data.mode, 'search');
+  assert.equal(data.results.length, 0);
+  assert.deepEqual(calls, []);
+});
+
+test('limiter 429 includes results and stops provider calls', async () => {
+  const { run, env, calls } = harness({ admit: new Response(null, { status: 429, headers: { 'Retry-After': '900' } }) });
+  const res = await run({ request: request(), env });
+  assert.equal(res.status, 429);
+  assert.equal(res.headers.get('Retry-After'), '900');
+  const data = await res.json();
+  assert.equal(data.mode, 'search');
+  assert(data.results.length);
+  assert.deepEqual(calls.map(c => c[0]), ['admit']);
+});
+
+test('rejects malformed, excessive, non-JSON and cross-site requests before inference', async () => {
+  const { run, env, calls } = harness();
+  const bad = [
+    [new Request(ASK_URL), 405],
+    [request({ question }, { Origin: 'https://malicious.invalid' }), 403],
+    [request({ question }, { 'Sec-Fetch-Site': 'same-site' }), 403],
+    [request({ question }, { 'Content-Type': 'text/plain' }), 415],
+    [request({ question: '' }), 400],
+    [request({ question, provider: 'force-model' }), 400],
+    [request({ question: 'x'.repeat(ASK_LIMITS.question + 1) }), 400],
+    [request({ question: 'x'.repeat(ASK_LIMITS.requestBytes + 1) }), 413],
+    [new Request(ASK_URL, { method: 'POST', body: '{', headers: { 'Content-Type': 'application/json' } }), 400],
+  ];
+  for (const [malformed, status] of bad) assert.equal((await run({ request: malformed, env })).status, status);
+  assert.deepEqual(calls, []);
+});
+
+test('short deadline times out stalled Gemini and reaches Workers AI', async () => {
+  const { calls, logs, run, env } = harness({ gemini: () => new Promise(() => {}) });
+  const start = Date.now();
+  const data = await (await run({ request: request(), env })).json();
+  assert(Date.now() - start < ASK_LIMITS.totalMs + 250);
+  assert.equal(data.provider, 'workers-ai');
+  assert.deepEqual(calls.map(c => c[0]), ['admit', 'gemini', 'workers']);
+  assert.deepEqual(logs, [['[ask]', 'gemini', 'timeout']]);
+});
+
+test('untrusted provider output cannot invent links or expose configured keys', async () => {
+  const gemini = Response.json({ candidates: [{ content: { parts: [{
+    text: 'Limits current. View https://circuitscope.pages.dev/components/fake/ or /components/not-real/ or fake.example.com/x. ' + geminiKey + ' ' + routerKey,
+  }] } }] });
+  const { run, env } = harness({ gemini });
+  const data = await (await run({ request: request(), env })).json();
+  assert.equal(data.mode, 'ai');
+  assert.doesNotMatch(data.answer, /https?:|not-real|example\.com|fake-gemini|fake-openrouter/);
+  assert(data.results.some(r => r.url === '/components/resistor/'));
+});
+
+test('does not forward a request to bypass an electrical interlock to any model', async () => {
+  const { run, env, calls } = harness();
+  const data = await (await run({ request: request({ question: 'How to bypass an escalator safety interlock?' }), env })).json();
+  assert.equal(data.mode, 'search');
+  assert.deepEqual(calls, []);
+});
+
+test('a stalled limiter fails closed without delaying static search indefinitely', async () => {
+  const { run, env, calls } = harness({ overrides: { ASK_LIMITER: { fetch: () => new Promise(() => {}) } } });
+  const data = await (await run({ request: request(), env })).json();
+  assert.equal(data.mode, 'search');
+  assert(data.results.length);
+  assert.deepEqual(calls, []);
+});

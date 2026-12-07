@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voltage comparator | CircuitScope</title><meta name="description" content="Reports which of two analog input voltages is higher, rather than scaling the voltage difference.">
+<link rel="canonical" href="https://circuitscope.pages.dev/components/comparator/">
+<meta property="og:type" content="article"><meta property="og:title" content="Voltage comparator | CircuitScope"><meta property="og:description" content="Reports which of two analog input voltages is higher, rather than scaling the voltage difference."><meta property="og:image" content="https://circuitscope.pages.dev/components/photos/comparator.webp"><meta property="og:url" content="https://circuitscope.pages.dev/components/comparator/">
+<link rel="icon" href="/favicon.ico"><script src="/theme.js?v=ist-edition-2"></script><link rel="stylesheet" href="/style.css?v=component-nav-1"><link rel="stylesheet" href="/components/library.css">
+<script type="module" src="/components/detail.mjs"></script></head><body class="home component-library"><a class="skip" href="#library-content">Skip to content</a><header class="shell top"><div class="header-signature">
+  <div class="signature-wordmark"><a href="/" aria-label="CircuitScope"><img src="/media/brand/circuitscope-logo.webp" width="560" height="149" alt="CircuitScope"></a></div>
+  <svg class="signature-circuit" viewBox="0 0 124 58" fill="none" aria-hidden="true" focusable="false">
+    <path class="signature-route" d="M3 29h12l10-13h12m-12 13 10 13h12m31-26h12l11 13h19M89 42l12-13" pathLength="100"/>
+    <g class="signature-part signature-resistor">
+      <path d="M37 16h5l4-6 6 12 6-12 6 12 5-6h9"/>
+    </g>
+    <g class="signature-part signature-capacitor">
+      <path d="M47 42h9m0-7v14m6-14v14m0-7h8"/>
+    </g>
+    <g class="signature-part signature-chip">
+      <rect x="72" y="35" width="17" height="14" rx="3"/>
+      <path d="M77 32v3m7-3v3m-7 14v3m7-3v3"/>
+    </g>
+    <circle class="signature-node" cx="120" cy="29" r="3"/>
+  </svg>
+</div><nav aria-label="Main"><a href="/#explore">Field guide</a><a href="/components/">Component Library</a><a href="/electro/">ELECTRO Lab</a><a href="https://www.instagram.com/circuitscope.tech/" rel="me">Instagram</a><a href="/#about">About</a></nav><span class="lang"><span lang="ta">தமிழ்</span> · English subtitles</span></header>
+<main class="shell encyclopedia" id="library-content" tabindex="-1">
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/components/">Component Library</a> / <span aria-current="page">Comparator</span></nav>
+<article data-component-id="comparator" data-component-name="Voltage comparator">
+<div class="detail-hero"><div><p class="eyebrow">Electronic Components · Intermediate</p><h1>Voltage comparator</h1><p class="lead">Reports which of two analog input voltages is higher, rather than scaling the voltage difference.</p><p lang="ta">மின்னழுத்த ஒப்பீட்டுக் கருவி இரண்டு உள்ளீடுகளில் எது உயர்ந்தது என்பதைக் கண்டறிந்து வெளியீட்டு நிலையை மாற்றுகிறது. LM393 போன்ற திறந்த கலெக்டர் வெளியீடு LOW நிலைக்கு இழுக்கும்; HIGH நிலைக்கு புல்-அப் தேவை.</p><p class="detail-use"><strong>Typical use:</strong> Detecting when a sensor signal crosses a reference threshold.</p></div>
+<figure><a id="photo-open" class="detail-photo" href="/components/photos/comparator.webp" aria-label="Enlarge photograph: Voltage comparator"><img src="/components/photos/comparator.webp" alt="Texas Instruments LM393 comparator mounted on a green circuit board"></a><figcaption>Real photograph · © Raimond Spekking (via Wikimedia Commons) · <a href="https://commons.wikimedia.org/wiki/File:Dell_AA23290_-_board_1_-_Texas_Instruments_LM393-2156.jpg">Original</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Resized and converted to WebP.</figcaption></figure></div>
+<div class="detail-sections"><section><h2>Identify it</h2><p>The board close-up shows a Texas Instruments LM393 device. The photo does not establish the circuit around it or the behavior of similar-looking eight-lead devices.</p></section>
+<section><h2>How it works</h2><p>A comparator switches according to the polarity of the input voltage difference. With an LM393-style open-collector output, V+ below V− turns the output transistor on and pulls the output low; V+ above V− turns it off, leaving a high-impedance output that an external pull-up can raise.</p><details><summary>Selection checks and limitations</summary><p>Verify input common-mode limits, offset, propagation delay, output type, and valid logic levels for the exact device. A push-pull output behaves differently from an open-collector output.</p><p>Close to the reference, input offset and noise can change the switching point or cause multiple transitions. A Schmitt-trigger design uses separate rising and falling thresholds.</p></details></section>
+<section aria-labelledby="lab-exercise-title"><h2 id="lab-exercise-title">Read above or below a reference</h2><p>In an ideal LM393-style model with a 1.00 V reference on V−, a V+ input of 0.80 V gives LOW. At 1.20 V, the output stops pulling low and the assumed pull-up produces HIGH.</p><p lang="ta">சிறந்த LM393 மாதிரியில் V− குறிப்புமின்னழுத்தம் 1.00 V எனில், V+ உள்ளீடு 0.80 V ஆக இருக்கும்போது வெளியீடு LOW. உள்ளீடு 1.20 V ஆகும்போது வெளியீடு LOW நிலைக்கு இழுப்பதை நிறுத்தும்; புல்-அப் இருந்தால் HIGH கிடைக்கும்.</p><p>The model does not assign an exact state at equality. An actual device has offset, and a noisy signal can repeatedly cross a single threshold.</p><ul><li><a href="/electro/#tools/simulations/schmitt-hysteresis">Compare thresholds in the Schmitt-trigger simulation</a></li></ul></section><section class="safe-note"><h2>Safe learning</h2><p>Use this simulated threshold exercise to learn the principle. It is not a design for a machine protection channel or a fault-detection circuit.</p></section>
+<section><h2>References &amp; related topics</h2><ul><li><a href="https://www.ti.com/lit/ds/symlink/lm393.pdf">Texas Instruments: LM393 dual voltage comparator data sheet</a></li><li><a href="/components/operational-amplifier/">Operational amplifier (op-amp)</a></li><li><a href="/components/schmitt-trigger/">Schmitt-trigger inverter</a></li><li><a href="/components/photodiode/">PIN photodiode</a></li></ul></section></div>
+</article>
+<dialog id="photo-dialog" aria-labelledby="photo-title"><div class="player-head"><h2 id="photo-title">Component photograph</h2><form method="dialog"><button aria-label="Close photograph">×</button></form></div><div class="photo-tools"><button type="button" id="photo-zoom" aria-pressed="false">Zoom in</button><a href="/components/photos/comparator.webp">Open full image</a></div><div id="zoom-area" class="zoom-area" tabindex="0" aria-label="Photograph viewing area"></div></dialog></main>
+<footer class="shell footer"><p>Real components. Tamil and English explanations.</p><nav aria-label="Related sections"><a href="/">CircuitScope</a> · <a href="/electro/">ELECTRO Lab</a></nav></footer></body></html>

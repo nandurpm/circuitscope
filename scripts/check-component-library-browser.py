@@ -9,11 +9,11 @@ with sync_playwright() as p:
   page=b.new_page(viewport={'width':1440,'height':1050})
   bad=[]
   page.on('pageerror',lambda ex:bad.append(str(ex)))
-  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(59)
+  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(61)
   if out: page.screenshot(path=out/'component-library-desktop.png')
   page.locator('#query').fill('fixed resistor');expect(page.locator('.component-card:visible')).to_have_count(1)
   page.locator('#query').fill('RCD');expect(page.locator('.component-card:visible')).to_have_count(2)
-  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(59)
+  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(61)
   page.locator('#category').select_option('11')
   expect(page.locator('.component-card:visible')).to_have_attribute('data-id','buck-converter')
   page.locator('#query').fill('பக் கன்வெர்டர்')
@@ -205,7 +205,7 @@ with sync_playwright() as p:
   expect(page.get_by_text('The coordinated short-circuit protective device has a separate job.',exact=False)).to_be_visible()
   for width in (320,390,768,1024,1440,2560):
     page.set_viewport_size({'width':width,'height':1180})
-    for route in ('/','/electro/','/components/','/components/rcbo/','/components/zener-diode/','/components/thermal-overload-relay/','/components/buck-converter/','/components/hrc-fuse/','/components/energy-meter/','/components/limit-switch/'):
+    for route in ('/','/electro/','/components/','/components/rcbo/','/components/zener-diode/','/components/thermal-overload-relay/','/components/buck-converter/','/components/hrc-fuse/','/components/energy-meter/','/components/limit-switch/','/components/operational-amplifier/','/components/comparator/'):
       assert page.goto(base+route).status==200
       assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),(width,route)
       assert page.locator('header nav a[href="/components/"]').is_visible()
@@ -219,10 +219,31 @@ with sync_playwright() as p:
   expect(page.locator('[aria-labelledby=lab-exercise-title] [lang=ta]')).to_be_visible()
   page.get_by_role('link',name='Switch bounce and debounce simulation',exact=True).click()
   expect(page.locator('#detail-title')).to_contain_text('Switch bounce')
+  for query, ident, title, credit, license_url in (
+      ('செயல்பாட்டு பெருக்கி','operational-amplifier','Operational amplifier (op-amp)','Retired electrician','https://creativecommons.org/publicdomain/zero/1.0/'),
+      ('மின்னழுத்த ஒப்பீட்டுக் கருவி','comparator','Voltage comparator','Raimond Spekking','https://creativecommons.org/licenses/by-sa/4.0/')):
+    page.goto(base+'/components/')
+    page.locator('#category').select_option('2')
+    page.locator('#subcategory').select_option('Analog signal processing')
+    expect(page.locator('.component-card:visible')).to_have_count(2)
+    page.locator('#query').fill(query)
+    expect(page.locator('.component-card:visible')).to_have_attribute('data-id',ident)
+    page.locator('.component-card:visible').get_by_role('link',name=title,exact=True).click()
+    expect(page.locator('h1')).to_have_text(title)
+    expect(page.locator('figcaption')).to_contain_text(credit)
+    assert page.locator('figcaption a[href="'+license_url+'"]').is_visible()
+    assert page.locator('#photo-open img').evaluate('img => img.complete && img.naturalWidth > 0')
+    expect(page.locator('[aria-labelledby=lab-exercise-title] [lang=ta]')).to_be_visible()
+  page.get_by_role('link',name='Compare thresholds in the Schmitt-trigger simulation',exact=True).click()
+  expect(page.locator('#detail-title')).to_contain_text('Schmitt')
+  page.goto(base+'/components/')
+  page.get_by_role('button',name='Op-amp vs comparator',exact=True).click()
+  expect(page.get_by_role('dialog')).to_contain_text('Operational amplifier (op-amp)')
+  expect(page.get_by_role('dialog')).to_contain_text('Voltage comparator')
   assert not bad,bad
   nojs=b.new_page(java_script_enabled=False)
   nojs.goto(base+'/components/')
-  expect(nojs.locator('.component-card:visible')).to_have_count(59)
+  expect(nojs.locator('.component-card:visible')).to_have_count(61)
   assert nojs.get_by_role('link',name='Resistor',exact=True).is_visible()
   b.close()
-print('Browser QA passed: 6 widths, 10 routes, 59 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')
+print('Browser QA passed: 6 widths, 12 routes, 61 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')

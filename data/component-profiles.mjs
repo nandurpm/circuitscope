@@ -291,6 +291,51 @@ photo:photo('Mitsumi_Electric_SR68-05550M_-_board_-_Motorola_MC74HC14-7442.jpg',
 }
 
 ,
+
+{
+ id:'operational-amplifier',topic:'Operational Amplifier',name:'Operational amplifier (op-amp)',category:2,sub:'Analog signal processing',level:'Intermediate',
+ aliases:['LM358','op amp','non-inverting amplifier','negative feedback','செயல்பாட்டு பெருக்கி','ஆப்-ஆம்ப்'],
+ detail:'Amplifies a difference between two input voltages; feedback sets the useful gain.',
+ tamil:'செயல்பாட்டு பெருக்கி அதன் + மற்றும் − உள்ளீடுகளின் மின்னழுத்த வேறுபாட்டைப் பெருக்கும். எதிர்மறைப் பின்னூட்டத்துடன், வெளிப்புற சுற்று தேவையான பெருக்கத்தை நிர்ணயிக்கிறது. வெளியீடு மின்வழங்கல் வரம்புகளைத் தாண்ட முடியாது.',
+ use:'Buffering, filtering and scaling low-level analog signals for later processing.',
+ principle:'The open-loop gain is high. In linear operation with negative feedback, the amplifier adjusts its output so the input voltages stay nearly equal; they are not physically connected. A non-inverting resistor-feedback stage has ideal gain 1 + Rf/Rg.',
+ identify:'The photograph shows a marked LM358 in an eight-lead through-hole package. A similar package can contain a comparator or another unrelated circuit. Read the marking and use the package drawing.',
+ choose:'Check supply range, input common-mode range, available output swing at the intended load, offset, gain bandwidth and stability. For the LM358 family, check the exact suffix and conditions; do not assume rail-to-rail operation.',
+ safety:'This is an ideal simulated low-voltage signal exercise. It does not specify a practical sensor interface, supply, or component substitution.',
+ limits:'The feedback formula assumes linear operation. An output can clip well before a supply rail, and bandwidth and slew rate limit the response to fast signals.',
+ related:['comparator','photodiode','voltage-regulator'],
+ labExercise:{
+  title:'Predict a non-inverting stage output',
+  en:'In an ideal model with feedback resistances Rf = 20 kΩ and Rg = 10 kΩ, the closed-loop gain is 1 + 20/10 = 3. A 0.40 V input gives 1.20 V, assuming the amplifier stays in its linear range.',
+  ta:'சிறந்த மாதிரியில் Rf = 20 kΩ, Rg = 10 kΩ எனில், பின்னூட்டத்துடன் கிடைக்கும் பெருக்கம் 1 + 20/10 = 3. பெருக்கி நேரியல் வரம்பில் இயங்கும்போது, 0.40 V உள்ளீட்டுக்கு 1.20 V வெளியீடு கிடைக்கும்.',
+  extension:'If an ideal model predicts a voltage outside the available output swing, the prediction no longer applies. This is not an output-swing guarantee for the pictured device.',
+  links:[['Compare with a voltage comparator','/components/comparator/']]
+ },
+ ref:['Texas Instruments: LM358 dual operational amplifier data sheet','https://www.ti.com/lit/ds/symlink/lm358.pdf'],
+ photo:photo('LM358_low-cost_op_amp.jpg','Retired electrician','CC0 1.0','Marked LM358 dual operational amplifier in an eight-lead through-hole package')
+},
+{
+ id:'comparator',topic:'Comparator',name:'Voltage comparator',category:2,sub:'Analog signal processing',level:'Intermediate',
+ aliases:['LM393','threshold detector','voltage threshold','open collector','மின்னழுத்த ஒப்பீட்டுக் கருவி','கம்பாரேட்டர்'],
+ detail:'Reports which of two analog input voltages is higher, rather than scaling the voltage difference.',
+ tamil:'மின்னழுத்த ஒப்பீட்டுக் கருவி இரண்டு உள்ளீடுகளில் எது உயர்ந்தது என்பதைக் கண்டறிந்து வெளியீட்டு நிலையை மாற்றுகிறது. LM393 போன்ற திறந்த கலெக்டர் வெளியீடு LOW நிலைக்கு இழுக்கும்; HIGH நிலைக்கு புல்-அப் தேவை.',
+ use:'Detecting when a sensor signal crosses a reference threshold.',
+ principle:'A comparator switches according to the polarity of the input voltage difference. With an LM393-style open-collector output, V+ below V− turns the output transistor on and pulls the output low; V+ above V− turns it off, leaving a high-impedance output that an external pull-up can raise.',
+ identify:'The board close-up shows a Texas Instruments LM393 device. The photo does not establish the circuit around it or the behavior of similar-looking eight-lead devices.',
+ choose:'Verify input common-mode limits, offset, propagation delay, output type, and valid logic levels for the exact device. A push-pull output behaves differently from an open-collector output.',
+ safety:'Use this simulated threshold exercise to learn the principle. It is not a design for a machine protection channel or a fault-detection circuit.',
+ limits:'Close to the reference, input offset and noise can change the switching point or cause multiple transitions. A Schmitt-trigger design uses separate rising and falling thresholds.',
+ related:['operational-amplifier','schmitt-trigger','photodiode'],
+ labExercise:{
+  title:'Read above or below a reference',
+  en:'In an ideal LM393-style model with a 1.00 V reference on V−, a V+ input of 0.80 V gives LOW. At 1.20 V, the output stops pulling low and the assumed pull-up produces HIGH.',
+  ta:'சிறந்த LM393 மாதிரியில் V− குறிப்புமின்னழுத்தம் 1.00 V எனில், V+ உள்ளீடு 0.80 V ஆக இருக்கும்போது வெளியீடு LOW. உள்ளீடு 1.20 V ஆகும்போது வெளியீடு LOW நிலைக்கு இழுப்பதை நிறுத்தும்; புல்-அப் இருந்தால் HIGH கிடைக்கும்.',
+  extension:'The model does not assign an exact state at equality. An actual device has offset, and a noisy signal can repeatedly cross a single threshold.',
+  links:[['Compare thresholds in the Schmitt-trigger simulation','/electro/#tools/simulations/schmitt-hysteresis']]
+ },
+ ref:['Texas Instruments: LM393 dual voltage comparator data sheet','https://www.ti.com/lit/ds/symlink/lm393.pdf'],
+ photo:photo('Dell_AA23290_-_board_1_-_Texas_Instruments_LM393-2156.jpg','© Raimond Spekking (via Wikimedia Commons)','CC BY-SA 4.0','Texas Instruments LM393 comparator mounted on a green circuit board')
+},
 {
 id:'schottky-diode',topic:'Schottky Diode',name:'Schottky diode',category:2,sub:'Diodes and rectifiers',level:'Beginner',aliases:['Schottky barrier','Schottky rectifier','1N5819','ஷாட்கி டையோடு'],detail:'A metal–semiconductor diode chosen when low forward drop or fast switching matters.',tamil:'ஷாட்கி டையோடு உலோகம் மற்றும் குறைக்கடத்தி சந்திப்பைப் பயன்படுத்துகிறது. வழக்கமான சிலிக்கான் டையோடை விட முன்னோக்கு மின்னழுத்த வீழ்ச்சி பொதுவாகக் குறைவாக இருக்கும்; பின்னோக்குக் கசிவு அதிகமாக இருக்கலாம்.',use:'Low-voltage rectification, switching converters and polarity protection where loss matters.',principle:'A metal–semiconductor barrier favors current in one direction. Conduction is mainly by majority carriers, so stored-charge recovery is small compared with many PN rectifiers. Junction capacitance still matters in fast circuits.',identify:'The photograph shows several physical packages. A band commonly identifies the cathode on an axial type, but package shape or a band does not establish that the part is Schottky. Match the exact part marking to its data sheet.',choose:'Compare forward drop at the design current and temperature, reverse-voltage rating, reverse leakage, surge rating, and thermal limits. Use values and conditions from the specific data sheet.',safety:'Learn with a simulated or isolated low-energy circuit. Do not use a low-voltage Schottky part in a mains rectifier or substitute it by appearance.',limits:'A silicon Schottky often trades lower forward drop for higher reverse leakage, particularly when hot. A forward-drop test alone does not identify the part.',related:['diode','zener-diode','bridge-rectifier'],
 ref:['Vishay: 1N5817, 1N5818 and 1N5819 Schottky barrier rectifiers','https://www.vishay.com/docs/88525/1n5817.pdf'],

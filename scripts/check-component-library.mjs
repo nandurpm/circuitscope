@@ -75,6 +75,16 @@ for(const [id,credit,license] of [['schottky-diode','Steffen Maisch','Public dom
  assert.deepEqual([photo.credit,photo.license[0]],[credit,license]);
 }
 assert.match(index,/data-compare-preset="diode schottky-diode zener-diode"/);
+assert.match(index,/data-compare-preset="operational-amplifier comparator"/);
+assert.deepEqual(rows.filter(r=>['operational-amplifier','comparator'].includes(r.id)).map(r=>[r.topic,r.category,r.photo.license[0]]),[
+ ['Operational Amplifier',2,'CC0 1.0'],['Comparator',2,'CC BY-SA 4.0']
+]);
+const opAmp=rows.find(r=>r.id==='operational-amplifier');
+const voltageComparator=rows.find(r=>r.id==='comparator');
+assert.match(opAmp.labExercise.en,/1 \+ 20\/10 = 3.*0\.40 V.*1\.20 V/);
+assert.ok(opAmp.related.includes(voltageComparator.id));
+assert.ok(voltageComparator.related.includes(opAmp.id));
+assert.match(voltageComparator.labExercise.en,/0\.80 V gives LOW.*1\.20 V.*pull-up produces HIGH/);
 const hall=rows.find(r=>r.id==='hall-effect-sensor');
 assert.deepEqual([hall.category,...hall.additionalCategories],[2,8]);
 assert.equal((index.match(/data-id="hall-effect-sensor"/g)??[]).length,1);

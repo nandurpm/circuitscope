@@ -248,7 +248,7 @@
     }
   ],
   "safety": "Original source projects are not executed during packaging. Fonts excluded. No credentials embedded.",
-  "edition": "CircuitScope Master Video V4.2.3 (upload-ready)",
+  "edition": "CircuitScope Master Video V4.2.4 (upload-ready)",
   "bundled_user_assets": [
     {
       "path": "assets/music/TamilCircuitGroove.mp3",
@@ -258,6 +258,7 @@
     }
   ],
   "changes_in_4_2_3": "Adds the user-provided TamilCircuitGroove track for conditional BGM use with a 20% linear-amplitude ceiling.",
+  "changes_in_4_2_4": "Moves BGM gating to final mix after full assembly; skips on any SFX or existing music; adds a short fade-out, asset-missing fallback, and three gate checks.",
   "inventory": {
     "shorts-3d": {
       "included_files": 35,
@@ -326,7 +327,7 @@
       "included_original_skill_docs": 1
     }
   },
-  "version": "4.2.3",
+  "version": "4.2.4",
   "previous_version": "3 (final)",
   "created_v4": "2026-11-26",
   "v4_modified_sources": [

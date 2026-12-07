@@ -1,0 +1,39 @@
+# Ask CircuitScope preview and rollout
+
+Ask CircuitScope lives at `/ask/`; the optional AI endpoint is `POST /api/ask`. The browser searches only the checked-in site index and shows results independently of the API, including when the API returns 429 or is offline. **Search only** sends nothing to the API or to providers. Ask is for general engineering education, not installation or live-equipment instructions.
+
+## Preview
+
+Leave the existing Cloudflare Pages Git configuration unchanged: framework None, no build command, output directory `public`. The Pages Function lives under repository-root `functions/`; `public/_routes.json` routes only `/api/ask` through Functions, keeping static/navigation assets independent. A non-production branch receives the normal Pages preview. Do not set production bindings or publish from this branch.
+
+The checked-in index is rebuilt from published CircuitScope source material, not an external API:
+
+```sh
+node scripts/build-ask-index.mjs
+node scripts/build-ask-index.mjs --check
+node --test tests/ask-*.test.mjs
+python3 -m http.server 8000 --bind 127.0.0.1 --directory public
+```
+
+At `http://127.0.0.1:8000/ask/`, the static server deliberately provides no AI endpoint; enter “Schmitt trigger simulation,” “RCCB,” or “மின்தடை,” and follow the related links. The Node tests use synthetic credentials and fake provider responses. No test requires billing or a live AI call.
+
+## Binding requirements (per environment)
+
+| Name | Meaning |
+| --- | --- |
+| `ASK_AI_ENABLED` | Leave unset unless the selected environment has a verified budget limiter and configured free plans. Unset or false keeps all provider calls disabled. |
+| `ASK_LIMITER` | Private service binding to the optional companion in `workers/ask-limiter/`. An absent, unavailable, or invalid binding fails closed; client search remains available. |
+| `GEMINI_API_KEY` | Existing encrypted Gemini Developer API secret. This environment also needs `ASK_GEMINI_FREE_TIER=true` only after the project is independently confirmed on the Free tier. |
+| `AI` | Workers AI binding added under Pages Settings → Bindings → Workers AI in the **Preview** environment for testing. Allow calls via `ASK_WORKERS_AI_FREE_PLAN=true` only after confirming the account’s Workers Free plan and hard daily cap. |
+| `OpenRouter_API_Key` | Optional encrypted secret, exact case. Uses the free-only router with a zero-price provider constraint. Skip when absent. |
+
+Do not copy production keys into code, local environment files, PRs, or chat. If a preview credential is needed, the owner adds it directly as **Secret** in Cloudflare's **Preview** environment. Keep `ASK_AI_ENABLED` unset during setup. The existing project remains search-only until the private limiter, actual project/account plans, and environment settings are verified. For production, review separately before enabling anything. No billing or paid fallback is necessary for search.
+
+## Provider settings
+
+1. [Gemini Developer API pricing](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite): `gemini-3.5-flash-lite` (standard text, verified free-tier listing).
+2. [Cloudflare Workers AI model](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/): `@cf/google/gemma-4-26b-a4b-it` via the `AI` binding. Check [Workers AI pricing and Free limits](https://developers.cloudflare.com/workers-ai/platform/pricing/).
+3. [OpenRouter Free Models Router](https://openrouter.ai/openrouter/free): `openrouter/free`, no paid fallback.
+4. Local site search with verified component, field-note, ElectroLab, and PCB lesson routes.
+
+The endpoint limits body size, question length, retrieved context, output tokens, output length, and wall time. The optional limiter atomically admits 20 AI requests per UTC day, 6 per UTC minute globally, and 3 per UTC minute per client digest, shared across locations. It does not make a paid provider free: keep the per-provider account checks above. Logs use fixed failure labels and do not include questions, IDs, keys, or provider response bodies. Answers are plain text, and all clickable result links come from the checked-in index rather than provider output.

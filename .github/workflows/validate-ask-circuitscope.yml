@@ -1,0 +1,34 @@
+name: Validate Ask CircuitScope
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/validate-ask-circuitscope.yml'
+      - 'data/**'
+      - 'functions/api/ask.js'
+      - 'public/**'
+      - 'scripts/**'
+      - 'tests/ask-*.test.mjs'
+      - 'workers/ask-limiter/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node scripts/check-ask-search.mjs
+      - run: node --test tests/ask-*.test.mjs
+      - run: |
+          node scripts/check-sitemap.mjs
+          node scripts/check-brand-intro.mjs
+          node scripts/check-field-guide-search.mjs
+          node scripts/check-component-library.mjs
+          node scripts/check-electro-lab.mjs

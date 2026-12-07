@@ -18,6 +18,7 @@ Short, bilingual practical notes for beginners:
 - [Why can a multimeter change the current it measures?](docs/posts/multimeter-burden-voltage.md)
 - [Is the cable responsible for all of the voltage drop?](docs/posts/usb-source-sag-vs-cable-drop.md)
 - [Can a higher-resolution ADC fix input loading?](docs/posts/adc-resolution-vs-loading-error.md)
+- [Why can two batteries read the same voltage but behave differently?](docs/posts/battery-voltage-under-load.md)
 
 ## Run and check locally
 

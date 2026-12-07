@@ -372,6 +372,29 @@ photo:photo('Cyfrowy_czujnik_zbli%C5%BCeniowy_z_efektem_Halla.jpg','AgataOst','C
 }
 ,
 {
+ id:'rtd',topic:'RTD',name:'Resistance temperature detector (RTD)',category:8,sub:'Temperature sensing',level:'Intermediate',
+ aliases:['resistance temperature sensor','Pt100','Pt1000','platinum RTD','மின்தடை வெப்பநிலை உணரி','பிடி100'],
+ detail:'Measures temperature from a predictable change in electrical resistance.',
+ tamil:'RTD உணரியின் மின்தடை வெப்பநிலைக்கு ஏற்ப மாறும். பிளாட்டினம் Pt100 உணரியின் பெயரளவு மின்தடை 0 °C-ல் 100 Ω; Pt1000-க்கு அதே வெப்பநிலையில் 1000 Ω. இவை ஒரே வகையான அளவீட்டு உள்ளீடு அல்ல. கம்பியின் மின்தடையையும் சேர்த்து அளந்தால், கணக்கிடும் வெப்பநிலை மாறலாம்.',
+ use:'Monitoring process or equipment temperature with a compatible instrument.',
+ principle:'For a platinum RTD, resistance increases as temperature increases over its intended measurement range. An instrument infers the element resistance and converts it using the corresponding resistance-to-temperature relationship. In a basic two-wire measurement, both lead resistances add to the element resistance.',
+ identify:'The photograph shows a labelled three-wire Pt100 probe. It illustrates the sensor form, not the two- or four-wire example below. The picture does not establish an accuracy class, exact model or universal wire-colour convention.',
+ choose:'Verify the nominal resistance, sensor curve, accuracy class, stated temperature range, probe construction and the instrument’s supported sensing method. Follow the exact sensor and instrument documentation rather than inferring terminals from lead colours.',
+ safety:'Use the calculator and hypothetical values for this exercise. Do not test or remove an installed probe from a live, hot or pressurised system.',
+ limits:'The calculator models nominal element resistance only. It does not compensate for leads, self-heating, sensor tolerance or installation effects. Three-wire compensation depends on the circuit and how closely lead resistances match; ideal four-wire sensing excludes the lead drop to first order.',
+ related:['ntc-thermistor','digital-multimeter','plc'],
+ labExercise:{
+  title:'Predict the Pt100 lead-resistance error',
+  en:'Imagine an ideal Pt100 at 0 °C with element resistance 100 Ω. A two-wire measurement adds 0.50 Ω per lead and reads 101 Ω. If the calculator treats 101 Ω as the element resistance, will it report a higher or lower temperature?',
+  ta:'0 °C-ல் ஒரு இலட்சிய Pt100 உணரியின் மின்தடை 100 Ω. இரு கம்பிகளும் தலா 0.50 Ω சேர்த்தால், கருவி 101 Ω அளக்கும். 101 Ω-ஐ உணரியின் மின்தடையாகக் கொடுத்தால், காட்டப்படும் வெப்பநிலை அதிகமா, குறைவா? அதிகம்: சுமார் 2.56 °C. இலட்சிய நான்கு கம்பி அளவீட்டில் உணரியின் மின்தடை மட்டும் கணக்கில் வருவதால் 100 Ω கொடுத்தால் 0 °C கிடைக்கும்.',
+  extension:'Higher. Open the RTD calculator and select PT100 CVD R → T. Enter 101 Ω under Measured resistance and click Calculate for about 2.56 °C. Enter 100 Ω and recalculate for 0 °C, as with ideal four-wire sensing at the element. These are hypothetical readings; no real probe is being tested.',
+  links:[['Open the RTD calculator','/electro/#tools/calculators/c26']],
+ },
+ ref:['Texas Instruments: A Basic Guide to RTD Measurements','https://www.ti.com/lit/an/sbaa275a/sbaa275a.pdf'],
+ notes:[['Analog Devices CN0383: two-, three- and four-wire RTD measurements','https://www.analog.com/en/resources/reference-designs/circuits-from-the-lab/CN0383.html']],
+ photo:photo('3_wire_PT100_Sensor.jpg','Suyash Dwivedi','CC BY-SA 4.0','A labelled three-wire Pt100 temperature probe', 'Resized and converted to WebP; metadata removed.')
+},
+{
  id:'arduino-uno',topic:'Arduino',name:'Arduino UNO R3',category:13,sub:'Microcontroller development boards',level:'Beginner',aliases:['UNO Rev3','ATmega328P','Arduino board','ஆர்டுயினோ','அர்டுயினோ'],
  detail:'A programmable 5 V development board for learning inputs, outputs and basic control.',
  tamil:'ஆர்டுயினோ UNO R3 என்பது ATmega328P கொண்ட 5 V மைக்ரோகண்ட்ரோலர் பலகை. பொத்தான் போன்ற உள்ளீடுகளை வாசிக்கவும் LED போன்ற வெளியீடுகளைக் கட்டுப்படுத்தவும் நிரல் எழுதலாம். மற்ற Arduino பலகைகளின் மின்னழுத்தமும் பின் அமைப்பும் மாறலாம்.',

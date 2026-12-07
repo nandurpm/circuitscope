@@ -1,6 +1,6 @@
 # Source rights and redistribution
 
-`SOURCE_MANIFEST.json` records **license labels observed in the uploaded archives**, not clearance for the entire bundle. A top-level license does not automatically cover nested components, sample media, fonts, narration, marks, or later additions.
+`SOURCE_MANIFEST.json` records **license labels observed in the uploaded archives**, not clearance for the entire bundle. A top-level license does not automatically cover nested components, sample media, fonts, narration, marks, or later additions. Every source is explicitly marked `not_cleared_private_workflow_only`; that field is a stop signal, not a license grant.
 
 - **MIT recorded:** shorts-3d, cinematic-3d, blender-film, claude-video-studio, and video-engine.
 - **Apache-2.0 recorded:** hyperframes.
@@ -10,4 +10,4 @@ The existing checkout and archive files are unchanged by the packaging tool. Tre
 
 The default core ZIP omits all specialist sources and the logo. It does not assert a redistribution license for the remaining core. The package tool includes specialist content only when individually selected with `--private-use`.
 
-Font binaries remain excluded. Install the separately licensed fonts locally. Music, sound effects, logos, narration, images, and footage have their own rights. The CircuitScope logo and outro remain limited to the authorized CircuitScope workflow.
+Font binaries remain excluded. Complete font-removal inventories use `removed_font_filenames`; abbreviated inventories use `removed_font_filename_examples` and are validated as examples rather than complete lists. Install the separately licensed fonts locally. Music, sound effects, logos, narration, images, and footage have their own rights. The CircuitScope logo and outro remain limited to the authorized CircuitScope workflow.

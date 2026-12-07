@@ -19,7 +19,8 @@
       "removed_font_filenames": [
         "assets/fonts/Barlow-Bold.ttf",
         "assets/fonts/Barlow-SemiBold.ttf"
-      ]
+      ],
+      "redistribution_status": "not_cleared_private_workflow_only"
     },
     {
       "slug": "cinematic-3d",
@@ -33,7 +34,8 @@
       ],
       "font_binaries_removed": 0,
       "font_filename_list_scope": "complete",
-      "removed_font_filenames": []
+      "removed_font_filenames": [],
+      "redistribution_status": "not_cleared_private_workflow_only"
     },
     {
       "slug": "circuitscope-outro",
@@ -47,7 +49,8 @@
       ],
       "font_binaries_removed": 0,
       "font_filename_list_scope": "complete",
-      "removed_font_filenames": []
+      "removed_font_filenames": [],
+      "redistribution_status": "not_cleared_private_workflow_only"
     },
     {
       "slug": "circuitscope-video-studio",
@@ -61,7 +64,8 @@
       ],
       "font_binaries_removed": 0,
       "font_filename_list_scope": "complete",
-      "removed_font_filenames": []
+      "removed_font_filenames": [],
+      "redistribution_status": "not_cleared_private_workflow_only"
     },
     {
       "slug": "blender-film",
@@ -77,7 +81,8 @@
       ],
       "font_binaries_removed": 0,
       "font_filename_list_scope": "complete",
-      "removed_font_filenames": []
+      "removed_font_filenames": [],
+      "redistribution_status": "not_cleared_private_workflow_only"
     },
     {
       "slug": "claude-video-studio",
@@ -92,7 +97,8 @@
       ],
       "font_binaries_removed": 14,
       "font_filename_list_scope": "examples",
-      "removed_font_filenames": [
+      "redistribution_status": "not_cleared_private_workflow_only",
+      "removed_font_filename_examples": [
         "video-studio/assets/fonts/InterVariable.woff2",
         "video-studio/assets/fonts/Mukta-Bold.ttf",
         "video-studio/assets/fonts/Mukta-ExtraBold.ttf",
@@ -147,7 +153,8 @@
       ],
       "font_binaries_removed": 161,
       "font_filename_list_scope": "examples",
-      "removed_font_filenames": [
+      "redistribution_status": "not_cleared_private_workflow_only",
+      "removed_font_filename_examples": [
         ".agents/skills/changelog-video/assets/fonts/ABCSolarDisplay-Bold.woff2",
         ".agents/skills/changelog-video/assets/fonts/TT_Norms_Pro_Bold.woff2",
         ".agents/skills/changelog-video/assets/fonts/TT_Norms_Pro_Medium.woff2",
@@ -174,7 +181,8 @@
       ],
       "font_binaries_removed": 0,
       "font_filename_list_scope": "complete",
-      "removed_font_filenames": []
+      "removed_font_filenames": [],
+      "redistribution_status": "not_cleared_private_workflow_only"
     },
     {
       "slug": "remotion-skills",
@@ -200,7 +208,8 @@
       ],
       "font_binaries_removed": 0,
       "font_filename_list_scope": "complete",
-      "removed_font_filenames": []
+      "removed_font_filenames": [],
+      "redistribution_status": "not_cleared_private_workflow_only"
     },
     {
       "slug": "story-reel-animator",
@@ -219,7 +228,8 @@
         "engine/fonts/Manjari-Bold.ttf",
         "engine/fonts/Manjari-Regular.ttf",
         "engine/fonts/Quicksand.ttf"
-      ]
+      ],
+      "redistribution_status": "not_cleared_private_workflow_only"
     },
     {
       "slug": "video-engine",
@@ -233,11 +243,12 @@
       ],
       "font_binaries_removed": 0,
       "font_filename_list_scope": "complete",
-      "removed_font_filenames": []
+      "removed_font_filenames": [],
+      "redistribution_status": "not_cleared_private_workflow_only"
     }
   ],
   "safety": "Original source projects are not executed during packaging. Fonts excluded. No credentials embedded.",
-  "edition": "CircuitScope Master Video V4.2.1 (upload-ready)",
+  "edition": "CircuitScope Master Video V4.2.2 (upload-ready)",
   "inventory": {
     "shorts-3d": {
       "included_files": 35,
@@ -306,7 +317,7 @@
       "included_original_skill_docs": 1
     }
   },
-  "version": "4.2.1",
+  "version": "4.2.2",
   "previous_version": "3 (final)",
   "created_v4": "2026-11-26",
   "v4_modified_sources": [
@@ -332,6 +343,7 @@
     "default_export": "core-only",
     "specialist_sources": "explicit opt-in; authorized private workflow only",
     "redistribution_clearance": "not asserted for any pack",
-    "font_filename_convention": "complete lists equal the removal count; examples are a nonempty strict subset"
+    "font_filename_convention": "complete lists use removed_font_filenames and equal the removal count; example lists use removed_font_filename_examples and are a nonempty strict subset.",
+    "redistribution_boundary": "Core export may be shared only under separately verified rights; selected source packs are authorized private-workflow inputs and are never cleared for redistribution by this manifest or the --private-use flag."
   }
 }

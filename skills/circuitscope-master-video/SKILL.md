@@ -31,7 +31,7 @@ Words like curious, amazed, excited, calm, [pause], *laughs* that look like deli
 2. `references/DESIGN_SYSTEM.md` — tokens, themes, typography, safe areas, subtitle/cover/outro/audio/export specs.
 3. `references/PRODUCTION.md` — intake -> verified delivery.
 4. `references/BRAND_AND_LANGUAGE.md`, `references/QUALITY_AND_SAFETY.md`, `references/SOUND_EFFECTS.md`, `references/SOURCE_INDEX.md`, `references/INSTALL_WINDOWS.md` as needed.
-The default core ZIP contains no specialist sources. To install only the renderer you need, follow [optional source packs](references/SOURCE_INDEX.md) and [rights and redistribution](references/THIRD_PARTY_NOTICES.md). Read the relevant specialist `SPECIALIST.md` (formerly SKILL.md) before using its engine. Each carries a V4 precedence banner: user prompt > engineering accuracy > CircuitScope standards > light default > specialist defaults. Bundled tool trees: `mkdir -p /tmp/<name> && tar -xzf sources/<name>/_bundle.tar.gz -C /tmp/<name>` (hyperframes, remotion-skills, blender-film, claude-video-studio, reel-craft, shorts-3d).
+The default core ZIP contains no specialist sources. To install only the renderer you need, follow [optional source packs](references/SOURCE_INDEX.md) and [rights and redistribution](references/THIRD_PARTY_NOTICES.md). Read the relevant specialist `SPECIALIST.md` (formerly SKILL.md) before using its engine. Each carries a V4 precedence banner: user prompt > engineering accuracy > CircuitScope standards > light default > specialist defaults. Bundled tool trees: `mkdir -p /tmp/<name> && tar -xzf sources/<name>/_bundle.tar.gz -C /tmp/<name>` (hyperframes, remotion-skills, blender-film, claude-video-studio, reel-craft, shorts-3d). Source-pack selection is explicit and private-workflow-only; `SOURCE_MANIFEST.json` uses `removed_font_filenames` only for complete lists and `removed_font_filename_examples` only for examples, and validation rejects ambiguous or missing rights metadata.
 
 ## Workflow
 1. **Intake:** topic, narration file, English translation, planned visuals, special requirements. Make reversible assumptions; ask only if essential (missing narration for a final video).
@@ -67,4 +67,4 @@ python sources/circuitscope-video-studio/scripts/create.py plan.json --narration
 python scripts/make_cover.py --headline-ta "<Tamil>" --title-en "<English>" --hero hero.png --out cover.png
 python scripts/finalize_delivery.py --video final.mp4 --cover cover.png --topic "Motor" --out delivery/
 ```
-Version 4.2.1 (adds clipped-word protection, expression-tag stripping and every-word checks). Preserved from V3: all 11 source projects, original logo and signature sound, SFX mixer, outro tool, router logic.
+Version 4.2.2 (makes optional-pack rights and font-removal metadata explicit; no renderer or output changes). Preserved from V3: all 11 source projects, original logo and signature sound, SFX mixer, outro tool, router logic.

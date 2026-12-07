@@ -37,8 +37,11 @@ if len(known_sources) != len(rows) or manifest.get('source_count') != len(rows):
 for row in rows:
     slug = row['slug']
     count = row.get('font_binaries_removed')
-    names = row.get('removed_font_filenames')
     scope = row.get('font_filename_list_scope')
+    field = 'removed_font_filenames' if scope == 'complete' else 'removed_font_filename_examples' if scope == 'examples' else None
+    names = row.get(field) if field else None
+    if row.get('redistribution_status') != 'not_cleared_private_workflow_only':
+        errors.append('source redistribution boundary missing or too permissive: ' + slug)
     if (type(count) is not int or count < 0 or not isinstance(names, list)
             or not all(isinstance(n, str) and n.strip() for n in names)
             or len(names) != len(set(names))):

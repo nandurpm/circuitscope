@@ -62,11 +62,14 @@ class OptionalPackages(unittest.TestCase):
             manifest = skill / "SOURCE_MANIFEST.json"
             data = json.loads(manifest.read_text(encoding="utf-8"))
             source = next(row for row in data["sources"] if row["slug"] == "hyperframes")
+            self.assertTrue(all(row["redistribution_status"] == "not_cleared_private_workflow_only"
+                                for row in data["sources"]))
             self.assertEqual(source["font_filename_list_scope"], "examples")
-            self.assertGreater(source["font_binaries_removed"], len(source["removed_font_filenames"]))
+            self.assertNotIn("removed_font_filenames", source)
+            self.assertGreater(source["font_binaries_removed"], len(source["removed_font_filename_examples"]))
             source["font_filename_list_scope"] = "complete"
             manifest.write_text(json.dumps(data), encoding="utf-8")
-            self.assertIn("font-removal scope/count mismatch: hyperframes", self.assert_validator(skill, False))
+            self.assertIn("invalid font-removal metadata: hyperframes", self.assert_validator(skill, False))
 
     def assert_validator(self, skill: Path, expected_ok: bool) -> str:
         result = subprocess.run([sys.executable, str(skill / "scripts" / "validate_package.py")],

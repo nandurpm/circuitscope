@@ -9,11 +9,11 @@ with sync_playwright() as p:
   page=b.new_page(viewport={'width':1440,'height':1050})
   bad=[]
   page.on('pageerror',lambda ex:bad.append(str(ex)))
-  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(57)
+  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(59)
   if out: page.screenshot(path=out/'component-library-desktop.png')
   page.locator('#query').fill('fixed resistor');expect(page.locator('.component-card:visible')).to_have_count(1)
   page.locator('#query').fill('RCD');expect(page.locator('.component-card:visible')).to_have_count(2)
-  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(57)
+  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(59)
   page.locator('#category').select_option('11')
   expect(page.locator('.component-card:visible')).to_have_attribute('data-id','buck-converter')
   page.locator('#query').fill('பக் கன்வெர்டர்')
@@ -205,15 +205,24 @@ with sync_playwright() as p:
   expect(page.get_by_text('The coordinated short-circuit protective device has a separate job.',exact=False)).to_be_visible()
   for width in (320,390,768,1024,1440,2560):
     page.set_viewport_size({'width':width,'height':1180})
-    for route in ('/','/electro/','/components/','/components/rcbo/','/components/zener-diode/','/components/thermal-overload-relay/','/components/buck-converter/','/components/hrc-fuse/','/components/energy-meter/'):
+    for route in ('/','/electro/','/components/','/components/rcbo/','/components/zener-diode/','/components/thermal-overload-relay/','/components/buck-converter/','/components/hrc-fuse/','/components/energy-meter/','/components/limit-switch/'):
       assert page.goto(base+route).status==200
       assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),(width,route)
       assert page.locator('header nav a[href="/components/"]').is_visible()
       if out and width==390 and route=='/components/':page.screenshot(path=out/'component-library-mobile.png')
+  page.goto(base+'/components/')
+  page.locator('#query').fill('லிமிட் சுவிட்ச்')
+  expect(page.locator('.component-card:visible')).to_have_attribute('data-id','limit-switch')
+  page.goto(base+'/components/limit-switch/')
+  expect(page.locator('h1')).to_have_text('Mechanical limit switch')
+  expect(page.locator('figcaption')).to_contain_text('Mixabest')
+  expect(page.locator('[aria-labelledby=lab-exercise-title] [lang=ta]')).to_be_visible()
+  page.get_by_role('link',name='Switch bounce and debounce simulation',exact=True).click()
+  expect(page.locator('#detail-title')).to_contain_text('Switch bounce')
   assert not bad,bad
   nojs=b.new_page(java_script_enabled=False)
   nojs.goto(base+'/components/')
-  expect(nojs.locator('.component-card:visible')).to_have_count(57)
+  expect(nojs.locator('.component-card:visible')).to_have_count(59)
   assert nojs.get_by_role('link',name='Resistor',exact=True).is_visible()
   b.close()
-print('Browser QA passed: 6 widths, 9 routes, 57 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')
+print('Browser QA passed: 6 widths, 10 routes, 59 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')

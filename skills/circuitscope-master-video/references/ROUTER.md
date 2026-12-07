@@ -1,6 +1,6 @@
 # Production router (V4) — one primary renderer, minimal complexity
 
-Choose ONE primary renderer per video by technical need; add a secondary only for a clear gain. Never run every engine. All renderers follow the central design system (`DESIGN_SYSTEM.md`); specialists' own defaults rank last. Claim a renderer only if its tools actually run (`scripts/doctor.py`).
+Choose ONE primary renderer per video by technical need; add a secondary only for a clear gain. Never run every engine. All renderers follow the central design system (`DESIGN_SYSTEM.md`); specialists' own defaults rank last. Use the selected-lane preflight and a real smoke test before promising a renderer.
 
 | Need | Primary | Optional companion |
 |---|---|---|
@@ -16,6 +16,33 @@ Choose ONE primary renderer per video by technical need; add a secondary only fo
 | Logo outro | `sources/circuitscope-outro/outro.py` (once) | — |
 | Final assembly + delivery | FFmpeg, `scripts/probe_media.py --v4`, `scripts/finalize_delivery.py` | — |
 | 2D hand-drawn story look | `sources/story-reel-animator` ONLY on explicit request | — |
+
+## Reproducible preflight
+
+Start with the read-only inventory, then check only the intended lane:
+
+```sh
+python scripts/doctor.py
+python scripts/doctor.py --renderer studio-2d --json
+python scripts/doctor.py --renderer shorts-3d --source-dir /path/to/expanded/shorts-3d --json
+python scripts/doctor.py --renderer hyperframes --source-dir /path/to/expanded/hyperframes --project-dir /path/to/project --json
+```
+
+Run from the skill root. `--source-dir` is the chosen lane’s expanded source root (where its listed entry path starts), not the skill root. Without it, the preflight checks that lane under `sources/`. Remotion defaults its project to the expanded Reel Craft `kit`; use `--project-dir` for a copy you're actually using. `packed_only` means the archive is present but not extracted; it is not a runnable installation. `ready_for_smoke_test` means the checks passed, not that a render or Tamil listening review passed. Selected-lane mode exits nonzero for missing or incompatible prerequisites; plain inventory remains informational.
+
+**Provision just that lane.** For a local private project, `python scripts/package_skill.py --private-use --source <manifest-slug> --source circuitscope-outro --output /path/to/selected-skill.zip` creates a package with only those selected sources. Check the source rights first; local/private use does not authorize redistribution. For sources supplied as `_bundle.tar.gz`, inspect the archive listing and relevant code, then extract only the chosen archive into a new writable work directory. Neither pack creation nor the doctor installs anything. Ask before installing tools, provisioning browser binaries, accepting licenses, or sending project assets to a service.
+
+| `--renderer` / private pack slug | Required local tools and snapshot pin | Setup and first proof, after review and approval | Boundary |
+|---|---|---|---|
+| `studio-2d` / `circuitscope-video-studio` | Python 3.10+ for the skill, Pillow `>=10,<13`, NumPy `>=1.24,<3` in the same interpreter; common finishing tools below | In your selected virtual environment, `python -m pip install -r sources/circuitscope-video-studio/requirements.txt`; from the original skill tree run `python sources/circuitscope-video-studio/scripts/check.py`. | Local, procedural 2.5D. The smoke test uses synthetic audio, not real Tamil; Blender and ASR are separate. |
+| `shorts-3d` / `shorts-3d` | Blender 4.2+ according to the bundled engine check (upstream reports testing 5.2 on macOS); Pillow 10+, NumPy 1.26+, SciPy 1.11+ | Load only these Python dependencies in the engine's chosen environment; from expanded source run its inspected `python engine/setup/doctor.py`, then `python engine/make_short.py <project> --draft --audio <supplied.wav>`. | Verify the actual Blender graphics backend and preview. Do not run the specialist's voice-model setup or TTS. |
+| `blender-film` / `blender-film` | Blender 4.4+ (upstream reports creating on 5.2); Python 3 and FFmpeg; NumPy/SciPy for the film physics/audio tools | Check `blender --version`; review the selected film/forest/car specialist before executing anything. Render a single frame from a trusted scene with `blender -b <scene.blend> -o <project>/proof/frame- -F PNG -f 1`. | GPU performance, scene assets and upstream model rights are separate. Do not start the optional local bridge for a simple frame test. |
+| `cinematic-3d` / `cinematic-3d` | Node.js 22+, Chrome/Chromium/Edge, FFmpeg; optional separate Blender 4.x template | From source root run inspected `node scripts/render.mjs --doctor`; for an offline-approved fixture then run `node scripts/render.mjs templates/smoke-test.html --out <project>/smoke.mp4 --duration 2 --width 640 --height 360`. | The supplied HTML examples may require external assets; inspect beforehand. First WebGL or Blender test is not proof for production scenes. |
+| `remotion` / `reel-craft` (optional `remotion-skills` references) | Node.js 22+ is the CircuitScope toolchain baseline; Reel Craft pins Remotion packages to `4.0.536`, React `19.1.0`, TypeScript `5.8.3`; browser capability required | In the expanded `kit/` project, review `package.json`. Prepare a reviewed lockfile on first install; use `npm ci` from that lock thereafter. Run `npm run typecheck` and `npm run still` once the supported browser is present. | The Remotion reference pack is guidance, not a runtime and not the Reel Craft CLI pin. No provider, license, or browser provisioning implied. |
+| `hyperframes` / `hyperframes` | Node.js 22+, FFmpeg, compatible browser, an exact approved HyperFrames CLI version | No top-level runtime pin is supplied in this pack. In your own reviewed project pin the chosen CLI (`npm install --save-exact hyperframes@<approved-version>`), keep its lockfile, then check the local binary with `./node_modules/.bin/hyperframes --version` (`.cmd` on Windows). Preflight with `--project-dir`; render a tiny reviewed local HTML fixture with that same pin. | Do not use a floating `npx` install or claim the bundled reference/utility archive is a locally built, installed engine. Browser/JS asset loading must be checked independently. |
+| `story-2d` / `story-reel-animator` | Python, NumPy, Pillow, Playwright, local compatible Chromium, FFmpeg | Provision a reviewed local environment; confirm Playwright and Chromium. After inspecting the scripts and fixture, run `python tools/render.py <project> stills 0` from the source root. | Stylized 2D only and only by request. The specialist setup/render fallback can install missing tools; do not invoke it against an unprepared environment or enable voice services. |
+
+**Common finishing tools:** Python, FFmpeg/ffprobe with libx264, AAC and libass; Inter and Noto Sans Tamil, Pillow with libraqm, and the original outro asset. Record exact reported tools, lockfiles and source version alongside the render request. No renderer preflight validates narration text, subtitle glyph shaping in the final export, engineering content, or user-media rights. The `video-engine` and `claude-video-studio` packs are optional specialist references/helpers in this router, not independently certified render lanes.
 
 ## Rules
 1. "Realistic 3D" means true 3D / real footage, never disguised 2D.

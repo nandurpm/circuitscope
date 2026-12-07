@@ -15,7 +15,8 @@
         ".claude/skills/3d-short/SKILL.md"
       ],
       "font_binaries_removed": 2,
-      "font_filenames_removed": [
+      "font_filename_list_scope": "complete",
+      "removed_font_filenames": [
         "assets/fonts/Barlow-Bold.ttf",
         "assets/fonts/Barlow-SemiBold.ttf"
       ]
@@ -31,7 +32,8 @@
         "SKILL.md"
       ],
       "font_binaries_removed": 0,
-      "font_filenames_removed": []
+      "font_filename_list_scope": "complete",
+      "removed_font_filenames": []
     },
     {
       "slug": "circuitscope-outro",
@@ -44,7 +46,8 @@
         "SKILL.md"
       ],
       "font_binaries_removed": 0,
-      "font_filenames_removed": []
+      "font_filename_list_scope": "complete",
+      "removed_font_filenames": []
     },
     {
       "slug": "circuitscope-video-studio",
@@ -57,7 +60,8 @@
         "SKILL.md"
       ],
       "font_binaries_removed": 0,
-      "font_filenames_removed": []
+      "font_filename_list_scope": "complete",
+      "removed_font_filenames": []
     },
     {
       "slug": "blender-film",
@@ -72,7 +76,8 @@
         "skills/blender-forest/SKILL.md"
       ],
       "font_binaries_removed": 0,
-      "font_filenames_removed": []
+      "font_filename_list_scope": "complete",
+      "removed_font_filenames": []
     },
     {
       "slug": "claude-video-studio",
@@ -86,7 +91,8 @@
         "video-studio/templates/brand-pack-example/SKILL.md"
       ],
       "font_binaries_removed": 14,
-      "font_filenames_removed": [
+      "font_filename_list_scope": "examples",
+      "removed_font_filenames": [
         "video-studio/assets/fonts/InterVariable.woff2",
         "video-studio/assets/fonts/Mukta-Bold.ttf",
         "video-studio/assets/fonts/Mukta-ExtraBold.ttf",
@@ -140,7 +146,8 @@
         "skills/style-sampling/SKILL.md"
       ],
       "font_binaries_removed": 161,
-      "font_filenames_removed": [
+      "font_filename_list_scope": "examples",
+      "removed_font_filenames": [
         ".agents/skills/changelog-video/assets/fonts/ABCSolarDisplay-Bold.woff2",
         ".agents/skills/changelog-video/assets/fonts/TT_Norms_Pro_Bold.woff2",
         ".agents/skills/changelog-video/assets/fonts/TT_Norms_Pro_Medium.woff2",
@@ -166,7 +173,8 @@
         "SKILL.md"
       ],
       "font_binaries_removed": 0,
-      "font_filenames_removed": []
+      "font_filename_list_scope": "complete",
+      "removed_font_filenames": []
     },
     {
       "slug": "remotion-skills",
@@ -191,7 +199,8 @@
         "skills/remotion-upgrade/SKILL.md"
       ],
       "font_binaries_removed": 0,
-      "font_filenames_removed": []
+      "font_filename_list_scope": "complete",
+      "removed_font_filenames": []
     },
     {
       "slug": "story-reel-animator",
@@ -204,7 +213,8 @@
         "SKILL.md"
       ],
       "font_binaries_removed": 4,
-      "font_filenames_removed": [
+      "font_filename_list_scope": "complete",
+      "removed_font_filenames": [
         "engine/fonts/BalooChettan2-VariableFont_wght.ttf",
         "engine/fonts/Manjari-Bold.ttf",
         "engine/fonts/Manjari-Regular.ttf",
@@ -222,7 +232,8 @@
         "SKILL.md"
       ],
       "font_binaries_removed": 0,
-      "font_filenames_removed": []
+      "font_filename_list_scope": "complete",
+      "removed_font_filenames": []
     }
   ],
   "safety": "Original source projects are not executed during packaging. Fonts excluded. No credentials embedded.",
@@ -316,5 +327,11 @@
     "templates/circuitscope_theme.css",
     "templates/cues_example.json",
     "VERSION"
-  ]
+  ],
+  "packaging": {
+    "default_export": "core-only",
+    "specialist_sources": "explicit opt-in; authorized private workflow only",
+    "redistribution_clearance": "not asserted for any pack",
+    "font_filename_convention": "complete lists equal the removal count; examples are a nonempty strict subset"
+  }
 }

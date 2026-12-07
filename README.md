@@ -19,6 +19,8 @@ Short, bilingual practical notes for beginners:
 - [Is the cable responsible for all of the voltage drop?](docs/posts/usb-source-sag-vs-cable-drop.md)
 - [Can a higher-resolution ADC fix input loading?](docs/posts/adc-resolution-vs-loading-error.md)
 - [Why can two batteries read the same voltage but behave differently?](docs/posts/battery-voltage-under-load.md)
+- [Why does doubling current quadruple resistor heating?](docs/posts/resistor-power-doubles-current.md)
+- [Why can a resistor read low even with the circuit off?](docs/posts/in-circuit-resistance.md)
 
 ## Run and check locally
 

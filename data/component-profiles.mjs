@@ -175,6 +175,29 @@ id:'digital-multimeter',topic:'Digital Multimeter',name:'Digital multimeter (DMM
 ref:['Fluke: Basic electrical measurement FAQ','https://www.fluke.com/en-us/learn/blog/electrical/basic-electrical-measurement-faq'],
 photo:photo('Fluke_45_Digital_Multimeter.jpg','Whiteknight','CC BY-SA 4.0','Fluke 45 bench digital multimeter showing its front-panel inputs and display')
 },
+
+{
+ id:'current-transformer',topic:'Current Transformer',name:'Metering current transformer (CT)',category:4,sub:'Electrical test instruments',level:'Intermediate',
+ aliases:['CT','metering CT','instrument transformer','current ratio','மின்னோட்ட மின்மாற்றி','மின்னோட்ட மாற்றி'],
+ detail:'Provides a scaled AC current signal to a compatible meter under specified conditions.',
+ tamil:'மின்னோட்ட மின்மாற்றி (CT), முதன்மை ஏசி மின்னோட்டத்துக்குச் சமவிகிதமான இரண்டாம் நிலை மின்னோட்டத்தை அளவீட்டுக் கருவிக்குக் கொடுக்கிறது. விகிதம், துல்லிய வகுப்பு மற்றும் அனுமதிக்கப்பட்ட அளவீட்டுச் சுமையை அதன் தரவுத்தாளில் சரிபார்க்க வேண்டும்.',
+ use:'Feeding compatible meters and monitoring equipment with a scaled representation of AC current.',
+ principle:'Primary AC produces changing magnetic flux in the core. The secondary current follows the nameplate ratio approximately within specified current, frequency and burden conditions. A conventional metering CT is not a DC current sensor.',
+ identify:'The cabinet photograph shows current transformers identified in the original source as TAA and TAC. The photograph does not establish their ratio or class. The 100/5 A values below belong only to a separate model example.',
+ choose:'Check ratio, rated secondary current, accuracy class, rated burden, frequency, and mechanical fit using the exact datasheet. A meter can display scaled primary current only when the programmed ratio matches the installed transformer.',
+ safety:'Use the values as a reading exercise only. Do not open a current-output CT secondary while primary current is flowing: a dangerous voltage can develop. Do not open the pictured cabinet or alter wiring for this lesson.',
+ limits:'Burden, saturation and operation outside the rated range can affect readings. Metering and protection CTs have different performance requirements.',
+ related:['clamp-meter','energy-meter','transformer'],
+ labExercise:{
+  title:'Read a 100/5 A ratio',
+  en:'In an ideal 100/5 A model, the primary-to-secondary current ratio is 20:1. At 60 A primary current, the secondary current is 60 ÷ 20 = 3 A. A meter already displaying scaled primary current would show 60 A; do not multiply that reading a second time.',
+  ta:'100/5 A மாதிரியின் மின்னோட்ட விகிதம் 20:1. முதன்மை மின்னோட்டம் 60 A என்றால், இரண்டாம் நிலை மின்னோட்டம் 60 ÷ 20 = 3 A. விகிதம் ஏற்கெனவே அமைக்கப்பட்ட மீட்டர் 60 A காட்டினால், அந்த அளவை மறுபடியும் 20-ஆல் பெருக்க வேண்டாம்.',
+  extension:'If the raw secondary value were 2 A, the ideal primary-equivalent value would be 40 A. The photographed devices are not assigned these ratings.',
+  links:[['Energy Meter profile','/components/energy-meter/'],['Clamp Meter profile','/components/clamp-meter/']],
+ },
+ ref:['Schneider Electric PowerLogic catalogue: CT functions and characteristics','https://download.se.com/files?p_Doc_Ref=PLSED309005EN_Web&p_File_name=PLSED309005EN_PowerLogic_Catalog_2024_%28Web%29.pdf#page=28'],
+ photo:photo('Current_transformer.JPG','FearChild','Public domain','Rear of an electrical cabinet with current transformers identified in the source as TAA and TAC')
+},
 {
 id:'clamp-meter',topic:'Clamp Meter',name:'Clamp meter',category:4,sub:'Electrical test instruments',level:'Beginner',aliases:['current clamp','amp clamp','clamp ammeter','கிளாம்ப் மீட்டர்','மின்னோட்ட அளவி'],detail:'Senses current from the magnetic field around a conductor without opening the circuit.',tamil:'கிளாம்ப் மீட்டர், கம்பியைத் துண்டிக்காமல் அதைச் சுற்றியுள்ள காந்தப் புலத்தின் மூலம் மின்னோட்டத்தை அளக்கும். சில கருவிகள் ஏசி மின்னோட்டத்தை மட்டுமே அளக்கும்; ஏசி மற்றும் டிசி இரண்டையும் அளவிடும் கருவிகளும் உள்ளன.',use:'Measuring load current with a suitable clamp instrument and a qualified measurement setup.',principle:'The jaws form a magnetic path around the measured conductor. With both outgoing and returning conductors inside the jaws, their opposite currents can cancel. Depending on the model, a current transformer senses AC, or a Hall-effect sensor or another DC-capable design can also sense DC.',identify:'The pictured handheld clamp meter has opening jaws above its selector and display. A jaw marking such as ACA refers to AC current; confirm the available functions from the exact model manual.',choose:'Check AC/DC capability, current range, jaw opening, accuracy at low current and the appropriate safety ratings.',safety:'Use only a purpose-built isolated trainer in this lesson. Do not open a live enclosure or clamp an exposed conductor for practice.',limits:'Jaw closure and positioning can affect readings. A general-purpose clamp may not resolve small leakage currents.',related:['digital-multimeter','oscilloscope','contactor'],
 ref:['Fluke: Clamp meter FAQ','https://www.fluke.com/en-us/learn/blog/clamps/clamp-meter-faq'],

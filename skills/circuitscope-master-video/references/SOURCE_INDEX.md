@@ -2,7 +2,7 @@
 
 > V4: every `SPECIALIST.md` carries a precedence banner (user prompt > accuracy > CircuitScope standards > light default > specialist defaults). V4-modified tools: shorts-3d (`studio.py` themes, `overlay/draw.py`, `voice/tts.py` supplied-narration only, `make_short.py --audio/--theme`), circuitscope-video-studio (`create.py`, `graphics.py`, `edit.py`, `blender_motor.py`, `voice.py` disabled), cinematic-3d templates (light default), reel-craft (`kit/src/circuitscope.ts`), circuitscope-outro (48 kHz, `--bg`).
 
-Every entry below comes from the user's 11 uploaded archives. `sources/` is relative to this master skill. The bundled specialist documentation remains available in full in the complete distribution. For a given job, open the relevant `SPECIALIST.md` (originally `SKILL.md`) and its nearby references, then use its scripts from the original source directory.
+Every entry below comes from the user's 11 uploaded archives. `sources/` is relative to this master skill. In a complete private checkout the specialist documentation remains available. A core export intentionally contains no specialist source folders; use the selected-source packaging instructions below. For a given job, open the relevant `SPECIALIST.md` (originally `SKILL.md`) and its nearby references, then use its scripts from the original source directory.
 
 | Name | Root skill / specialist entry points | Useful assets / runtime |
 | --- | --- | --- |
@@ -31,5 +31,20 @@ Every entry below comes from the user's 11 uploaded archives. `sources/` is rela
 See `SOURCE_MANIFEST.json` for included-source file counts, original ZIP names, license status, excluded font binaries, and sub-skill index.
 
 
-## Bundles (upload-ready edition)
+## Optional source packs (private use)
 For `hyperframes`, `remotion-skills`, `blender-film`, `claude-video-studio`, `reel-craft` and `shorts-3d`, scripts/templates/extra references live in `sources/<name>/_bundle.tar.gz`; the `SPECIALIST.md` files stay loose. Extract with `tar -xzf` into a writable working folder before use. Paths in the tables above are relative to the extracted tree.
+
+### Make only the package you need
+
+Run these commands from the skill root, using a new output filename outside the skill:
+
+```sh
+python scripts/package_skill.py --output ../CircuitScope-core.zip
+python scripts/package_skill.py --private-use --source circuitscope-video-studio --source circuitscope-outro --output ../CircuitScope-private-2.5d.zip
+```
+
+- The default export has no specialist sources, logo, or renderer binaries. It is a small reference and tooling package, not a certified redistributable or complete rendering install.
+- Repeat `--source <slug>` for only the components required by the chosen lane. For a final branded render, include the authorized local outro source (and logo) if the selected lane uses it. Extra modules are not added automatically.
+- Each ZIP preserves the existing `sources/<slug>/` paths. Extract a selected ZIP into an empty directory, then run `python scripts/validate_package.py` from its skill root. It checks whether the contents match the selection; renderer readiness is a separate check in [the router](ROUTER.md).
+- The export command does not download, expand, execute, install, or publish any renderer. Font binaries are not distributed. See [rights and redistribution](THIRD_PARTY_NOTICES.md).
+- To avoid fetching unused archives when starting from Git, privately clone with `git clone --filter=blob:none --no-checkout <authorized-repo-url>`. Use non-cone sparse checkout patterns for the core files and directories and only the desired `/skills/circuitscope-master-video/sources/<slug>/` directories before checkout. A regular full clone or GitHub ZIP still includes the existing repository content.

@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Burn CircuitScope English subtitles into a video. No SRT is ever delivered: the ASS file is a temporary internal artefact.
 
-  python scripts/make_subtitles.py video_in.mp4 video_out.mp4 --cues cues.json [--theme light] [--auto-split] [--check-only]
+  python scripts/make_subtitles.py video_in.mp4 video_out.mp4 --cues cues.json [--theme light] [--auto-split] [--check-only] [--duration SECONDS]
 
 cues.json: [{"start": 0.6, "end": 3.9, "text": "A motor converts electrical energy into motion."}, ...]
   * start/end are seconds on the FINAL video timeline and must come from the REAL supplied narration (not estimates).
   * text comes from the user's English translation (reference); verify technical terms before burning.
 Standard (design/circuitscope_design.json): Inter Medium 46 px, dark-navy text on a subtle light box (adapted per theme for contrast),
-max 2 lines, centred, bottom edge at y=1480 (inside the Reels safe area), quick 0.12 s fade.
+max 2 lines, centred, bottom edge at y=1480 (inside the Reels safe area), up to 0.12 s early with no fade-in.
 """
-import argparse, json, shutil, subprocess, sys, tempfile
+import argparse, difflib, json, math, shutil, subprocess, sys, tempfile, unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -69,27 +69,86 @@ def split_cue(cue, font, max_w):
 
 
 def _norm_words(text):
-    import re
-    return [w for w in re.findall(r"[\w']+", text.lower())]
+    # Tamil vowel signs and other combining marks are part of the word, even
+    # though Python's \w omits them. NFC also accepts equivalent spellings.
+    words, word = [], []
+    for ch in unicodedata.normalize("NFC", text.lower()):
+        if ch.isalnum() or ch in "_'" or (word and unicodedata.category(ch).startswith("M")):
+            word.append(ch)
+        elif word:
+            words.append("".join(word)); word = []
+    if word:
+        words.append("".join(word))
+    return words
 
 
 def check_script_words(script_text, cues):
-    """Every word of the supplied English script/translation (expression tags removed) must appear in the cues, in order."""
+    """Return problems if the cleaned subtitle words differ from the approved translation."""
     want = _norm_words(strip_expression_tags(script_text)[0])
     have = _norm_words(" ".join(strip_expression_tags(c["text"])[0] for c in sorted(cues, key=lambda c: c["start"])))
-    i, missing = 0, []
-    for w in want:
-        j = i
-        while j < len(have) and have[j] != w:
-            j += 1
-        if j == len(have):
-            missing.append(w)
-        else:
-            i = j + 1
-    return missing
+    if want == have:
+        return []
+    missing, extra = [], []
+    for op, wa, wb, ha, hb in difflib.SequenceMatcher(None, want, have, autojunk=False).get_opcodes():
+        if op in {"delete", "replace"}:
+            missing.extend(want[wa:wb])
+        if op in {"insert", "replace"}:
+            extra.extend(have[ha:hb])
+    problems = ["subtitle words differ from the approved script in timeline order"]
+    if missing:
+        problems.append(f"missing or out-of-order script words: {missing[:15]}")
+    if extra:
+        problems.append(f"extra or out-of-order subtitle words: {extra[:15]}")
+    return problems
 
 
-def build_ass(cues, theme, design, auto_split=False):
+def validate_cue_bounds(cues, duration_s=None):
+    """Validate cue structure and finite timeline bounds before wrapping or formatting."""
+    if duration_s is not None and (not math.isfinite(duration_s) or duration_s <= 0):
+        return ["subtitle duration must be a positive finite number"]
+    if not isinstance(cues, list):
+        return ["cues JSON must be an array"]
+    problems = []
+    for i, c in enumerate(cues):
+        if not isinstance(c, dict) or not isinstance(c.get("text"), str):
+            problems.append(f"cue {i}: expected an object with text"); continue
+        a, b = c.get("start"), c.get("end")
+        if any(type(t) not in (int, float) or abs(t) > sys.float_info.max / 100 or not math.isfinite(t) for t in (a, b)):
+            problems.append(f"cue {i}: start and end must be finite numbers"); continue
+        if a < 0:
+            problems.append(f"cue {i}: start must be >= 0")
+        if b <= a:
+            problems.append(f"cue {i}: end <= start")
+        if duration_s is not None and b > duration_s + 1e-6:
+            problems.append(f"cue {i}: ends at {b:.3f}s beyond the video duration of {duration_s:.3f}s")
+    return problems
+
+
+def probe_video_duration(path):
+    """Use the first video stream's duration, falling back to container metadata when absent."""
+    result = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+         "stream=duration:format=duration", "-of", "json", str(path)],
+        check=True, capture_output=True, text=True,
+    )
+    info = json.loads(result.stdout)
+    streams = info.get("streams", [])
+    if not streams:
+        raise ValueError("input has no video stream")
+    for src in (streams[0], info.get("format", {})):
+        try:
+            seconds = float(src.get("duration"))
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(seconds) and seconds > 0:
+            return seconds
+    raise ValueError("video duration is unavailable")
+
+
+def build_ass(cues, theme, design, auto_split=False, *, duration_s=None):
+    bounds = validate_cue_bounds(cues, duration_s)
+    if bounds:
+        return "", bounds, None
     L = design["layout"]; st = L["subtitle"]
     f = resolve_font("subtitle", "english", design)
     if not f["path"]:
@@ -109,8 +168,6 @@ def build_ass(cues, theme, design, auto_split=False):
     src_words = _norm_words(" ".join(c["text"] for c in sorted(cues, key=lambda c: c["start"])))
     last_end = 0.0
     for i, c in enumerate(sorted(cues, key=lambda c: c["start"])):
-        if c["end"] <= c["start"]:
-            problems.append(f"cue {i}: end <= start"); continue
         if c["start"] < last_end - 0.001:
             problems.append(f"cue {i}: overlaps previous cue by {last_end - c['start']:.2f}s")
         last_end = c["end"]
@@ -124,6 +181,8 @@ def build_ass(cues, theme, design, auto_split=False):
             continue
         final.append((c["start"], c["end"], lines))
     for a, b, lines in final:
+        if len(lines) > 2 or any(font.getlength(line) > max_w for line in lines):
+            problems.append(f"cue at {a:.2f}s does not fit the two-line subtitle safe area")
         if len(lines) == 2 and (b - a) < 1.0:
             problems.append(f"cue at {a:.2f}s is only {b - a:.2f}s long - too fast to read")
     out_words = _norm_words(" ".join(" ".join(l) for _, _, l in final))
@@ -148,24 +207,32 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("inp"); ap.add_argument("out"); ap.add_argument("--cues", required=True)
     ap.add_argument("--theme", default=None); ap.add_argument("--auto-split", action="store_true"); ap.add_argument("--check-only", action="store_true")
-    ap.add_argument("--script", help="English script/translation text file: every word must appear in the cues")
+    ap.add_argument("--script", help="English script/translation text file: cleaned words must match the cues in timeline order")
+    ap.add_argument("--duration", type=float, help="Expected video duration in seconds (optional for check-only; renders also check the actual input duration)")
     a = ap.parse_args()
     d = load_design()
     th = theme_tokens(a.theme, d)
-    cues = json.loads(Path(a.cues).read_text(encoding="utf-8"))
-    ass, problems, font = build_ass(cues, th["name"], d, a.auto_split)
-    if a.script:
-        miss = check_script_words(Path(a.script).read_text(encoding="utf-8"), cues)
-        if miss:
-            problems.append(f"words in the script missing from the subtitles: {miss[:15]}")
+    duration = a.duration
+    if duration is not None and (not math.isfinite(duration) or duration <= 0):
+        ap.error("--duration must be a positive finite number")
+    try:
+        if not a.check_only:
+            if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+                ap.error("ffmpeg and ffprobe are required to check and burn subtitles")
+            actual_duration = probe_video_duration(a.inp)
+            duration = min(duration, actual_duration) if duration is not None else actual_duration
+        cues = json.loads(Path(a.cues).read_text(encoding="utf-8"))
+        ass, problems, font = build_ass(cues, th["name"], d, a.auto_split, duration_s=duration)
+        if a.script and font is not None:
+            problems.extend(check_script_words(Path(a.script).read_text(encoding="utf-8"), cues))
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        ap.error(f"unable to validate subtitles: {exc}")
     for p in problems:
         print("PROBLEM:", p, file=sys.stderr)
     if problems:
         sys.exit(2)
     if a.check_only:
         print(f"OK: {len(cues)} cues valid (theme {th['name']}, font {font['family']})"); return
-    if not shutil.which("ffmpeg"):
-        sys.exit("ffmpeg not found")
     ex = d["export"]
     with tempfile.TemporaryDirectory(prefix="cs_subs_") as td:
         ass_path = Path(td) / "subs.ass"

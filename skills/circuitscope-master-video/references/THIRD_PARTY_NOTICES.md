@@ -1,15 +1,13 @@
-# Third-party source notices
+# Source rights and redistribution
 
-This skill bundles source material from 11 uploaded projects. `SOURCE_MANIFEST.json` is the authoritative inventory, including the original archive name, source hash, file counts, and license label.
+`SOURCE_MANIFEST.json` records **license labels observed in the uploaded archives**, not clearance for the entire bundle. A top-level license does not automatically cover nested components, sample media, fonts, narration, marks, or later additions.
 
-## License labels recorded in the manifest
+- **MIT recorded:** shorts-3d, cinematic-3d, blender-film, claude-video-studio, and video-engine.
+- **Apache-2.0 recorded:** hyperframes.
+- **No applicable archive or top-level license recorded:** circuitscope-outro, circuitscope-video-studio, reel-craft, remotion-skills, and story-reel-animator. Some embedded files may have independent terms; that does not clear the rest of their archive.
 
-- **MIT:** `shorts-3d`, `cinematic-3d`, `blender-film`, and `video-engine`.
-- **Apache-2.0:** `hyperframes`.
-- **No license included in the uploaded archive:** `circuitscope-outro`, `circuitscope-video-studio`, `reel-craft`, `remotion-skills`, `claude-video-studio`, and `story-reel-animator`.
+The existing checkout and archive files are unchanged by the packaging tool. Treat upstream third-party sources and the CircuitScope brand assets as material for the owner's authorized private workflow. **Do not publish or share any specialist pack externally based only on a manifest label.** Verify permission and applicable per-file terms, retain original notices and attribution, and exclude unclear or unauthorized content before any external sharing. A private-use flag is not access control and does not make files already in a repository private.
 
-The no-license sources are retained for the user's private CircuitScope workflow only. Do not redistribute those portions or publish a derivative package for third parties until the applicable authors provide permission or a license. Preserve any license or attribution files present inside the bundled source trees.
+The default core ZIP omits all specialist sources and the logo. It does not assert a redistribution license for the remaining core. The package tool includes specialist content only when individually selected with `--private-use`.
 
-Fonts were excluded from the package. Install fonts locally under their own licenses; do not add font binaries to this skill archive.
-
-Music, sound effects, logos, narration, footage, images, and generated media remain subject to their own ownership and licensing terms. The CircuitScope logo and outro must not be redistributed outside the authorized CircuitScope project.
+Font binaries remain excluded. Install the separately licensed fonts locally. Music, sound effects, logos, narration, images, and footage have their own rights. The CircuitScope logo and outro remain limited to the authorized CircuitScope workflow.

@@ -313,7 +313,7 @@ export function createAskHandler({ fetcher = fetch, logger = console } = {}) {
       if (!active || Date.now() >= deadline || request.signal.aborted) continue;
       try {
         const raw = await bounded(signal => attempt(provider, env, userText, signal, fetcher, logger),
-          deadline, ASK_LIMITS.providerMs, request.signal);
+          deadline, provider === 'workers-ai' && providers.filter(([, enabled]) => enabled).length === 1 ? 3200 : ASK_LIMITS.providerMs, request.signal);
         const answer = cleanAnswer(raw, env);
         if (answer) return reply({ mode: 'ai', provider, answer, results });
         logEvent(logger, provider, 'empty-answer');

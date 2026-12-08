@@ -35,3 +35,6 @@ Keep transcripts, proofs, notes, and other working files inside the project. Sha
 
 ## Claude Code routing safety
 If Master is already active, return the requested bounded planning/review handoff and do not launch Master again. If directly invoked for final production, follow the installed Master instructions in the same workflow when available; otherwise state that final render verification is blocked. The repository's Master 4.2.x retains its existing 50-second cap; do not override that limit with guidance from other versions.
+
+## Fixed reel subtitle placement
+Reserve x=90–990, y=1720–1840 on the 1080×1920 canvas exclusively for English subtitles. This user-approved bottom band overrides the former subtitle safe area. Keep technical visuals above it. Inspect one- and two-line rendered boxes; report Instagram UI overlap risk. Master owns final burn-in and verification.

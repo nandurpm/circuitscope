@@ -56,7 +56,7 @@ for row in rows:
 req = ['SKILL.md', 'VERSION', 'design/circuitscope_design.json', 'references/ROUTER.md', 'references/SOURCE_INDEX.md', 'references/INSTALL_WINDOWS.md', 'references/DESIGN_SYSTEM.md',
        'references/BRAND_AND_LANGUAGE.md', 'references/PRODUCTION.md', 'references/QUALITY_AND_SAFETY.md', 'references/SOUND_EFFECTS.md', 'scripts/doctor.py', 'scripts/sfx_mix.py', 'scripts/cs_design.py',
        'scripts/make_cover.py', 'scripts/make_subtitles.py', 'scripts/finalize_delivery.py', 'scripts/probe_media.py', 'scripts/new_project.py', 'templates/circuitscope_theme.css',
-       'scripts/package_skill.py', 'references/THIRD_PARTY_NOTICES.md']
+       'scripts/package_skill.py', 'references/THIRD_PARTY_NOTICES.md', 'references/CHILD_SKILL_INTEGRATION.md', 'references/RELIABILITY.md', 'scripts/intake.py', 'scripts/render_budget.py']
 if 'circuitscope-outro' in selected:
     req += ['sources/circuitscope-outro/logo.png', 'sources/circuitscope-outro/outro.py']
 for f in req:

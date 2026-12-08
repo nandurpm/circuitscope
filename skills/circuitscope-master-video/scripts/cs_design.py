@@ -177,7 +177,7 @@ def tamil_font_has_glyphs(font_path, text):
 
 # ------------------------------------------------------------------ subtitles
 def ass_style_line(theme=None, design=None, name="CS"):
-    """libass Style line implementing the CircuitScope subtitle standard (2 lines max, boxed, bottom edge at y=1480)."""
+    """libass Style line implementing the CircuitScope subtitle standard (2 lines max, boxed, bottom edge at y=1840)."""
     d = design or load_design()
     t = theme_tokens(theme, d)
     L = d["layout"]
@@ -186,12 +186,12 @@ def ass_style_line(theme=None, design=None, name="CS"):
     text_c = t["subtitle"]["text"]
     box_c = t["subtitle"]["box"]
     alpha = 1 - t["subtitle"]["box_alpha"]
-    margin_v = L["canvas"]["height"] - st["bottom_edge_y"]
+    margin_v = L["canvas"]["height"] - st["bottom_edge_y"] + st["box_padding_px"]
     # BorderStyle=3: opaque box drawn with OutlineColour; Outline = box padding
     fields = dict(Name=name, Fontname=f"{ty['family']} {ty['weight']}", Fontsize=ty["size_px"], PrimaryColour=rgb_to_ass(text_c),
                   SecondaryColour=rgb_to_ass(text_c), OutlineColour=rgb_to_ass(box_c, alpha), BackColour=rgb_to_ass(box_c, alpha),
                   Bold=0, Italic=0, Underline=0, StrikeOut=0, ScaleX=100, ScaleY=100, Spacing=0, Angle=0, BorderStyle=3,
-                  Outline=st["box_padding_px"], Shadow=0, Alignment=2, MarginL=st["margin_h_px"], MarginR=st["margin_h_px"],
+                  Outline=st["box_padding_px"], Shadow=0, Alignment=2, MarginL=st["margin_h_px"] + st["box_padding_px"], MarginR=st["margin_h_px"] + st["box_padding_px"],
                   MarginV=margin_v, Encoding=1)
     return "Style: " + ",".join(str(v) for v in fields.values())
 
@@ -339,8 +339,8 @@ def audit(design=None):
     if (ex["width"], ex["height"], ex["fps"], ex["audio_sample_rate_hz"]) != (1080, 1920, 30, 48000) or ex["max_duration_s"] > 50:
         errs.append("export spec mismatch")
     lay = d["layout"]
-    if lay["subtitle"]["bottom_edge_y"] > lay["canvas"]["height"] - lay["safe_area_px"]["bottom"]:
-        errs.append("subtitle zone intrudes into bottom safe area")
+    if lay["subtitle_zone_y"] != [1720, 1840] or lay["subtitle"]["bottom_edge_y"] != 1840 or lay["subtitle"]["margin_h_px"] != 90:
+        errs.append("subtitle must use the approved bottom band")
     segs = d["story_pattern"]["segments"]
     if segs[0]["start"] != 0 or segs[-1]["end"] != 50:
         errs.append("story pattern must span 0-50 s")

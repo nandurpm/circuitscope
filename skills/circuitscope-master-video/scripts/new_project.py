@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Create an editable V4 project scaffold (no renderer is executed).
   python scripts/new_project.py ./projects/motor --topic "How a Motor Works" [--narration narration.mp3] [--prompt "extra requests"]
-Picks the theme (light default) and, if narration is given, plans the timeline against the 50 s cap."""
+Picks the theme (light default) and, if narration is given, plans the timeline from the measured narration."""
 from pathlib import Path
 import argparse, json, sys, hashlib
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -21,7 +21,7 @@ if a.narration:
         dur = cs_design.probe_audio_seconds(f); timeline = cs_design.plan_timeline(dur)
         nar = {'file': str(f), 'duration_s': dur, 'sha256': hashlib.sha256(f.read_bytes()).hexdigest()}
     else: print('WARNING: narration file not found:', f, file=sys.stderr)
-plan = {'title': a.topic, 'version': '4.0.0', 'theme': theme, 'theme_reason': why,
+plan = {'title': a.topic, 'version': (Path(__file__).resolve().parents[1] / 'VERSION').read_text().strip(), 'theme': theme, 'theme_reason': why,
         'target': d['export'], 'narration': nar or {'file': None, 'note': 'REQUEST the user\'s Tamil narration (MP3/WAV) before the final narrated video; never generate it'},
         'timeline': timeline, 'story_pattern': d['story_pattern']['segments'],
         'scenes': [{'id': '01_hook', 'goal': 'Curiosity hook', 'duration': 5, 'title': '', 'visual': 'generic', 'tamil_reference': '', 'caption_en': '', 'fact_source': '', 'producer': 'Blender / Remotion / HyperFrames / video-studio'}],
@@ -33,5 +33,5 @@ for n, c in files.items():
     f = base / n
     if not f.exists() or a.overwrite: f.write_text(c, encoding='utf-8')
 print('Project scaffold:', base); print('Theme:', theme, '-', why)
-if timeline: print('Timeline: total %.2fs of %.0fs cap, fits=%s' % (timeline['total_s'], timeline['cap_s'], timeline['fits']))
+if timeline: print('Timeline: total %.2fs, fits=%s' % (timeline['total_s'], timeline['fits']))
 print('No video is rendered by this command.')

@@ -219,7 +219,7 @@ async function attempt(provider, env, userText, signal, fetcher, logger) {
   }
   if (provider === 'workers-ai') {
     const data = await env.AI.run(ASK_MODELS[provider], {
-      messages, stream: false, max_tokens: ASK_LIMITS.outputTokens,
+      messages, stream: false, max_tokens: 72, temperature: 0.2,
     });
     return data?.choices?.[0]?.message?.content ?? data?.response;
   }

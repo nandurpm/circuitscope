@@ -1,0 +1,16 @@
+# Preview-only experiment. Do not merge this branch into main.
+name = "circuitscope"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-11-25"
+
+[env.preview.vars]
+ASK_AI_ENABLED = "true"
+ASK_WORKERS_AI_FREE_PLAN = "true"
+
+[env.preview.ai]
+binding = "AI"
+
+[[env.preview.services]]
+binding = "ASK_LIMITER"
+service = "circuitscope-ask-limiter-preview"
+entrypoint = "PreviewLimiter"

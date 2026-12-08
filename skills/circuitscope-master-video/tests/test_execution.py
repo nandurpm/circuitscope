@@ -124,7 +124,7 @@ class SkillExecutionTests(unittest.TestCase):
                 self.assertEqual(image.format, "PNG")
                 self.assertEqual(image.size, (1080, 1920))
 
-    def test_media_probe_and_two_file_delivery(self) -> None:
+    def test_media_probe_and_unverified_delivery_rejection(self) -> None:
         ffmpeg = shutil.which("ffmpeg")
         self.assertIsNotNone(ffmpeg, "ffmpeg is required for media execution tests")
         with tempfile.TemporaryDirectory(prefix="cs-media-") as directory:
@@ -146,7 +146,7 @@ class SkillExecutionTests(unittest.TestCase):
                     "-f",
                     "lavfi",
                     "-i",
-                    "anullsrc=channel_layout=stereo:sample_rate=48000",
+                    "sine=frequency=440:sample_rate=48000",
                     "-t",
                     "1",
                     "-c:v",
@@ -174,9 +174,8 @@ class SkillExecutionTests(unittest.TestCase):
                 "--out",
                 str(delivery),
             )
-            self.assert_success(finalize)
-            delivered = sorted(path.name for path in delivery.iterdir())
-            self.assertEqual(delivered, ["CircuitScope_Test_Motor.mp4", "CircuitScope_Test_Motor_Cover.png"])
+            self.assertNotEqual(finalize.returncode, 0)
+            self.assertFalse(delivery.exists())
 
 
 if __name__ == "__main__":

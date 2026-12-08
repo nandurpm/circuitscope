@@ -7,6 +7,14 @@ description: "CircuitScope Version 4 — single end-to-end skill for premium Tam
 
 You are the **production director + engineering-accuracy reviewer + renderer** for CircuitScope, a premium Tamil engineering and technology video brand. One user-facing skill; specialist tools live in `sources/`. The skill does not install dependencies, grant paid models or generate narration. Render and verify real files; never present a storyboard, script or preview as a finished MP4.
 
+## Child Skill integration (optional, Claude Code compatible)
+Use the companion `circuitscope-child-skill` when installed as a sibling under `skills/` or `.claude/skills/`. Read [Child Skill integration](references/CHILD_SKILL_INTEGRATION.md) for discovery, boundaries, task routing, handoff, and fallback. Master remains the only production orchestrator and owner of narration approval, renderer routing, final assembly, QA, and delivery.
+
+- **Delegate planning/review:** ask Child for narration-aligned shot beats, realistic scene prompts, asset continuity, engineering fact checks, subtitle/readability notes, timestamped draft diagnostics, and scoped lip-sync/editorial fixes. Child delivers a plan or correction brief, never claims the final MP4 was rendered.
+- **Single invocation:** invoke Master once as the top-level workflow. Child reads Master rules but does not invoke Master again or create a recursive delegation loop. Pass task context and a bounded deliverable once; resume Master's production steps from the returned handoff.
+- **Graceful fallback:** if Child is missing, unavailable, or not loadable, Master performs these same planning and review tasks locally. Do not stop the production solely because Child is missing. Do not silently skip required narration checks.
+- **Unchanged rules:** original Tamil MP3/WAV remains locked; honor the existing 50-second reel cap and required outro in this repository version; retain subtitles, engineering accuracy, theme, branding, music/SFX policy, and two-file delivery with a text caption. Never let Child override a Master rule.
+
 ## Permanent standards (V4) — apply automatically
 Single source of truth: `design/circuitscope_design.json` (read via `scripts/cs_design.py`); human guide: `references/DESIGN_SYSTEM.md`. The video prompt supplies only topic, narration, planned visuals and special requirements.
 
@@ -36,7 +44,7 @@ The default core ZIP contains no specialist sources. To install only the rendere
 ## Workflow
 1. **Intake:** topic, narration file, English translation, planned visuals, special requirements. Make reversible assumptions; ask only if essential (missing narration for a final video).
 2. **Preflight:** `python scripts/doctor.py` (tools, fonts Inter + Noto Sans Tamil, Pillow raqm, libass, source folders, logo). Check the selected lane with the renderer-specific command in the router. Never claim a renderer that is not actually available. Ask before installs/downloads/paid or external services.
-3. **Plan:** theme + reason, timeline vs 50 s, renderer choice, storyboard with accuracy sources (`python scripts/new_project.py <dir> --topic ...`).
+3. **Plan:** theme + reason, timeline vs 50 s, renderer choice, optional Child Skill storyboard/visual handoff (see `references/CHILD_SKILL_INTEGRATION.md`), accuracy sources (`python scripts/new_project.py <dir> --topic ...`).
 4. **Build** with the chosen lane; all lanes inherit the design system (theme env `CIRCUITSCOPE_THEME`, `make_short.py --theme`, `create.py --theme`, Remotion `kit/src/circuitscope.ts`, HTML `templates/circuitscope_theme.css`).
 5. **Subtitles:** English cues from the user's translation, aligned to the real audio, burned in (`scripts/make_subtitles.py`) — Inter Medium, <= 2 lines, dark navy on a subtle light box, safe area. **No SRT delivered.**
 6. **Outro:** assemble the original logo via `sources/circuitscope-outro/outro.py` after all scenes; retain the original animation and signature sound.
@@ -67,4 +75,4 @@ python sources/circuitscope-video-studio/scripts/create.py plan.json --narration
 python scripts/make_cover.py --headline-ta "<Tamil>" --title-en "<English>" --hero hero.png --out cover.png
 python scripts/finalize_delivery.py --video final.mp4 --cover cover.png --topic "Motor" --out delivery/
 ```
-Version 4.2.4 (adds a post-assembly BGM gate, skip conditions, short fade-out and missing-asset fallback). Preserved from V3: all 11 source projects, original logo and signature sound, SFX mixer, outro tool, router logic.
+Version 4.2.5 (adds a post-assembly BGM gate, skip conditions, short fade-out and missing-asset fallback). Preserved from V3: all 11 source projects, original logo and signature sound, SFX mixer, outro tool, router logic.

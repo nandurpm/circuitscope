@@ -113,3 +113,18 @@ assert.match(hrc.ref[1],/^https:\/\/www\.eaton\.com\/.*80NHG1B\.html$/);
 assert.match(hrc.identify,/80 A rated current, 500 V AC rated voltage and 120 kA breaking capacity/);
 assert.ok(hrc.related.includes('fuse'));
 assert.ok(rows.find(r=>r.id==='fuse').related.includes('hrc-fuse'));
+
+const rtd=rows.find(r=>r.id==='rtd');
+assert.ok(rtd && rtd.category===8 && rtd.topic==='RTD');
+assert.deepEqual([rtd.photo.credit,rtd.photo.license[0]],['Suyash Dwivedi','CC BY-SA 4.0']);
+assert.match(rtd.labExercise.en,/100 Ω.*0\.50 Ω per lead.*101 Ω/);
+assert.match(rtd.labExercise.extension,/about 2\.56 °C.*0 °C/);
+assert.match(rtd.labExercise.ta,/2\.56 °C/);
+assert.match(get('public/components/rtd/index.html'),/href="\/electro\/#tools\/calculators\/c26"/);
+const {calculatorSpec,calculate}=await import('../public/electro/engine.mjs');
+const spec=calculatorSpec(26);
+const mode=spec.modes.indexOf('PT100 CVD R → T');
+assert.notEqual(mode,-1);
+const inputs=spec.fields.map(f=>f.key);
+assert.match(calculate(26,inputs,['100','0'],mode).text,/^Temperature: 0 °C$/);
+assert.match(calculate(26,inputs,['101','0'],mode).text,/^Temperature: 2\.55963 °C$/);

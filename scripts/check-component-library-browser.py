@@ -9,11 +9,11 @@ with sync_playwright() as p:
   page=b.new_page(viewport={'width':1440,'height':1050})
   bad=[]
   page.on('pageerror',lambda ex:bad.append(str(ex)))
-  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(61)
+  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(62)
   if out: page.screenshot(path=out/'component-library-desktop.png')
   page.locator('#query').fill('fixed resistor');expect(page.locator('.component-card:visible')).to_have_count(1)
   page.locator('#query').fill('RCD');expect(page.locator('.component-card:visible')).to_have_count(2)
-  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(61)
+  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(62)
   page.locator('#category').select_option('11')
   expect(page.locator('.component-card:visible')).to_have_attribute('data-id','buck-converter')
   page.locator('#query').fill('பக் கன்வெர்டர்')
@@ -56,6 +56,26 @@ with sync_playwright() as p:
   page.get_by_role('link',name='Hall-effect sensor',exact=True).click()
   assert page.url.endswith('/components/hall-effect-sensor/')
   expect(page.locator('link[rel="canonical"]')).to_have_attribute('href','https://circuitscope.pages.dev/components/hall-effect-sensor/')
+  page.goto(base+'/components/')
+  page.locator('#category').select_option('8')
+  page.locator('#subcategory').select_option('Temperature sensing')
+  for query in ('Pt100','Pt1000','மின்தடை வெப்பநிலை உணரி'):
+    page.locator('#query').fill(query)
+    expect(page.locator('.component-card:visible')).to_have_count(1)
+    expect(page.locator('.component-card:visible')).to_have_attribute('data-id','rtd')
+  page.get_by_role('link',name='Resistance temperature detector (RTD)',exact=True).click()
+  assert page.url.endswith('/components/rtd/')
+  expect(page.locator('figcaption')).to_contain_text('Suyash Dwivedi')
+  expect(page.locator('figcaption').get_by_role('link',name='CC BY-SA 4.0')).to_have_attribute('href','https://creativecommons.org/licenses/by-sa/4.0/')
+  expect(page.locator('[aria-labelledby=lab-exercise-title] [lang=ta]')).to_contain_text('2.56 °C')
+  page.get_by_role('link',name='Open the RTD calculator',exact=True).click()
+  assert page.url.endswith('#tools/calculators/c26')
+  page.locator('select').filter(has=page.locator('option').filter(has_text='PT100 CVD R → T')).select_option(label='PT100 CVD R → T')
+  expect(page.get_by_text('Lead resistance is excluded.',exact=False)).to_be_visible()
+  for measured,expected in (('100','Temperature: 0 °C'),('101','Temperature: 2.55963 °C')):
+    page.get_by_label('Measured resistance (Ω)',exact=True).fill(measured)
+    page.get_by_role('button',name='Calculate',exact=True).click()
+    expect(page.locator('.lab-output[data-type=result]')).to_have_text(expected)
   page.goto(base+'/components/')
   page.locator('#category').select_option('13')
   page.locator('#subcategory').select_option('Microcontroller development boards')
@@ -205,7 +225,7 @@ with sync_playwright() as p:
   expect(page.get_by_text('The coordinated short-circuit protective device has a separate job.',exact=False)).to_be_visible()
   for width in (320,390,768,1024,1440,2560):
     page.set_viewport_size({'width':width,'height':1180})
-    for route in ('/','/electro/','/components/','/components/rcbo/','/components/zener-diode/','/components/thermal-overload-relay/','/components/buck-converter/','/components/hrc-fuse/','/components/energy-meter/','/components/limit-switch/','/components/operational-amplifier/','/components/comparator/'):
+    for route in ('/','/electro/','/components/','/components/rcbo/','/components/zener-diode/','/components/thermal-overload-relay/','/components/buck-converter/','/components/hrc-fuse/','/components/energy-meter/','/components/limit-switch/','/components/operational-amplifier/','/components/comparator/','/components/rtd/'):
       assert page.goto(base+route).status==200
       assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),(width,route)
       assert page.locator('header nav a[href="/components/"]').is_visible()
@@ -243,7 +263,7 @@ with sync_playwright() as p:
   assert not bad,bad
   nojs=b.new_page(java_script_enabled=False)
   nojs.goto(base+'/components/')
-  expect(nojs.locator('.component-card:visible')).to_have_count(61)
+  expect(nojs.locator('.component-card:visible')).to_have_count(62)
   assert nojs.get_by_role('link',name='Resistor',exact=True).is_visible()
   b.close()
-print('Browser QA passed: 6 widths, 12 routes, 61 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')
+print('Browser QA passed: 6 widths, 13 routes, 62 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')

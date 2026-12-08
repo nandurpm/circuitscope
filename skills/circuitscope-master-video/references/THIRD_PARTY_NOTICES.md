@@ -11,3 +11,6 @@ The existing checkout and archive files are unchanged by the packaging tool. Tre
 The default core ZIP omits all specialist sources and the logo. It does not assert a redistribution license for the remaining core. The package tool includes specialist content only when individually selected with `--private-use`.
 
 Font binaries remain excluded. Complete font-removal inventories use `removed_font_filenames`; abbreviated inventories use `removed_font_filename_examples` and are validated as examples rather than complete lists. Install the separately licensed fonts locally. Music, sound effects, logos, narration, images, and footage have their own rights. The CircuitScope logo and outro remain limited to the authorized CircuitScope workflow.
+
+## Release guard (V4.3)
+The public draft-release workflow requires repository variable CIRCUITSCOPE_RELEASE_CLEARED=true (owner must document applicable clearance first) and exports a core-only archive, excluding private source packs and media. Existing public history and archives have not been cleared or relocated. Inventory rights and arrange authorized private backup/migration before removing restricted files or changing repository visibility; do not assume this gate clears prior distribution.

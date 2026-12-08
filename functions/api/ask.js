@@ -316,6 +316,7 @@ export function createAskHandler({ fetcher = fetch, logger = console } = {}) {
           deadline, ASK_LIMITS.providerMs, request.signal);
         const answer = cleanAnswer(raw, env);
         if (answer) return reply({ mode: 'ai', provider, answer, results });
+        logEvent(logger, provider, 'empty-answer');
       } catch (error) {
         logEvent(logger, provider, error === deadlineError ? 'timeout' : 'unavailable');
       }
@@ -324,4 +325,13 @@ export function createAskHandler({ fetcher = fetch, logger = console } = {}) {
   };
 }
 
-export const onRequest = createAskHandler();
+// Preview diagnostic: return fixed status labels only, never prompts or upstream payloads.
+export async function onRequest(context) {
+  const statuses = [];
+  const run = createAskHandler({ logger: {
+    warn(_tag, component, code) { statuses.push(component + ':' + code); },
+  } });
+  const response = await run(context);
+  response.headers.set('X-Ask-Preview-Status', statuses.join(',') || 'none');
+  return response;
+}

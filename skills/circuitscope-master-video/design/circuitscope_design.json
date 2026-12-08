@@ -8,7 +8,6 @@
     "outro_script": "sources/circuitscope-outro/outro.py",
     "signature_sound": "built into outro.py (rising sweep + low thump); never replace"
   },
-
   "default_theme": "light",
   "theme_selection": {
     "priority": [
@@ -18,21 +17,101 @@
     ],
     "rule": "Never switch to a non-light theme unless the prompt asks for it or realism/accuracy genuinely needs it. Record the chosen theme and the reason in the storyboard.",
     "auto_cues": {
-      "optical_dark": ["laser beam", "optical fibre", "optical fiber", "light propagation", "photodiode", "fibre optic", "fiber optic", "led emission", "ray path"],
-      "arc_dark": ["arc flash", "electric arc", "arc welding", "corona discharge", "plasma"],
-      "space": ["satellite", "spacecraft", "orbit", "outer space", "space station", "solar panel in space", "rocket"],
-      "underwater": ["underwater", "subsea", "submarine cable", "offshore", "ocean", "marine"],
-      "underground": ["underground", "mine", "tunnel", "metro tunnel", "cable trench", "substation basement"],
-      "datacentre": ["data centre", "data center", "server rack", "hyperscale"],
-      "thermal": ["thermal imaging", "thermography", "thermal camera", "hot spot", "heat map"],
-      "infrared_uv": ["infrared", "ultraviolet", "uv light", "ir camera"],
-      "night": ["night time", "night-time", "street light", "streetlight", "headlamp", "night scene"],
-      "industrial": ["factory floor", "steel plant", "foundry", "heavy industry", "production line environment"],
-      "outdoor": ["wind turbine", "transmission tower", "overhead line", "solar farm", "outdoor installation", "lightning"],
-      "dark": ["dark mode", "dark theme", "dark background", "cinematic dark", "low-key", "low key"]
+      "optical_dark": [
+        "laser beam",
+        "optical fibre",
+        "optical fiber",
+        "light propagation",
+        "photodiode",
+        "fibre optic",
+        "fiber optic",
+        "led emission",
+        "ray path"
+      ],
+      "arc_dark": [
+        "arc flash",
+        "electric arc",
+        "arc welding",
+        "corona discharge",
+        "plasma"
+      ],
+      "space": [
+        "satellite",
+        "spacecraft",
+        "orbit",
+        "outer space",
+        "space station",
+        "solar panel in space",
+        "rocket"
+      ],
+      "underwater": [
+        "underwater",
+        "subsea",
+        "submarine cable",
+        "offshore",
+        "ocean",
+        "marine"
+      ],
+      "underground": [
+        "underground",
+        "mine",
+        "tunnel",
+        "metro tunnel",
+        "cable trench",
+        "substation basement"
+      ],
+      "datacentre": [
+        "data centre",
+        "data center",
+        "server rack",
+        "hyperscale"
+      ],
+      "thermal": [
+        "thermal imaging",
+        "thermography",
+        "thermal camera",
+        "hot spot",
+        "heat map"
+      ],
+      "infrared_uv": [
+        "infrared",
+        "ultraviolet",
+        "uv light",
+        "ir camera"
+      ],
+      "night": [
+        "night time",
+        "night-time",
+        "street light",
+        "streetlight",
+        "headlamp",
+        "night scene"
+      ],
+      "industrial": [
+        "factory floor",
+        "steel plant",
+        "foundry",
+        "heavy industry",
+        "production line environment"
+      ],
+      "outdoor": [
+        "wind turbine",
+        "transmission tower",
+        "overhead line",
+        "solar farm",
+        "outdoor installation",
+        "lightning"
+      ],
+      "dark": [
+        "dark mode",
+        "dark theme",
+        "dark background",
+        "cinematic dark",
+        "low-key",
+        "low key"
+      ]
     }
   },
-
   "themes": {
     "light": {
       "label": "Light mode (permanent default)",
@@ -48,216 +127,608 @@
       "grid_line": "#E2E8F0",
       "lighting": "Bright natural daylight / high-key professional studio, soft realistic shadows, clean white and light-grey environment, photorealistic materials, restrained accents. Real components keep their natural colours.",
       "background": "white-to-#F8FAFC gradient cyclorama, matte light floor, no reflective dark floor",
-      "subtitle": {"text": "#0F172A", "box": "#FFFFFF", "box_alpha": 0.82},
+      "subtitle": {
+        "text": "#0F172A",
+        "box": "#FFFFFF",
+        "box_alpha": 0.82
+      },
       "outro_bg": "#FFFFFF",
       "music_mood": "premium electronic documentary, bright and clean",
       "color_science": "natural"
     },
     "dark_cinematic": {
       "label": "Dark mode / cinematic dark (on request or when the subject needs it)",
-      "bg_primary": "#0B1220", "bg_secondary": "#111827", "surface": "#1E293B", "text": "#F8FAFC",
-      "accent_technical": "#60A5FA", "accent_brand": "#34D399", "warn": "#FBBF24", "danger": "#F87171",
+      "bg_primary": "#0B1220",
+      "bg_secondary": "#111827",
+      "surface": "#1E293B",
+      "text": "#F8FAFC",
+      "accent_technical": "#60A5FA",
+      "accent_brand": "#34D399",
+      "warn": "#FBBF24",
+      "danger": "#F87171",
       "grid_line": "#1E293B",
       "lighting": "Low-key cinematic lighting with controlled rim lights; keep component colours physically correct.",
       "background": "deep navy-to-charcoal gradient; matte floor, subtle reflections only",
-      "subtitle": {"text": "#0F172A", "box": "#F8FAFC", "box_alpha": 0.88},
+      "subtitle": {
+        "text": "#0F172A",
+        "box": "#F8FAFC",
+        "box_alpha": 0.88
+      },
       "outro_bg": "#FFFFFF",
       "music_mood": "premium electronic documentary, darker pads",
       "color_science": "natural"
     },
     "night": {
       "label": "Night-time environment",
-      "bg_primary": "#050B18", "bg_secondary": "#0B1426", "surface": "#162036", "text": "#F8FAFC",
-      "accent_technical": "#60A5FA", "accent_brand": "#34D399", "warn": "#FBBF24", "danger": "#F87171", "grid_line": "#162036",
+      "bg_primary": "#050B18",
+      "bg_secondary": "#0B1426",
+      "surface": "#162036",
+      "text": "#F8FAFC",
+      "accent_technical": "#60A5FA",
+      "accent_brand": "#34D399",
+      "warn": "#FBBF24",
+      "danger": "#F87171",
+      "grid_line": "#162036",
       "lighting": "Real night atmosphere: practical lamps, sodium/LED street lighting, moonlight. Keep the natural night atmosphere.",
       "background": "realistic night scene",
-      "subtitle": {"text": "#0F172A", "box": "#F8FAFC", "box_alpha": 0.9},
-      "outro_bg": "#FFFFFF", "music_mood": "calm electronic documentary", "color_science": "natural"
+      "subtitle": {
+        "text": "#0F172A",
+        "box": "#F8FAFC",
+        "box_alpha": 0.9
+      },
+      "outro_bg": "#FFFFFF",
+      "music_mood": "calm electronic documentary",
+      "color_science": "natural"
     },
     "lab_lowlight": {
       "label": "Low-light laboratory",
-      "bg_primary": "#0D1117", "bg_secondary": "#161B22", "surface": "#21262D", "text": "#F8FAFC",
-      "accent_technical": "#60A5FA", "accent_brand": "#34D399", "warn": "#FBBF24", "danger": "#F87171", "grid_line": "#21262D",
+      "bg_primary": "#0D1117",
+      "bg_secondary": "#161B22",
+      "surface": "#21262D",
+      "text": "#F8FAFC",
+      "accent_technical": "#60A5FA",
+      "accent_brand": "#34D399",
+      "warn": "#FBBF24",
+      "danger": "#F87171",
+      "grid_line": "#21262D",
       "lighting": "Dim lab ambience with bench lamps and instrument displays.",
       "background": "realistic laboratory",
-      "subtitle": {"text": "#0F172A", "box": "#F8FAFC", "box_alpha": 0.9},
-      "outro_bg": "#FFFFFF", "music_mood": "minimal electronic documentary", "color_science": "natural"
+      "subtitle": {
+        "text": "#0F172A",
+        "box": "#F8FAFC",
+        "box_alpha": 0.9
+      },
+      "outro_bg": "#FFFFFF",
+      "music_mood": "minimal electronic documentary",
+      "color_science": "natural"
     },
     "industrial": {
       "label": "Industrial factory environment",
-      "bg_primary": "#CBD5E1", "bg_secondary": "#94A3B8", "surface": "#64748B", "text": "#0F172A",
-      "accent_technical": "#2563EB", "accent_brand": "#059669", "warn": "#D97706", "danger": "#DC2626", "grid_line": "#94A3B8",
+      "bg_primary": "#CBD5E1",
+      "bg_secondary": "#94A3B8",
+      "surface": "#64748B",
+      "text": "#0F172A",
+      "accent_technical": "#2563EB",
+      "accent_brand": "#059669",
+      "warn": "#D97706",
+      "danger": "#DC2626",
+      "grid_line": "#94A3B8",
       "lighting": "Overhead industrial lighting, daylight through roof lights, real plant colours (safety yellow, steel, painted housings).",
       "background": "realistic factory / plant interior",
-      "subtitle": {"text": "#0F172A", "box": "#FFFFFF", "box_alpha": 0.88},
-      "outro_bg": "#FFFFFF", "music_mood": "driving but restrained electronic documentary", "color_science": "natural"
+      "subtitle": {
+        "text": "#0F172A",
+        "box": "#FFFFFF",
+        "box_alpha": 0.88
+      },
+      "outro_bg": "#FFFFFF",
+      "music_mood": "driving but restrained electronic documentary",
+      "color_science": "natural"
     },
     "underwater": {
       "label": "Underwater",
-      "bg_primary": "#0C4A6E", "bg_secondary": "#075985", "surface": "#0369A1", "text": "#F8FAFC",
-      "accent_technical": "#7DD3FC", "accent_brand": "#34D399", "warn": "#FBBF24", "danger": "#F87171", "grid_line": "#075985",
+      "bg_primary": "#0C4A6E",
+      "bg_secondary": "#075985",
+      "surface": "#0369A1",
+      "text": "#F8FAFC",
+      "accent_technical": "#7DD3FC",
+      "accent_brand": "#34D399",
+      "warn": "#FBBF24",
+      "danger": "#F87171",
+      "grid_line": "#075985",
       "lighting": "Realistic underwater light: blue-green absorption, caustics, volumetric scatter, depth fog.",
       "background": "realistic underwater scene",
-      "subtitle": {"text": "#0F172A", "box": "#F8FAFC", "box_alpha": 0.9},
-      "outro_bg": "#FFFFFF", "music_mood": "spacious electronic documentary", "color_science": "natural"
+      "subtitle": {
+        "text": "#0F172A",
+        "box": "#F8FAFC",
+        "box_alpha": 0.9
+      },
+      "outro_bg": "#FFFFFF",
+      "music_mood": "spacious electronic documentary",
+      "color_science": "natural"
     },
     "space": {
       "label": "Outer space",
-      "bg_primary": "#000000", "bg_secondary": "#05070D", "surface": "#111827", "text": "#F8FAFC",
-      "accent_technical": "#60A5FA", "accent_brand": "#34D399", "warn": "#FBBF24", "danger": "#F87171", "grid_line": "#111827",
+      "bg_primary": "#000000",
+      "bg_secondary": "#05070D",
+      "surface": "#111827",
+      "text": "#F8FAFC",
+      "accent_technical": "#60A5FA",
+      "accent_brand": "#34D399",
+      "warn": "#FBBF24",
+      "danger": "#F87171",
+      "grid_line": "#111827",
       "lighting": "Hard single-source sunlight, deep shadows, earthshine fill, no atmosphere scattering.",
       "background": "realistic space with accurate lighting",
-      "subtitle": {"text": "#0F172A", "box": "#F8FAFC", "box_alpha": 0.9},
-      "outro_bg": "#FFFFFF", "music_mood": "wide electronic documentary", "color_science": "natural"
+      "subtitle": {
+        "text": "#0F172A",
+        "box": "#F8FAFC",
+        "box_alpha": 0.9
+      },
+      "outro_bg": "#FFFFFF",
+      "music_mood": "wide electronic documentary",
+      "color_science": "natural"
     },
     "underground": {
       "label": "Underground installation",
-      "bg_primary": "#1F2937", "bg_secondary": "#374151", "surface": "#4B5563", "text": "#F8FAFC",
-      "accent_technical": "#60A5FA", "accent_brand": "#34D399", "warn": "#FBBF24", "danger": "#F87171", "grid_line": "#374151",
+      "bg_primary": "#1F2937",
+      "bg_secondary": "#374151",
+      "surface": "#4B5563",
+      "text": "#F8FAFC",
+      "accent_technical": "#60A5FA",
+      "accent_brand": "#34D399",
+      "warn": "#FBBF24",
+      "danger": "#F87171",
+      "grid_line": "#374151",
       "lighting": "Practical work-lights and tunnel luminaires on concrete and rock.",
       "background": "realistic tunnel / underground plant",
-      "subtitle": {"text": "#0F172A", "box": "#F8FAFC", "box_alpha": 0.9},
-      "outro_bg": "#FFFFFF", "music_mood": "tense-free electronic documentary", "color_science": "natural"
+      "subtitle": {
+        "text": "#0F172A",
+        "box": "#F8FAFC",
+        "box_alpha": 0.9
+      },
+      "outro_bg": "#FFFFFF",
+      "music_mood": "tense-free electronic documentary",
+      "color_science": "natural"
     },
     "datacentre": {
       "label": "Realistic data centre",
-      "bg_primary": "#E5E7EB", "bg_secondary": "#CBD5E1", "surface": "#94A3B8", "text": "#0F172A",
-      "accent_technical": "#2563EB", "accent_brand": "#059669", "warn": "#D97706", "danger": "#DC2626", "grid_line": "#CBD5E1",
+      "bg_primary": "#E5E7EB",
+      "bg_secondary": "#CBD5E1",
+      "surface": "#94A3B8",
+      "text": "#0F172A",
+      "accent_technical": "#2563EB",
+      "accent_brand": "#059669",
+      "warn": "#D97706",
+      "danger": "#DC2626",
+      "grid_line": "#CBD5E1",
       "lighting": "Cool white ceiling light, rack LED indicators at their real colours, raised floor.",
       "background": "realistic server hall",
-      "subtitle": {"text": "#0F172A", "box": "#FFFFFF", "box_alpha": 0.88},
-      "outro_bg": "#FFFFFF", "music_mood": "clean electronic documentary", "color_science": "natural"
+      "subtitle": {
+        "text": "#0F172A",
+        "box": "#FFFFFF",
+        "box_alpha": 0.88
+      },
+      "outro_bg": "#FFFFFF",
+      "music_mood": "clean electronic documentary",
+      "color_science": "natural"
     },
     "optical_dark": {
       "label": "Optical / laser demonstration (controlled dark)",
-      "bg_primary": "#05080F", "bg_secondary": "#0B1220", "surface": "#1E293B", "text": "#F8FAFC",
-      "accent_technical": "#60A5FA", "accent_brand": "#34D399", "warn": "#FBBF24", "danger": "#F87171", "grid_line": "#1E293B",
+      "bg_primary": "#05080F",
+      "bg_secondary": "#0B1220",
+      "surface": "#1E293B",
+      "text": "#F8FAFC",
+      "accent_technical": "#60A5FA",
+      "accent_brand": "#34D399",
+      "warn": "#FBBF24",
+      "danger": "#F87171",
+      "grid_line": "#1E293B",
       "lighting": "Controlled dark so beam paths, refraction and scattering are visible; beam colours match the real wavelength.",
       "background": "optical bench in controlled darkness",
-      "subtitle": {"text": "#0F172A", "box": "#F8FAFC", "box_alpha": 0.9},
-      "outro_bg": "#FFFFFF", "music_mood": "precise electronic documentary", "color_science": "wavelength-accurate"
+      "subtitle": {
+        "text": "#0F172A",
+        "box": "#F8FAFC",
+        "box_alpha": 0.9
+      },
+      "outro_bg": "#FFFFFF",
+      "music_mood": "precise electronic documentary",
+      "color_science": "wavelength-accurate"
     },
     "arc_dark": {
       "label": "Electrical arc / high-energy demonstration",
-      "bg_primary": "#0A0F1A", "bg_secondary": "#111827", "surface": "#1F2937", "text": "#F8FAFC",
-      "accent_technical": "#60A5FA", "accent_brand": "#34D399", "warn": "#FBBF24", "danger": "#F87171", "grid_line": "#1F2937",
+      "bg_primary": "#0A0F1A",
+      "bg_secondary": "#111827",
+      "surface": "#1F2937",
+      "text": "#F8FAFC",
+      "accent_technical": "#60A5FA",
+      "accent_brand": "#34D399",
+      "warn": "#FBBF24",
+      "danger": "#F87171",
+      "grid_line": "#1F2937",
       "lighting": "Darker environment so the arc is visible; physically plausible arc brightness and plasma colour, no cartoon sparks.",
       "background": "enclosure / test bay in dim light",
-      "subtitle": {"text": "#0F172A", "box": "#F8FAFC", "box_alpha": 0.9},
-      "outro_bg": "#FFFFFF", "music_mood": "serious electronic documentary", "color_science": "natural"
+      "subtitle": {
+        "text": "#0F172A",
+        "box": "#F8FAFC",
+        "box_alpha": 0.9
+      },
+      "outro_bg": "#FFFFFF",
+      "music_mood": "serious electronic documentary",
+      "color_science": "natural"
     },
     "thermal": {
       "label": "Thermal imaging",
-      "bg_primary": "#120A2A", "bg_secondary": "#1B1040", "surface": "#2A1A5E", "text": "#F8FAFC",
-      "accent_technical": "#60A5FA", "accent_brand": "#34D399", "warn": "#FBBF24", "danger": "#F87171", "grid_line": "#2A1A5E",
+      "bg_primary": "#120A2A",
+      "bg_secondary": "#1B1040",
+      "surface": "#2A1A5E",
+      "text": "#F8FAFC",
+      "accent_technical": "#60A5FA",
+      "accent_brand": "#34D399",
+      "warn": "#FBBF24",
+      "danger": "#F87171",
+      "grid_line": "#2A1A5E",
       "lighting": "Thermal camera view with an appropriate colour map (ironbow/rainbow) and a temperature scale; label values only when real.",
       "background": "false-colour thermal scene",
-      "subtitle": {"text": "#0F172A", "box": "#F8FAFC", "box_alpha": 0.9},
-      "outro_bg": "#FFFFFF", "music_mood": "minimal electronic documentary", "color_science": "thermal-colormap"
+      "subtitle": {
+        "text": "#0F172A",
+        "box": "#F8FAFC",
+        "box_alpha": 0.9
+      },
+      "outro_bg": "#FFFFFF",
+      "music_mood": "minimal electronic documentary",
+      "color_science": "thermal-colormap"
     },
     "infrared_uv": {
       "label": "Infrared / ultraviolet visualization",
-      "bg_primary": "#0B0B16", "bg_secondary": "#14142A", "surface": "#232344", "text": "#F8FAFC",
-      "accent_technical": "#60A5FA", "accent_brand": "#34D399", "warn": "#FBBF24", "danger": "#F87171", "grid_line": "#232344",
+      "bg_primary": "#0B0B16",
+      "bg_secondary": "#14142A",
+      "surface": "#232344",
+      "text": "#F8FAFC",
+      "accent_technical": "#60A5FA",
+      "accent_brand": "#34D399",
+      "warn": "#FBBF24",
+      "danger": "#F87171",
+      "grid_line": "#232344",
       "lighting": "Clearly marked false-colour representation of non-visible bands.",
       "background": "false-colour scientific view",
-      "subtitle": {"text": "#0F172A", "box": "#F8FAFC", "box_alpha": 0.9},
-      "outro_bg": "#FFFFFF", "music_mood": "precise electronic documentary", "color_science": "false-colour-labelled"
+      "subtitle": {
+        "text": "#0F172A",
+        "box": "#F8FAFC",
+        "box_alpha": 0.9
+      },
+      "outro_bg": "#FFFFFF",
+      "music_mood": "precise electronic documentary",
+      "color_science": "false-colour-labelled"
     },
     "outdoor": {
       "label": "Natural outdoor environment",
-      "bg_primary": "#BAE6FD", "bg_secondary": "#E0F2FE", "surface": "#94A3B8", "text": "#0F172A",
-      "accent_technical": "#2563EB", "accent_brand": "#059669", "warn": "#D97706", "danger": "#DC2626", "grid_line": "#E0F2FE",
+      "bg_primary": "#BAE6FD",
+      "bg_secondary": "#E0F2FE",
+      "surface": "#94A3B8",
+      "text": "#0F172A",
+      "accent_technical": "#2563EB",
+      "accent_brand": "#059669",
+      "warn": "#D97706",
+      "danger": "#DC2626",
+      "grid_line": "#E0F2FE",
       "lighting": "Real sky, sun position and weather; physically based outdoor lighting.",
       "background": "realistic outdoor location",
-      "subtitle": {"text": "#0F172A", "box": "#FFFFFF", "box_alpha": 0.88},
-      "outro_bg": "#FFFFFF", "music_mood": "open electronic documentary", "color_science": "natural"
+      "subtitle": {
+        "text": "#0F172A",
+        "box": "#FFFFFF",
+        "box_alpha": 0.88
+      },
+      "outro_bg": "#FFFFFF",
+      "music_mood": "open electronic documentary",
+      "color_science": "natural"
     }
   },
-
   "typography": {
-    "english_title":    {"family": "Inter", "weight": "Bold",     "size_px": 84},
-    "english_label":    {"family": "Inter", "weight": "SemiBold", "size_px": 40, "alt_weight": "Medium"},
-    "english_subtitle": {"family": "Inter", "weight": "Medium",   "size_px": 46},
-    "tamil":            {"family": "Noto Sans Tamil", "weight": "Bold", "title_px": 150, "body_px": 52},
+    "english_title": {
+      "family": "Inter",
+      "weight": "Bold",
+      "size_px": 84
+    },
+    "english_label": {
+      "family": "Inter",
+      "weight": "SemiBold",
+      "size_px": 40,
+      "alt_weight": "Medium"
+    },
+    "english_subtitle": {
+      "family": "Inter",
+      "weight": "Medium",
+      "size_px": 46
+    },
+    "tamil": {
+      "family": "Noto Sans Tamil",
+      "weight": "Bold",
+      "title_px": 150,
+      "body_px": 52
+    },
     "fallbacks": {
-      "english": ["Inter", "Inter Display", "Roboto", "Open Sans", "Noto Sans", "DejaVu Sans"],
-      "tamil": ["Noto Sans Tamil", "Noto Serif Tamil", "Lohit Tamil", "Nirmala UI", "Latha", "Tamil MN"]
+      "english": [
+        "Inter",
+        "Inter Display",
+        "Roboto",
+        "Open Sans",
+        "Noto Sans",
+        "DejaVu Sans"
+      ],
+      "tamil": [
+        "Noto Sans Tamil",
+        "Noto Serif Tamil",
+        "Lohit Tamil",
+        "Nirmala UI",
+        "Latha",
+        "Tamil MN"
+      ]
     },
     "rule": "Font-based rendering only (Pillow+raqm / libass / browser). Never AI-generated lettering. Fonts are not bundled; install Inter and Noto Sans Tamil (both SIL OFL) locally. A fallback must support the script and keep the hierarchy."
   },
-
   "layout": {
-    "canvas": {"width": 1080, "height": 1920, "fps": 30},
-    "safe_area_px": {"left": 65, "right": 65, "top": 270, "bottom": 400},
-    "safe_note": "Instagram Reels UI covers the top ~14% and bottom ~20%; keep titles, labels and subtitles inside the safe box.",
-    "title_zone_y": [270, 560],
-    "technical_zone_y": [560, 1180],
-    "subtitle_zone_y": [1180, 1480],
-    "subtitle": {"max_lines": 2, "max_chars_per_line": 30, "margin_h_px": 90, "box_padding_px": 22, "box_radius_px": 22, "bottom_edge_y": 1480, "animation": "quick fade 0.12 s, no motion"},
-    "labels": {"pill_radius": "full", "leader_line_px": 3, "dot_px": 12, "text": "Inter SemiBold 40", "max_words": 4, "arrow_style": "subtle thin directional"},
-    "content_rules": ["no overcrowding", "max two text blocks on screen besides subtitles", "no decorative clutter", "no distracting text animation"]
+    "canvas": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "safe_area_px": {
+      "left": 65,
+      "right": 65,
+      "top": 270,
+      "bottom": 400
+    },
+    "safe_note": "Titles and labels retain Instagram safe area. User-approved subtitle exception: bottom band y=1720–1840, x=90–990; Instagram UI may obscure it.",
+    "title_zone_y": [
+      270,
+      560
+    ],
+    "technical_zone_y": [
+      560,
+      1180
+    ],
+    "subtitle_zone_y": [
+      1720,
+      1840
+    ],
+    "subtitle": {
+      "max_lines": 2,
+      "max_chars_per_line": 30,
+      "margin_h_px": 90,
+      "box_padding_px": 8,
+      "box_radius_px": 22,
+      "bottom_edge_y": 1840,
+      "animation": "no fade or motion"
+    },
+    "labels": {
+      "pill_radius": "full",
+      "leader_line_px": 3,
+      "dot_px": 12,
+      "text": "Inter SemiBold 40",
+      "max_words": 4,
+      "arrow_style": "subtle thin directional"
+    },
+    "content_rules": [
+      "no overcrowding",
+      "max two text blocks on screen besides subtitles",
+      "no decorative clutter",
+      "no distracting text animation"
+    ]
   },
-
   "story_pattern": {
-    "total_max_s": 50.0,
+    "total_max_s": 50,
     "segments": [
-      {"id": "hook",        "start": 0,  "end": 5,  "goal": "Curiosity hook"},
-      {"id": "reveal",      "start": 5,  "end": 10, "goal": "Technology reveal"},
-      {"id": "construction","start": 10, "end": 18, "goal": "Internal construction (exploded/cutaway/cross-section) - use another explanation if not relevant"},
-      {"id": "principle",   "start": 18, "end": 34, "goal": "Working principle"},
-      {"id": "applications","start": 34, "end": 43, "goal": "Real-world applications"},
-      {"id": "takeaway",    "start": 43, "end": 48, "goal": "Final engineering takeaway"},
-      {"id": "outro",       "start": 48, "end": 50, "goal": "CircuitScope signature outro"}
+      {
+        "id": "hook",
+        "start": 0,
+        "end": 5,
+        "goal": "Curiosity hook"
+      },
+      {
+        "id": "reveal",
+        "start": 5,
+        "end": 10,
+        "goal": "Technology reveal"
+      },
+      {
+        "id": "construction",
+        "start": 10,
+        "end": 18,
+        "goal": "Internal construction (exploded/cutaway/cross-section) - use another explanation if not relevant"
+      },
+      {
+        "id": "principle",
+        "start": 18,
+        "end": 34,
+        "goal": "Working principle"
+      },
+      {
+        "id": "applications",
+        "start": 34,
+        "end": 43,
+        "goal": "Real-world applications"
+      },
+      {
+        "id": "takeaway",
+        "start": 43,
+        "end": 48,
+        "goal": "Final engineering takeaway"
+      },
+      {
+        "id": "outro",
+        "start": 48,
+        "end": 50,
+        "goal": "CircuitScope signature outro"
+      }
     ],
     "note": "Guidelines, not rigid. Scale scene boundaries to the real narration length and the topic; keep the sequence recognisable."
   },
-
   "animation": {
-    "language": ["cinematic product reveal", "smooth camera orbit", "macro photography", "microscopic zoom transition", "accurate exploded view", "cross-section", "transparent cutaway", "technical component labels", "subtle directional arrows", "accurate signal animation", "magnetic field visualization", "mechanical movement", "optical ray paths", "thermal visualization", "realistic industrial application"],
-    "timings_s": {"label_in": 0.28, "label_stagger": 0.45, "title_in": 0.3, "title_hold": 1.2, "subtitle_fade": 0.12, "exploded_view": 1.6, "zoom_to_micro": 1.2, "cutaway_reveal": 1.4},
-    "camera": {"orbit_max_deg_per_s": 14, "ease": "ease-in-out (smoothstep)", "dolly_max_pct_per_s": 6, "lens_mm": 60, "handheld_shake": "none by default", "focus": "shallow depth only for macro shots"},
-    "transitions": {"default": {"type": "fade", "duration_s": 0.4}, "to_construction": {"type": "cutaway-reveal", "duration_s": 0.8}, "scale_jump": {"type": "zoom-through", "duration_s": 0.8}, "scene_change": {"type": "soft-push", "duration_s": 0.35}, "to_outro": {"type": "fade", "duration_s": 0.4, "note": "approved outro.py dissolve"}},
-    "accuracy_rules": ["no fictional components", "no incorrect circuit connections", "no impossible mechanical movement", "no unrealistic sparks", "no misleading scientific visualisation", "no cartoon style unless requested or needed for a simplified educational view", "technical accuracy over decorative effects"]
+    "language": [
+      "cinematic product reveal",
+      "smooth camera orbit",
+      "macro photography",
+      "microscopic zoom transition",
+      "accurate exploded view",
+      "cross-section",
+      "transparent cutaway",
+      "technical component labels",
+      "subtle directional arrows",
+      "accurate signal animation",
+      "magnetic field visualization",
+      "mechanical movement",
+      "optical ray paths",
+      "thermal visualization",
+      "realistic industrial application"
+    ],
+    "timings_s": {
+      "label_in": 0.28,
+      "label_stagger": 0.45,
+      "title_in": 0.3,
+      "title_hold": 1.2,
+      "subtitle_fade": 0.12,
+      "exploded_view": 1.6,
+      "zoom_to_micro": 1.2,
+      "cutaway_reveal": 1.4
+    },
+    "camera": {
+      "orbit_max_deg_per_s": 14,
+      "ease": "ease-in-out (smoothstep)",
+      "dolly_max_pct_per_s": 6,
+      "lens_mm": 60,
+      "handheld_shake": "none by default",
+      "focus": "shallow depth only for macro shots"
+    },
+    "transitions": {
+      "default": {
+        "type": "fade",
+        "duration_s": 0.4
+      },
+      "to_construction": {
+        "type": "cutaway-reveal",
+        "duration_s": 0.8
+      },
+      "scale_jump": {
+        "type": "zoom-through",
+        "duration_s": 0.8
+      },
+      "scene_change": {
+        "type": "soft-push",
+        "duration_s": 0.35
+      },
+      "to_outro": {
+        "type": "fade",
+        "duration_s": 0.4,
+        "note": "approved outro.py dissolve"
+      }
+    },
+    "accuracy_rules": [
+      "no fictional components",
+      "no incorrect circuit connections",
+      "no impossible mechanical movement",
+      "no unrealistic sparks",
+      "no misleading scientific visualisation",
+      "no cartoon style unless requested or needed for a simplified educational view",
+      "technical accuracy over decorative effects"
+    ]
   },
-
   "audio": {
     "narration": "externally supplied MP3/WAV, master timeline, never synthesised, cloned, regenerated, sped up or trimmed",
     "sample_rate_hz": 48000,
-    "codec": "aac", "bitrate_kbps": 192,
-    "music": {"level_under_voice_db": -22, "duck_db_while_speaking": -10, "fade_in_s": 0.8, "fade_out_s": 1.2, "source": "original/licensed only; scripts/ or circuitscope-video-studio/scripts/music.py makes original beds"},
-    "sfx": {"peak_dbfs": -16, "duck_db_while_speaking": 9, "min_narration_to_sfx_db": 16, "max_cues_per_minute": 35, "skip_last_s": 1.2, "tool": "scripts/sfx_mix.py"},
-    "master": {"true_peak_max_dbtp": -1.0, "no_clipping": true, "loudness_note": "measure with ebur128; do not invent a LUFS value"},
+    "codec": "aac",
+    "bitrate_kbps": 192,
+    "music": {
+      "level_under_voice_db": -22,
+      "duck_db_while_speaking": -10,
+      "fade_in_s": 0.8,
+      "fade_out_s": 1.2,
+      "source": "original/licensed only; scripts/ or circuitscope-video-studio/scripts/music.py makes original beds"
+    },
+    "sfx": {
+      "peak_dbfs": -16,
+      "duck_db_while_speaking": 9,
+      "min_narration_to_sfx_db": 16,
+      "max_cues_per_minute": 35,
+      "skip_last_s": 1.2,
+      "tool": "scripts/sfx_mix.py"
+    },
+    "master": {
+      "true_peak_max_dbtp": -1,
+      "no_clipping": true,
+      "loudness_note": "measure with ebur128; do not invent a LUFS value"
+    },
     "non_destructive_note": "Only gain/level and ducking of music and SFX. Narration is never filtered, retimed or re-voiced; at most a plain linear gain change is allowed."
   },
-
   "cover": {
-    "width": 1080, "height": 1920, "format": "PNG", "bilingual": true,
-    "safe_box_px": {"x0": 80, "y0": 285, "x1": 1000, "y1": 1635, "note": "4:5 central crop used by the profile grid; headline and logo must sit inside"},
-    "grid_square_px": {"y0": 420, "y1": 1500, "note": "1:1 grid thumbnails: keep the Tamil headline inside this band"},
+    "width": 1080,
+    "height": 1920,
+    "format": "PNG",
+    "bilingual": true,
+    "safe_box_px": {
+      "x0": 80,
+      "y0": 285,
+      "x1": 1000,
+      "y1": 1635,
+      "note": "4:5 central crop used by the profile grid; headline and logo must sit inside"
+    },
+    "grid_square_px": {
+      "y0": 420,
+      "y1": 1500,
+      "note": "1:1 grid thumbnails: keep the Tamil headline inside this band"
+    },
     "layout": {
-      "hero_y": [300, 1050],
-      "tamil_headline_y": [1080, 1380],
-      "english_title_y": [1400, 1500],
+      "hero_y": [
+        300,
+        1050
+      ],
+      "tamil_headline_y": [
+        1080,
+        1380
+      ],
+      "english_title_y": [
+        1400,
+        1500
+      ],
       "accent_bar_y": 1530,
       "logo_corner": "top-left inside safe box, height 120 px"
     },
-    "tamil_headline": {"max_lines": 2, "max_chars_per_line": 18, "tone": "short, meaningful, curiosity-driven, correct Tamil"},
-    "naming": {"video": "CircuitScope_{Topic}.mp4", "cover": "CircuitScope_{Topic}_Cover.png"}
+    "tamil_headline": {
+      "max_lines": 2,
+      "max_chars_per_line": 18,
+      "tone": "short, meaningful, curiosity-driven, correct Tamil"
+    },
+    "naming": {
+      "video": "CircuitScope_{Topic}.mp4",
+      "cover": "CircuitScope_{Topic}_Cover.png"
+    }
   },
-
   "outro": {
     "script": "sources/circuitscope-outro/outro.py",
-    "logo_clip_s": 1.6, "overlap_s": 0.4, "net_added_s": 1.2,
+    "logo_clip_s": 1.6,
+    "overlap_s": 0.4,
+    "net_added_s": 1.2,
     "background": "#FFFFFF",
     "alternate_backgrounds": "Allowed only on request or to match the atmosphere (lead-in tint), provided the official logo stays fully visible and the animation/sting are unchanged. The shipped logo.png is an RGB raster with a white field, so the default and safest outro is white.",
     "signature_sound": "keep"
   },
-
   "export": {
-    "container": "mp4", "video_codec": "h264", "pix_fmt": "yuv420p", "width": 1080, "height": 1920, "fps": 30,
-    "audio_codec": "aac", "audio_sample_rate_hz": 48000, "max_duration_s": 50.0,
-    "x264": {"crf": 18, "preset": "medium", "movflags": "+faststart"},
-    "deliverables_only": ["CircuitScope_{Topic}.mp4", "CircuitScope_{Topic}_Cover.png"]
+    "container": "mp4",
+    "video_codec": "h264",
+    "pix_fmt": "yuv420p",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "audio_codec": "aac",
+    "audio_sample_rate_hz": 48000,
+    "max_duration_s": 50,
+    "x264": {
+      "crf": 18,
+      "preset": "medium",
+      "movflags": "+faststart"
+    },
+    "deliverables_only": [
+      "CircuitScope_{Topic}.mp4",
+      "CircuitScope_{Topic}_Cover.png"
+    ]
   }
 }

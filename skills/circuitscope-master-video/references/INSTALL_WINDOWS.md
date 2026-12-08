@@ -4,7 +4,7 @@
 
 1. Extract the **one unified skill** folder `circuitscope-master-video` into `%USERPROFILE%\.claude\skills\circuitscope-master-video\` (keep `SKILL.md` directly inside that folder).
 2. In PowerShell open that folder, or a new project, and start Claude Code. Ask: `Use the circuitscope-master-video skill to make a realistic 3D Reel about how an induction motor works. Use Tamil voice and English subtitles.`
-3. Install **only what your chosen rendering lane needs**. Common tools: Python 3.10+, FFmpeg and ffprobe. Blender (for 3D); Node.js 22+ and Remotion/HyperFrames CLI (for HTML/timeline motion); Chrome/Chromium (for frame capture); locally usable voices or your authorized TTS provider. Each underlying source includes its specific setup instructions.
+3. Install **only what your chosen rendering lane needs**. Common tools: Python 3.10+, FFmpeg and ffprobe. Blender (for 3D); Node.js 22+ and Remotion/HyperFrames CLI (for HTML/timeline motion); Chrome/Chromium (for frame capture); externally supplied narration (never provision a TTS voice for this workflow). Each underlying source includes its specific setup instructions.
 4. From the skill folder, run `python scripts/doctor.py` to see available dependencies. For a first video run `python scripts/new_project.py ./projects/motor-explainer --topic "Motor to Generator"` to generate a clean project scaffold; work with a selected specialist source and render its clips into the project folder.
 5. Before any package install, external download or API use, approve it explicitly. No skill provides free unlimited TTS or paid image/video services automatically.
 

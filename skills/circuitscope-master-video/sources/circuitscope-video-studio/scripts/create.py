@@ -122,6 +122,8 @@ def main():
             problems.extend(make_subtitles.check_script_words(a.script.read_text(encoding='utf-8'),cues))
         elif a.narration:
             print('REVIEW PENDING: no approved English translation supplied via --script',file=sys.stderr)
+        if not problems:
+            problems.extend(make_subtitles.verify_rendered_bounds(ass,font,design))
         if problems:sys.exit('SUBTITLE PROBLEMS: '+'; '.join(problems))
         ass_path=ws/'subs.ass';ass_path.write_text(ass,encoding='utf-8')
         # ---- visuals

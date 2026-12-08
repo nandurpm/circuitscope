@@ -7,7 +7,7 @@ cues.json: [{"start": 0.6, "end": 3.9, "text": "A motor converts electrical ener
   * start/end are seconds on the FINAL video timeline and must come from the REAL supplied narration (not estimates).
   * text comes from the user's English translation (reference); verify technical terms before burning.
 Standard (design/circuitscope_design.json): Inter Medium 46 px, dark-navy text on a subtle light box (adapted per theme for contrast),
-max 2 lines, centred, bottom edge at y=1480 (inside the Reels safe area), up to 0.12 s early with no fade-in.
+max 2 lines, centred, bottom edge at y=1840 (user-approved bottom band), up to 0.12 s early with no fade-in.
 """
 import argparse, difflib, json, math, shutil, subprocess, sys, tempfile, unicodedata
 from pathlib import Path
@@ -182,7 +182,7 @@ def build_ass(cues, theme, design, auto_split=False, *, duration_s=None):
         final.append((c["start"], c["end"], lines))
     for a, b, lines in final:
         if len(lines) > 2 or any(font.getlength(line) > max_w for line in lines):
-            problems.append(f"cue at {a:.2f}s does not fit the two-line subtitle safe area")
+            problems.append(f"cue at {a:.2f}s does not fit the two-line subtitle bottom band")
         if len(lines) == 2 and (b - a) < 1.0:
             problems.append(f"cue at {a:.2f}s is only {b - a:.2f}s long - too fast to read")
     out_words = _norm_words(" ".join(" ".join(l) for _, _, l in final))

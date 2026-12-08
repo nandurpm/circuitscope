@@ -19,7 +19,7 @@ def cs_style(th):
     st=cs_design.load_design()['layout']['subtitle'];ty=cs_design.load_design()['typography']['english_subtitle']
     box=cs_design.rgb_to_ass(th['subtitle']['box'],1-th['subtitle']['box_alpha'])
     return (f"FontName={ty['family']} {ty['weight']},FontSize={ty['size_px']},PrimaryColour={cs_design.rgb_to_ass(th['subtitle']['text'])},"
-            f"OutlineColour={box},BackColour={box},BorderStyle=3,Outline={st['box_padding_px']},Shadow=0,Alignment=2,MarginL={st['margin_h_px']},MarginR={st['margin_h_px']},MarginV={1920-st['bottom_edge_y']}")
+            f"OutlineColour={box},BackColour={box},BorderStyle=3,Outline={st['box_padding_px']},Shadow=0,Alignment=2,MarginL={st['margin_h_px']+st['box_padding_px']},MarginR={st['margin_h_px']+st['box_padding_px']},MarginV={1920-st['bottom_edge_y']+st['box_padding_px']+2}")
 
 def main():
     ap=argparse.ArgumentParser(description='Edit and export a 1080x1920 CircuitScope reel')
@@ -39,6 +39,7 @@ def main():
     if not shutil.which('ffmpeg') or not shutil.which('ffprobe'): ap.error('FFmpeg and ffprobe are required')
     for f in [a.input,a.captions,a.music,a.logo]:
         if f and not f.is_file(): ap.error(f'File not found: {f}')
+    if a.output.exists(): ap.error('Output exists; choose a new path')
     if a.start<0 or (a.duration is not None and a.duration<=0):ap.error('Invalid trim range')
     if not 0<=a.music_volume<=1:ap.error('--music-volume must be 0..1')
     info=probe(a.input)
@@ -77,7 +78,7 @@ def main():
     run(cmd)
     out=probe(a.output)
     v=next(s for s in out['streams'] if s['codec_type']=='video')
-    result={'output':str(a.output),'width':v['width'],'height':v['height'],'duration_seconds':float(out['format']['duration']),'has_audio':any(s['codec_type']=='audio' for s in out['streams']),'size_mb':round(a.output.stat().st_size/1048576,2),'captions_supplied':bool(a.captions),'logo_supplied':bool(a.logo)}
+    result={'status':'review-ready; must pass central narration/subtitle/outro/cover QA before delivery','output':str(a.output),'width':v['width'],'height':v['height'],'duration_seconds':float(out['format']['duration']),'has_audio':any(s['codec_type']=='audio' for s in out['streams']),'size_mb':round(a.output.stat().st_size/1048576,2),'captions_supplied':bool(a.captions),'logo_supplied':bool(a.logo)}
     print(json.dumps(result,indent=2))
     if (v['width'],v['height'])!=(1080,1920):sys.exit('ERROR: incorrect export dimensions')
 if __name__=='__main__':main()

@@ -44,7 +44,7 @@ python scripts/package_skill.py --private-use --source circuitscope-video-studio
 ```
 
 - The default export has no specialist sources, logo, or renderer binaries. It is a small reference and tooling package, not a certified redistributable or complete rendering install.
-- Repeat `--source <slug>` for only the components required by the chosen lane. For a final branded render, include the authorized local outro source (and logo) if the selected lane uses it. Extra modules are not added automatically.
+- Repeat `--source <slug>` for only the components required by the chosen lane. For a final branded render, include the authorized local outro source (and logo) if the selected lane uses it. Extra modules are not added automatically. Private-use exports also include the locally available assets directory, including the bundled BGM; this is not redistribution clearance.
 - Each ZIP preserves the existing `sources/<slug>/` paths. Extract a selected ZIP into an empty directory, then run `python scripts/validate_package.py` from its skill root. It checks whether the contents match the selection; renderer readiness is a separate check in [the router](ROUTER.md).
 - The export command does not download, expand, execute, install, or publish any renderer. Font binaries are not distributed. See [rights and redistribution](THIRD_PARTY_NOTICES.md).
 - To avoid fetching unused archives when starting from Git, privately clone with `git clone --filter=blob:none --no-checkout <authorized-repo-url>`. Use non-cone sparse checkout patterns for the core files and directories and only the desired `/skills/circuitscope-master-video/sources/<slug>/` directories before checkout. A regular full clone or GitHub ZIP still includes the existing repository content.

@@ -1,4 +1,5 @@
 import { searchCircuitScope, isCircuitScopeUrl, SEARCH_INDEX_PATH } from '/assets/ask-search.mjs';
+import { answerFormat, checkArtifact } from '/assets/ask-format.mjs';
 
 const MAX_QUESTION = 400;
 const MAX_RESULTS = 6;
@@ -10,6 +11,8 @@ const examples = document.querySelector('#ask-examples');
 const output = document.querySelector('#ask-output');
 const answerStatus = document.querySelector('#ask-answer-status');
 const answerText = document.querySelector('#ask-answer');
+const artifactHost = document.querySelector('#ask-artifact');
+const formatField = document.querySelector('#ask-format');
 const answerMode = document.querySelector('#ask-mode');
 const resultStatus = document.querySelector('#ask-results-status');
 const resultsList = document.querySelector('#ask-results');
@@ -35,7 +38,7 @@ function fetchIndex() {
   return indexPromise;
 }
 
-async function fetchAnswer(question, controller) {
+async function fetchAnswer(question, format, controller) {
   const timeout = setTimeout(() => controller.abort(), ANSWER_TIMEOUT_MS);
   try {
     const response = await fetch('/api/ask', {
@@ -43,7 +46,7 @@ async function fetchAnswer(question, controller) {
       mode: 'same-origin',
       credentials: 'omit',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, format }),
       signal: controller.signal,
     });
     if (!response.ok) return null;
@@ -100,16 +103,82 @@ async function runLocalSearch(number, question) {
     const index = await fetchIndex();
     const lang = /[\u0B80-\u0BFF]/u.test(question) ? 'ta' : 'en';
     const rows = searchCircuitScope(index, question, { limit: MAX_RESULTS, lang });
-    if (number !== requestNumber) return new Set();
+    if (number !== requestNumber) return { urls: new Set(), rows: [] };
     const urls = renderLinks(rows);
     resultStatus.textContent = urls.size
       ? `${urls.size} matching CircuitScope ${urls.size === 1 ? 'page' : 'pages'}.`
       : 'No matching pages. Try a part name, acronym, or shorter question.';
-    return urls;
+    return { urls, rows };
   } catch {
     if (number === requestNumber) resultStatus.textContent = 'Site search couldn’t load. Try again or browse the guides below.';
-    return new Set();
+    return { urls: new Set(), rows: [] };
   }
+}
+
+function revealAnswer(text, number) {
+  const words = text.match(/\S+\s*/gu) || [text];
+  answerText.hidden = false;
+  if (words.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    answerText.textContent = text;
+    return;
+  }
+  const start = performance.now();
+  const duration = Math.min(600, words.length * 23);
+  answerText.setAttribute('aria-hidden', 'true');
+  function tick(now) {
+    if (number !== requestNumber) return;
+    const end = Math.min(words.length, 1 + Math.floor((now - start) * words.length / duration));
+    answerText.textContent = words.slice(0, end).join('');
+    if (end < words.length) requestAnimationFrame(tick);
+    else answerText.removeAttribute('aria-hidden');
+  }
+  requestAnimationFrame(tick);
+}
+
+function renderArtifact(artifact) {
+  const make = (tag, value) => {
+    const el = document.createElement(tag);
+    if (typeof value === 'string') el.textContent = value;
+    el.dir = 'auto';
+    return el;
+  };
+  if (artifact.kind === 'table') {
+    const table = make('table');
+    table.append(make('caption', artifact.caption || 'Comparison table'));
+    const header = make('tr');
+    for (const label of artifact.columns) {
+      const col = make('th', label);
+      col.scope = 'col';
+      header.append(col);
+    }
+    const thead = make('thead');
+    thead.append(header);
+    table.append(thead);
+    const body = make('tbody');
+    for (const values of artifact.rows) {
+      const row = make('tr');
+      for (const value of values) row.append(make('td', value));
+      body.append(row);
+    }
+    table.append(body);
+    artifactHost.append(table);
+    artifactHost.tabIndex = 0;
+    artifactHost.setAttribute('aria-label', 'Scrollable table');
+    artifactHost.setAttribute('role', 'region');
+  } else {
+    const list = make('ol');
+    list.className = 'ask-flow';
+    list.setAttribute('aria-label', 'Flowchart steps');
+    for (const step of artifact.steps) list.append(make('li', step));
+    artifactHost.append(list);
+  }
+  artifactHost.hidden = false;
+}
+
+function showSearchTable(rows) {
+  if (!rows.length) return;
+  renderArtifact({ kind: 'table', caption: 'From the site index (not AI)', columns: ['CircuitScope page', 'Published excerpt'],
+    rows: rows.slice(0, 3).map(row => [row.title, row.excerpt || row.label || 'Open the related guide.']) });
 }
 
 form.addEventListener('submit', async event => {
@@ -122,11 +191,18 @@ form.addEventListener('submit', async event => {
   }
   const searchOnly = event.submitter?.value === 'search';
   const number = ++requestNumber;
+  const format = answerFormat(question, formatField.value);
   currentController?.abort();
   currentController = new AbortController();
   output.hidden = false;
   answerText.hidden = true;
   answerText.textContent = '';
+  answerText.removeAttribute('aria-hidden');
+  artifactHost.hidden = true;
+  artifactHost.replaceChildren();
+  artifactHost.removeAttribute('tabindex');
+  artifactHost.removeAttribute('aria-label');
+  artifactHost.removeAttribute('role');
   resultsList.replaceChildren();
   resultStatus.textContent = 'Searching published CircuitScope pages…';
   setAnswerMode(
@@ -135,9 +211,13 @@ form.addEventListener('submit', async event => {
   );
 
   const localRun = runLocalSearch(number, question);
-  if (searchOnly) return;
-  const answerRun = fetchAnswer(question, currentController);
-  const [knownUrls, response] = await Promise.all([localRun, answerRun]);
+  if (searchOnly) {
+    const { rows } = await localRun;
+    if (number === requestNumber && format === 'table') showSearchTable(rows);
+    return;
+  }
+  const answerRun = fetchAnswer(question, format, currentController);
+  const [{ urls: knownUrls, rows }, response] = await Promise.all([localRun, answerRun]);
   if (number !== requestNumber) return;
   const citedUrls = Array.isArray(response?.results)
     ? response.results.filter(row => knownUrls.has(row?.url))
@@ -145,10 +225,14 @@ form.addEventListener('submit', async event => {
   if (response?.mode === 'ai' && typeof response.answer === 'string' &&
       response.answer.trim() && citedUrls.length > 0) {
     setAnswerMode('AI answer', 'AI-assisted summary of the related CircuitScope sources. Verify important details against the guides.');
-    answerText.textContent = response.answer.trim().slice(0, 3000);
-    answerText.hidden = false;
+    const artifact = checkArtifact(response.artifact);
+    if (artifact) renderArtifact(artifact);
+    else revealAnswer(response.answer.trim().slice(0, 900), number);
   } else {
-    setAnswerMode('Search only', 'No AI answer is available for this question.');
+    setAnswerMode('Search only', format === 'flowchart'
+      ? 'No verified AI flowchart is available. Try a narrower question or open a related guide.'
+      : 'No AI answer is available for this question.');
+    if (format === 'table') showSearchTable(rows);
   }
 });
 

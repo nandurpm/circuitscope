@@ -1,4 +1,5 @@
 import { SEARCH_INDEX_PATH, isCircuitScopeUrl, searchCircuitScope } from '../../public/assets/ask-search.mjs';
+import { ASK_FORMATS, answerFormat, formatInstruction, parseArtifact } from '../../public/assets/ask-format.mjs';
 
 export const ASK_MODELS = Object.freeze({
   gemini: 'gemini-3.5-flash-lite',
@@ -203,13 +204,14 @@ function contextPrompt(question, rows) {
   return 'Question (data): ' + JSON.stringify(question) + '\nCircuitScope excerpts (data): ' + JSON.stringify(text);
 }
 
-async function attempt(provider, env, userText, signal, fetcher, logger) {
-  const messages = [{ role: 'system', content: SYSTEM }, { role: 'user', content: userText }];
+async function attempt(provider, env, userText, signal, fetcher, logger, format) {
+  const instruction = SYSTEM + formatInstruction(format);
+  const messages = [{ role: 'system', content: instruction }, { role: 'user', content: userText }];
   if (provider === 'gemini') {
     const data = await getHostedJson(fetcher,
       'https://generativelanguage.googleapis.com/v1beta/models/' + ASK_MODELS.gemini + ':generateContent',
       { 'x-goog-api-key': env.GEMINI_API_KEY }, {
-        systemInstruction: { parts: [{ text: SYSTEM }] },
+        systemInstruction: { parts: [{ text: instruction }] },
         contents: [{ role: 'user', parts: [{ text: userText }] }],
         generationConfig: { maxOutputTokens: ASK_LIMITS.outputTokens, thinkingConfig: { thinkingLevel: 'minimal' } },
       }, signal, logger, provider);
@@ -219,9 +221,9 @@ async function attempt(provider, env, userText, signal, fetcher, logger) {
   }
   if (provider === 'workers-ai') {
     const tamil = /[\u0b80-\u0bff]/u.test(userText.split('\n', 1)[0]);
-    if (tamil) messages[0].content += ' For this question, give one complete short Tamil sentence ending with a period.';
+    if (tamil && format === 'answer') messages[0].content += ' For this question, give one complete short Tamil sentence ending with a period.';
     const data = await env.AI.run(ASK_MODELS[provider], {
-      messages, stream: false, max_tokens: tamil ? 128 : 72, temperature: 0.2,
+      messages, stream: false, max_tokens: format === 'answer' ? (tamil ? 128 : 72) : 192, temperature: 0.2,
     });
     const choice = data?.choices?.[0];
     const finish = choice?.finish_reason ?? data?.finish_reason;
@@ -230,7 +232,7 @@ async function attempt(provider, env, userText, signal, fetcher, logger) {
       return null;
     }
     const answer = choice?.message?.content ?? data?.response;
-    if (tamil && (typeof answer !== 'string'
+    if (tamil && format === 'answer' && (typeof answer !== 'string'
       || !/[\u0b80-\u0bff]/u.test(answer) || !/[.!?।][”"’']?$/u.test(answer.trim())
       || answer.trim().length > ASK_LIMITS.answer)) {
       logEvent(logger, provider, 'incomplete-tamil');
@@ -271,14 +273,18 @@ export function createAskHandler({ fetcher = fetch, logger = console } = {}) {
       return reply({ error: 'expected_json' }, 415);
     }
     let question;
+    let format;
     try {
       const data = await bounded(signal => limitedJson(request, ASK_LIMITS.requestBytes, signal),
         deadline, ASK_LIMITS.bodyMs, request.signal);
-      if (!data || typeof data !== 'object' || Object.keys(data).length !== 1 || typeof data.question !== 'string'
+      if (!data || typeof data !== 'object' || Object.keys(data).some(key => key !== 'question' && key !== 'format')
+        || (Object.hasOwn(data, 'format') && !ASK_FORMATS.includes(data.format))
+        || typeof data.question !== 'string'
         || data.question.length > ASK_LIMITS.question || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(data.question)) {
         return reply({ error: 'invalid_question' }, 400);
       }
       question = data.question.trim().replace(/\s+/gu, ' ');
+      format = answerFormat(question, data.format ?? 'auto');
       if (question.length < 2) return reply({ error: 'invalid_question' }, 400);
     } catch (error) {
       if (error === oversizedError) return reply({ error: 'request_too_large' }, 413);
@@ -327,10 +333,16 @@ export function createAskHandler({ fetcher = fetch, logger = console } = {}) {
     for (const [provider, active] of providers) {
       if (!active || Date.now() >= deadline || request.signal.aborted) continue;
       try {
-        const raw = await bounded(signal => attempt(provider, env, userText, signal, fetcher, logger),
+        const raw = await bounded(signal => attempt(provider, env, userText, signal, fetcher, logger, format),
           deadline, provider === 'workers-ai' && providers.filter(([, enabled]) => enabled).length === 1 ? 3200 : ASK_LIMITS.providerMs, request.signal);
-        const answer = cleanAnswer(raw, env);
-        if (answer) return reply({ mode: 'ai', provider, answer, results });
+        if (format !== 'answer') {
+          const artifact = parseArtifact(format, raw, value => cleanAnswer(value, env));
+          if (artifact) return reply({ mode: 'ai', provider,
+            answer: format === 'table' ? 'Table' : 'Flowchart', artifact, results });
+        } else {
+          const answer = cleanAnswer(raw, env);
+          if (answer) return reply({ mode: 'ai', provider, answer, results });
+        }
         if (provider === 'workers-ai') logEvent(logger, provider, 'empty-answer');
       } catch (error) {
         logEvent(logger, provider, error === deadlineError ? 'timeout' : 'unavailable');

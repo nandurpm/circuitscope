@@ -216,3 +216,20 @@ for (const [label, workers, expected] of [
   assert.equal(calls.find(c=>c[0]==='workers')[2].max_tokens,128);
   assert(data.results.some(r=>r.url==='/components/resistor/'));
 });
+
+for (const [format,response,kind] of [
+ ['table',{response:'Component | Behavior\nDiode | Conducts forward\nLED | Emits light'},'table'],
+ ['flowchart',{response:'Input rises | Upper threshold is crossed | Output changes'},'flowchart'],
+ ['table',{response:'Unknown | Malformed row\nOnly one cell'},null],
+]) test('structured '+format+' '+kind, async () => {
+ const {run,env} = harness({workers:response,overrides:{GEMINI_API_KEY:undefined,OpenRouter_API_Key:undefined}});
+ const result = await (await run({request:request({question:'diode',format}),env})).json();
+ assert.equal(result.artifact?.kind ?? null,kind);
+ assert.equal(result.mode,kind ? 'ai' : 'search');
+});
+test('unknown request format never calls a provider', async () => {
+ const {run,env,calls}=harness();
+ const r=await run({request:request({question:'diode',format:'html'}),env});
+ assert.equal(r.status,400);
+ assert.equal(calls.length,0);
+});

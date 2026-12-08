@@ -192,7 +192,7 @@ def build_ass(cues, theme, design, auto_split=False, *, duration_s=None):
     W, H = L["canvas"]["width"], L["canvas"]["height"]
     hdr = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {W}", f"PlayResY: {H}", "WrapStyle: 2", "ScaledBorderAndShadow: yes", "",
            "[V4+ Styles]", "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding",
-           ass_style_line(theme, design), "", "[Events]", "Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text"]
+           ass_style_line(theme, design, font_family=f['family'] if f['fallback'] else None), "", "[Events]", "Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text"]
     # Show each cue slightly BEFORE its first word is heard and with no fade-in, so the first word of every sentence is
     # never hidden; no fade-out either.
     early, ev, prev_end = 0.12, [], 0.0

@@ -41,6 +41,9 @@ def save_zip(out: Path, sources: list[str], private_use: bool, root: Path = ROOT
     if chosen and not private_use:
         raise ValueError("Source packs require --private-use; inventory labels do not grant redistribution rights.")
     folders = [root / d for d in CORE_DIRS] + [root / "sources" / slug for slug in chosen]
+    # Media assets require the same explicit private-use acknowledgement as source packs.
+    if private_use and (root / "assets").is_dir():
+        folders.append(root / "assets")
     paths = [root / name for name in TOP_FILES]
     for folder in folders:
         if not folder.is_dir() or folder.is_symlink() or not folder.is_relative_to(root) or folder.resolve() != folder:

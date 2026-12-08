@@ -16,7 +16,7 @@ Run `python scripts/cs_design.py plan --narration narration.mp3` before storyboa
 ## 4. Build
 Selected lane only (see ROUTER). Draft low-res first, inspect stills, then final. Normalise clips to 1080x1920, 30 fps, SAR 1. Real-component colours stay natural. Commands (run after setup):
 ```sh
-python sources/circuitscope-video-studio/scripts/create.py plan.json --narration narration.mp3 --cues cues.json --script translation.txt --output final.mp4
+python sources/circuitscope-video-studio/scripts/create.py plan.json --narration narration.mp3 --cues cues.json --script translation.txt --work-dir work/ --output final.mp4
 # 3D lane (extract bundle first): python engine/make_short.py projects/<slug> --audio narration.mp3 --times times.json --theme light
 ```
 
@@ -27,6 +27,6 @@ Cues from the user's translation aligned to the real audio (`make_subtitles.py`)
 `python scripts/probe_media.py final.mp4 --v4` plus inspect: first frames, transitions, theme, labels, subtitle sync/safe area/obstruction, cropped text, blank frames, Tamil spelling on the cover, logo, audio clarity, music balance, SFX relevance. Re-render defects. Record limits honestly.
 
 ## 7. Deliver
-`python scripts/finalize_delivery.py --video final.mp4 --cover cover.png --topic "<Topic>" --out delivery/` -> only `CircuitScope_<Topic>.mp4` and `CircuitScope_<Topic>_Cover.png`.
+`python scripts/finalize_delivery.py --video final.mp4 --cover cover.png --topic "<Topic>" --qa qa.json --out delivery/` -> only `CircuitScope_<Topic>.mp4` and `CircuitScope_<Topic>_Cover.png`.
 
 **Every-word rule (V4.2):** subtitles carry every spoken word (check with `make_subtitles.py --script`), cues start 0.12 s early with no fade-in, and `cs_design.py verify narration.mp3 main.mp4` must pass (no sentence start cut or ducked) before delivery. Only explicit expression tags are removed from text; bare words are never deleted.

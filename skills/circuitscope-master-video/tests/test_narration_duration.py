@@ -47,7 +47,7 @@ class NarrationDurationTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(plan["total_s"], 67.4)
 
-    @unittest.skipUnless(shutil.which("ffprobe"), "ffprobe not installed")
+    @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg not installed")
     def test_measured_long_wav_is_not_changed(self):
         with tempfile.TemporaryDirectory(prefix="cs-duration-") as directory:
             path = Path(directory) / "synthetic.wav"
@@ -61,6 +61,19 @@ class NarrationDurationTests(unittest.TestCase):
             self.assertEqual(plan["total_s"], 67.2)
             self.assertEqual(path.read_bytes(), original)
 
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg not installed")
+    def test_65_second_mp3_uses_decoded_duration(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/"narration.mp3"
+            subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","sine=frequency=440:sample_rate=48000:duration=65",
+                            "-c:a","libmp3lame",str(path)],check=True)
+            original=path.read_bytes()
+            code,plan=self.plan("--narration",path)
+            self.assertEqual(code,0)
+            self.assertEqual(plan["narration_s"],65.0)
+            self.assertEqual(plan["total_s"],67.2)
+            self.assertEqual(path.read_bytes(),original)
 
 if __name__ == "__main__":
     unittest.main()

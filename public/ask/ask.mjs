@@ -49,11 +49,16 @@ async function fetchAnswer(question, format, controller) {
       body: JSON.stringify({ question, format }),
       signal: controller.signal,
     });
-    if (response.status === 429) return { mode: 'rate-limit' };
-    if (!response.ok) return null;
+    if (response.status === 429) {
+      const header = response.headers.get('Retry-After')?.trim() ?? '';
+      // The Pages endpoint returns whole seconds. Ignore missing/implausible headers.
+      const seconds = /^\d{1,5}$/u.test(header) ? Number(header) : 0;
+      return { mode: 'rate-limit', retryAt: seconds > 0 && seconds <= 86400 ? Date.now() + seconds * 1000 : null };
+    }
+    if (!response.ok) return { mode: 'unavailable' };
     return await response.json();
   } catch {
-    return null;
+    return { mode: 'unavailable' };
   } finally {
     clearTimeout(timeout);
   }
@@ -104,15 +109,15 @@ async function runLocalSearch(number, question) {
     const index = await fetchIndex();
     const lang = /[\u0B80-\u0BFF]/u.test(question) ? 'ta' : 'en';
     const rows = searchCircuitScope(index, question, { limit: MAX_RESULTS, lang });
-    if (number !== requestNumber) return { urls: new Set(), rows: [] };
+    if (number !== requestNumber) return { urls: new Set(), rows: [], searchLoaded: false };
     const urls = renderLinks(rows);
     resultStatus.textContent = urls.size
       ? `${urls.size} matching CircuitScope ${urls.size === 1 ? 'page' : 'pages'}.`
       : 'No matching pages. Try a part name, acronym, or shorter question.';
-    return { urls, rows };
+    return { urls, rows, searchLoaded: true };
   } catch {
     if (number === requestNumber) resultStatus.textContent = 'Site search couldn’t load. Try again or browse the guides below.';
-    return { urls: new Set(), rows: [] };
+    return { urls: new Set(), rows: [], searchLoaded: false };
   }
 }
 
@@ -182,6 +187,46 @@ function showSearchTable(rows) {
     rows: rows.slice(0, 3).map(row => [row.title, row.excerpt || row.label || 'Open the related guide.']) });
 }
 
+function showPublishedExcerpt(rows, urls, question) {
+  const withExcerpt = rows.filter(item => urls.has(item.url) && typeof item.excerpt === 'string' && item.excerpt.trim());
+  const key = text => text.normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim();
+  const exactTopic = key(question).replace(/^(?:what (?:is|are) |define )(?:a[n]? |the )?/u, '').replace(/[?.!]+$/u, '').trim();
+  const row = withExcerpt.find(item => key(item.title) === exactTopic) ?? withExcerpt[0];
+  if (!row) return;
+  const label = document.createElement('p');
+  label.className = 'label';
+  label.textContent = 'Published CircuitScope excerpt (not AI)';
+  const excerpt = document.createElement('p');
+  excerpt.className = 'ask-answer-text';
+  excerpt.dir = 'auto';
+  excerpt.textContent = row.excerpt;
+  const link = document.createElement('a');
+  link.href = row.url;
+  link.dir = 'auto';
+  link.textContent = row.title;
+  artifactHost.append(label, excerpt, link);
+  artifactHost.hidden = false;
+}
+
+function fallbackMessage(response, format, searchLoaded, hasResults) {
+  if (response?.mode === 'rate-limit') {
+    const retry = response.retryAt && response.retryAt > Date.now() ? new Intl.DateTimeFormat(undefined, {
+      month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', timeZoneName: 'short',
+    }).format(response.retryAt) : null;
+    return 'The AI request limit has been reached. ' +
+      (retry ? 'Try AI again after ' + retry + '. ' : 'Try AI again later. ') + 'Site search is still available.';
+  }
+  if (response?.mode === 'unavailable') {
+    return 'Couldn’t reach the AI service. Site search runs separately.';
+  }
+  if (searchLoaded && !hasResults) {
+    return 'No CircuitScope sources matched, so no AI answer is shown.';
+  }
+  return format === 'flowchart'
+    ? 'An AI flowchart is unavailable right now. Try again later or open a related guide.'
+    : 'An AI answer is unavailable right now. Try again later or open a related guide.';
+}
+
 form.addEventListener('submit', async event => {
   event.preventDefault();
   const question = questionField.value.trim();
@@ -218,7 +263,7 @@ form.addEventListener('submit', async event => {
     return;
   }
   const answerRun = fetchAnswer(question, format, currentController);
-  const [{ urls: knownUrls, rows }, response] = await Promise.all([localRun, answerRun]);
+  const [{ urls: knownUrls, rows, searchLoaded }, response] = await Promise.all([localRun, answerRun]);
   if (number !== requestNumber) return;
   const citedUrls = Array.isArray(response?.results)
     ? response.results.filter(row => knownUrls.has(row?.url))
@@ -230,12 +275,9 @@ form.addEventListener('submit', async event => {
     if (artifact) renderArtifact(artifact);
     else revealAnswer(response.answer.trim().slice(0, 900), number);
   } else {
-    setAnswerMode('Search only', response?.mode === 'rate-limit'
-      ? 'The preview’s AI request limit has been reached. You can still use site search.'
-      : format === 'flowchart'
-      ? 'No verified AI flowchart is available. Try a narrower question or open a related guide.'
-      : 'No AI answer is available for this question.');
+    setAnswerMode('Search only', fallbackMessage(response, format, searchLoaded, knownUrls.size > 0));
     if (format === 'table') showSearchTable(rows);
+    else showPublishedExcerpt(rows, knownUrls, question);
   }
 });
 

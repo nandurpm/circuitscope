@@ -6,11 +6,11 @@ Import it from other scripts (`from cs_design import load_design, theme_tokens, 
 
   python scripts/cs_design.py theme --prompt "how a laser diode works"      # pick a theme + reason
   python scripts/cs_design.py theme --theme dark_cinematic                  # explicit request
-  python scripts/cs_design.py plan --narration-seconds 41.7                 # timeline vs the 50 s cap
+  python scripts/cs_design.py plan --narration-seconds 41.7                 # narration-driven timeline
   python scripts/cs_design.py fonts                                         # resolve Inter / Noto Sans Tamil
   python scripts/cs_design.py audit                                         # self-check tokens + contrast
 """
-import argparse, json, re, shutil, subprocess, sys
+import argparse, json, re, shutil, subprocess, sys, math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -197,15 +197,19 @@ def ass_style_line(theme=None, design=None, name="CS"):
 
 
 # ------------------------------------------------------------------ timeline planning
-def plan_timeline(narration_s, lead_in_s=0.4, tail_s=0.6, design=None):
-    """Narration is the master timeline. Returns the timeline and whether it fits the 50 s cap (outro included)."""
+def plan_timeline(narration_s, lead_in_s=0.4, tail_s=0.6, design=None, *, max_duration_s=None):
+    """Narration determines duration; an explicit optional cap includes the outro."""
     d = design or load_design()
-    cap = d["export"]["max_duration_s"]
+    cap = max_duration_s
+    if not all(math.isfinite(x) for x in (narration_s, lead_in_s, tail_s)) or narration_s <= 0 or lead_in_s < 0 or tail_s < d["outro"]["overlap_s"]:
+        raise ValueError("Positive finite narration, nonnegative lead-in and tail covering the outro overlap required")
+    if cap is not None and (not math.isfinite(cap) or cap <= 0):
+        raise ValueError("Explicit maximum duration must be positive and finite")
     outro_net = d["outro"]["net_added_s"]
     main = lead_in_s + narration_s + tail_s
     total = main + outro_net
-    fits = total <= cap + 1e-6
-    max_narration = cap - outro_net - lead_in_s - tail_s
+    fits = cap is None or total <= cap + 1e-6
+    max_narration = None if cap is None else cap - outro_net - lead_in_s - tail_s
     scale = main / 48.0
     segs = []
     for s in d["story_pattern"]["segments"]:
@@ -214,8 +218,8 @@ def plan_timeline(narration_s, lead_in_s=0.4, tail_s=0.6, design=None):
         segs.append({"id": s["id"], "goal": s["goal"], "start": round(s["start"] * scale, 2), "end": round(min(s["end"] * scale, main), 2)})
     segs.append({"id": "outro", "goal": "CircuitScope signature outro", "start": round(main - d["outro"]["overlap_s"], 2), "end": round(total, 2)})
     return {"narration_s": round(narration_s, 3), "lead_in_s": lead_in_s, "tail_s": tail_s, "main_s": round(main, 3), "outro_net_s": outro_net,
-            "total_s": round(total, 3), "cap_s": cap, "fits": fits, "max_narration_s": round(max_narration, 3), "segments": segs,
-            "action_if_not_fit": None if fits else "REPORT to the user: narration is too long for 50 s including the outro. Do not cut, speed up or trim the narration without approval."}
+            "total_s": round(total, 3), "cap_s": cap, "fits": fits, "max_narration_s": None if max_narration is None else round(max_narration, 3), "segments": segs,
+            "action_if_not_fit": None if fits else "REPORT to the user: narration exceeds the explicitly requested maximum including the outro. Do not cut, speed up or trim the narration without approval."}
 
 
 # ------------------------------------------------------------------ expression tags (never shown on screen)
@@ -277,6 +281,8 @@ def probe_audio_seconds(path):
 def _decode_mono(path, sr=16000):
     import numpy as np
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-vn", "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"], capture_output=True)
+    if r.returncode or not r.stdout:
+        raise ValueError(f"Cannot decode audio: {path}")
     return np.frombuffer(r.stdout, dtype=np.int16).astype(np.float64) / 32768.0
 
 
@@ -300,12 +306,34 @@ def verify_narration_in_output(src, final, lead_s, sr=16000):
     def rms(a):
         return 20 * np.log10(max(float(np.sqrt(np.mean(a ** 2))) if len(a) else 0.0, 1e-9))
     warns, win = [], int(0.15 * sr)
+    offset = round(lead_s * sr)
+    if len(o) < offset + len(s) - int(0.035 * sr):
+        warns.append("Output audio ends before the original narration is complete")
+    if not onsets:
+        warns.append("No audible narration phrase detected")
+    # Compare every voiced half-second, not just the onsets. Correlation is
+    # insensitive to linear gain but detects replacement or missing speech.
+    block = int(0.5 * sr)
+    for a in range(0, len(s), block):
+        src_block = s[a:a+block]
+        if len(src_block) < int(0.05 * sr) or rms(src_block) < -42:
+            continue
+        dst_block = o[offset+a:offset+a+len(src_block)]
+        if len(dst_block) != len(src_block):
+            warns.append(f"Narration missing at {a/sr:.2f}s")
+            continue
+        norm = np.linalg.norm(src_block) * np.linalg.norm(dst_block)
+        similarity = float(np.dot(src_block, dst_block)/norm) if norm > 0 else 0.0
+        if similarity < 0.70:
+            warns.append(f"Narration waveform mismatch at {a/sr:.2f}s (correlation {similarity:.2f})")
     for i in onsets:
         a = i * hop; b = a + win
         oa = int((i * 0.01 + lead_s) * sr)
-        if oa + win > len(o) or b > len(s):
+        b = min(b, len(s))
+        if oa + (b-a) > len(o):
+            warns.append(f"Missing output phrase at {i*0.01:.2f}s")
             continue
-        d = rms(o[oa:oa + win]) - rms(s[a:b])
+        d = rms(o[oa:oa + (b-a)]) - rms(s[a:b])
         if d < -2.5:
             warns.append(f"phrase starting at {i * 0.01:.2f}s of the narration is {abs(d):.1f} dB quieter in the video (start may be cut or ducked)")
     return warns, len(onsets)
@@ -336,7 +364,7 @@ def audit(design=None):
     if (cv["width"], cv["height"]) != (1080, 1920):
         errs.append("cover must be 1080x1920")
     ex = d["export"]
-    if (ex["width"], ex["height"], ex["fps"], ex["audio_sample_rate_hz"]) != (1080, 1920, 30, 48000) or ex["max_duration_s"] > 50:
+    if (ex["width"], ex["height"], ex["fps"], ex["audio_sample_rate_hz"]) != (1080, 1920, 30, 48000) or ex["max_duration_s"] is not None:
         errs.append("export spec mismatch")
     lay = d["layout"]
     if lay["subtitle_zone_y"] != [1720, 1840] or lay["subtitle"]["bottom_edge_y"] != 1840 or lay["subtitle"]["margin_h_px"] != 90:
@@ -355,7 +383,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     t = sub.add_parser("theme"); t.add_argument("--prompt", default=""); t.add_argument("--theme")
-    p = sub.add_parser("plan"); p.add_argument("--narration-seconds", type=float); p.add_argument("--narration"); p.add_argument("--lead-in", type=float, default=0.4); p.add_argument("--tail", type=float, default=0.6)
+    p = sub.add_parser("plan"); p.add_argument("--narration-seconds", type=float); p.add_argument("--narration"); p.add_argument("--lead-in", type=float, default=0.4); p.add_argument("--tail", type=float, default=0.6); p.add_argument("--max-duration", type=float)
     n = sub.add_parser("narration"); n.add_argument("file")
     n.add_argument("--text", default="", help="optional script/subtitle text to scan for expression tags")
     v = sub.add_parser("verify"); v.add_argument("src"); v.add_argument("video"); v.add_argument("--lead-in", type=float, default=0.4)
@@ -367,7 +395,7 @@ def main():
         print(json.dumps({"theme": name, "reason": why, "tokens": theme_tokens(name)}, indent=2))
     elif a.cmd == "plan":
         sec = a.narration_seconds if a.narration_seconds is not None else probe_audio_seconds(a.narration)
-        r = plan_timeline(sec, a.lead_in, a.tail)
+        r = plan_timeline(sec, a.lead_in, a.tail, max_duration_s=a.max_duration)
         print(json.dumps(r, indent=2))
         sys.exit(0 if r["fits"] else 3)
     elif a.cmd == "narration":
@@ -377,7 +405,7 @@ def main():
             t, rm = strip_expression_tags(a.text)
             print("expression tags found:", rm if rm else "none")
         sec = probe_audio_seconds(a.file); r = plan_timeline(sec)
-        print(f"duration {sec:.2f}s; fits 50 s cap: {r['fits']} (max narration {r['max_narration_s']}s)")
+        print(f"duration {sec:.2f}s; planned total {r['total_s']}s (no default cap)")
         if not w: print("OK: no clipped start/end detected")
     elif a.cmd == "verify":
         w, n = verify_narration_in_output(a.src, a.video, a.lead_in)

@@ -204,12 +204,13 @@ def main():
             nm=mean_volume_db(ref) if ref else None;mm=mean_volume_db(music)
             if nm is not None and mm is not None:gain_db=(nm+design['audio']['music']['level_under_voice_db'])-mm
             gain_db=min(-14.0,gain_db)
-            fi,fo=design['audio']['music']['fade_in_s'],design['audio']['music']['fade_out_s']
-            filt.append(f'[{n_in}:a]aresample=48000,aformat=channel_layouts=stereo,volume={gain_db:.2f}dB,atrim=duration={total:.3f},afade=t=in:d={fi},afade=t=out:st={max(0,total-fo):.3f}:d={fo}[mus]')
+            music_end=min(total,cs_design.probe_audio_seconds(music))
+            fi=min(music_end/2,design['audio']['music']['fade_in_s']);fo=min(music_end/2,design['audio']['music']['fade_out_s'])
+            filt.append(f'[{n_in}:a]aresample=48000,aformat=channel_layouts=stereo,volume={gain_db:.2f}dB,atrim=duration={music_end:.3f},afade=t=in:d={fi},afade=t=out:st={max(0,music_end-fo):.3f}:d={fo},apad=whole_dur={total:.3f}[mus]')
             print(f'MUSIC: {gain_db:+.1f} dB (target {design["audio"]["music"]["level_under_voice_db"]} dB under narration, plus ducking while speech plays)')
         if voice_label and music:
             filt.append('[nar]asplit=2[n1][n2]');filt.append('[mus][n2]sidechaincompress=threshold=0.02:ratio=6:attack=20:release=350:makeup=1[duck]')
-            filt.append('[n1][duck]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.89:level=disabled[a]')
+            filt.append('[n1][duck]amix=inputs=2:duration=first:normalize=0,volume=0.84[a]')
             amap='[a]'
         elif voice_label:filt.append('[nar]alimiter=limit=0.89:level=disabled[a]');amap='[a]'
         elif music:filt.append('[mus]anull[a]');amap='[a]'

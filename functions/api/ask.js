@@ -2,7 +2,7 @@ import { SEARCH_INDEX_PATH, isCircuitScopeUrl, searchCircuitScope } from '../../
 
 export const ASK_MODELS = Object.freeze({
   gemini: 'gemini-3.5-flash-lite',
-  'workers-ai': '@cf/google/gemma-4-26b-a4b-it',
+  'workers-ai': '@cf/ibm-granite/granite-4.0-h-micro',
   openrouter: 'openrouter/free',
 });
 
@@ -219,7 +219,7 @@ async function attempt(provider, env, userText, signal, fetcher, logger) {
   }
   if (provider === 'workers-ai') {
     const data = await env.AI.run(ASK_MODELS[provider], {
-      messages, stream: false, max_completion_tokens: ASK_LIMITS.outputTokens,
+      messages, stream: false, max_tokens: ASK_LIMITS.outputTokens,
     });
     return data?.choices?.[0]?.message?.content ?? data?.response;
   }

@@ -586,7 +586,7 @@
       "label_stagger": 0.45,
       "title_in": 0.3,
       "title_hold": 1.2,
-      "subtitle_fade": 0.12,
+      "subtitle_fade": 0,
       "exploded_view": 1.6,
       "zoom_to_micro": 1.2,
       "cutaway_reveal": 1.4

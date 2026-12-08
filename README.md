@@ -21,6 +21,7 @@ Short, bilingual practical notes for beginners:
 - [Why can two batteries read the same voltage but behave differently?](docs/posts/battery-voltage-under-load.md)
 - [Why does doubling current quadruple resistor heating?](docs/posts/resistor-power-doubles-current.md)
 - [Why can a resistor read low even with the circuit off?](docs/posts/in-circuit-resistance.md)
+- [Why can a 10 µF ceramic capacitor behave like 4 µF?](docs/posts/ceramic-capacitor-dc-bias.md)
 
 ## Run and check locally
 

@@ -176,7 +176,7 @@ def tamil_font_has_glyphs(font_path, text):
 
 
 # ------------------------------------------------------------------ subtitles
-def ass_style_line(theme=None, design=None, name="CS"):
+def ass_style_line(theme=None, design=None, name="CS", font_family=None):
     """libass Style line implementing the CircuitScope subtitle standard (2 lines max, boxed, bottom edge at y=1840)."""
     d = design or load_design()
     t = theme_tokens(theme, d)
@@ -188,7 +188,7 @@ def ass_style_line(theme=None, design=None, name="CS"):
     alpha = 1 - t["subtitle"]["box_alpha"]
     margin_v = L["canvas"]["height"] - st["bottom_edge_y"] + st["box_padding_px"]
     # BorderStyle=3: opaque box drawn with OutlineColour; Outline = box padding
-    fields = dict(Name=name, Fontname=f"{ty['family']} {ty['weight']}", Fontsize=ty["size_px"], PrimaryColour=rgb_to_ass(text_c),
+    fields = dict(Name=name, Fontname=font_family or f"{ty['family']} {ty['weight']}", Fontsize=ty["size_px"], PrimaryColour=rgb_to_ass(text_c),
                   SecondaryColour=rgb_to_ass(text_c), OutlineColour=rgb_to_ass(box_c, alpha), BackColour=rgb_to_ass(box_c, alpha),
                   Bold=0, Italic=0, Underline=0, StrikeOut=0, ScaleX=100, ScaleY=100, Spacing=0, Angle=0, BorderStyle=3,
                   Outline=st["box_padding_px"], Shadow=0, Alignment=2, MarginL=st["margin_h_px"] + st["box_padding_px"], MarginR=st["margin_h_px"] + st["box_padding_px"],

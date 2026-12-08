@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cs_design import load_design, theme_tokens, ass_style_line, resolve_font, strip_expression_tags
 
-from PIL import ImageFont
+from PIL import ImageFont, Image
 
 
 def fmt(t):
@@ -203,6 +203,46 @@ def build_ass(cues, theme, design, auto_split=False, *, duration_s=None):
     return "\n".join(hdr + ev) + "\n", problems, f
 
 
+def verify_rendered_bounds(ass, font, design):
+    """Render each distinct cue on a black native-size frame and measure actual libass pixels."""
+    events = [line for line in ass.splitlines() if line.startswith("Dialogue:")]
+    if not events:
+        return ["No subtitle events to verify"]
+    header = "\n".join(line for line in ass.splitlines() if not line.startswith("Dialogue:"))
+    # One frame per cue at integer seconds; move events only in this QA fixture.
+    qa_events = []
+    for i, line in enumerate(events):
+        fields = line.split(",", 9)
+        fields[1], fields[2] = fmt(i), fmt(i+0.9)
+        qa_events.append(",".join(fields))
+    layout = design["layout"]
+    W,H = layout["canvas"]["width"],layout["canvas"]["height"]
+    x0 = layout["subtitle"]["margin_h_px"]
+    y0,y1 = layout["subtitle_zone_y"]
+    problems = []
+    with tempfile.TemporaryDirectory(prefix="cs_sub_bounds_") as td:
+        path = Path(td)
+        (path/"qa.ass").write_text(header+"\n"+"\n".join(qa_events)+"\n", encoding="utf-8")
+        (path/"fonts").mkdir()
+        shutil.copy2(font["path"], path/"fonts"/Path(font["path"]).name)
+        cmd = ["ffmpeg","-v","error","-f","lavfi","-i",f"color=black:s={W}x{H}:r=1:d={len(events)}",
+               "-vf","ass=qa.ass:fontsdir=fonts","-pix_fmt","rgb24","-threads","1","-f","rawvideo","-"]
+        with subprocess.Popen(cmd,cwd=td,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL) as proc:
+            for i in range(len(events)):
+                raw = proc.stdout.read(W*H*3)
+                if len(raw) != W*H*3:
+                    problems.append("Could not render subtitle bounds fixture")
+                    break
+                bbox = Image.frombytes("RGB",(W,H),raw).getbbox()
+                if bbox is None:
+                    problems.append(f"Cue {i+1} rendered no visible pixels")
+                elif bbox[0]<x0 or bbox[2]>W-x0 or bbox[1]<y0 or bbox[3]>y1:
+                    problems.append(f"Cue {i+1} rendered outside approved band: {bbox}; split cue or adjust type")
+            proc.stdout.close()
+            if proc.wait():
+                problems.append("Subtitle bounds renderer failed")
+    return problems
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("inp"); ap.add_argument("out"); ap.add_argument("--cues", required=True)
@@ -223,6 +263,8 @@ def main():
             duration = min(duration, actual_duration) if duration is not None else actual_duration
         cues = json.loads(Path(a.cues).read_text(encoding="utf-8"))
         ass, problems, font = build_ass(cues, th["name"], d, a.auto_split, duration_s=duration)
+        if not a.check_only and not problems:
+            problems.extend(verify_rendered_bounds(ass, font, d))
         if a.script and font is not None:
             problems.extend(check_script_words(Path(a.script).read_text(encoding="utf-8"), cues))
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:

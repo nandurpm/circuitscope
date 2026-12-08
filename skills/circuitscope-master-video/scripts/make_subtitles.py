@@ -194,11 +194,11 @@ def build_ass(cues, theme, design, auto_split=False, *, duration_s=None):
            "[V4+ Styles]", "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding",
            ass_style_line(theme, design), "", "[Events]", "Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text"]
     # Show each cue slightly BEFORE its first word is heard and with no fade-in, so the first word of every sentence is
-    # never hidden; keep a short fade-out only.
+    # never hidden; no fade-out either.
     early, ev, prev_end = 0.12, [], 0.0
     for a, b, lines in final:
         a2 = max(0.0, a - early, min(prev_end, a))
-        ev.append(f"Dialogue: 0,{fmt(a2)},{fmt(b)},CS,,0,0,0,,{{\\fad(0,80)}}" + "\\N".join(l.replace('{', '(').replace('}', ')') for l in lines))
+        ev.append(f"Dialogue: 0,{fmt(a2)},{fmt(b)},CS,,0,0,0,," + "\\N".join(l.replace('{', '(').replace('}', ')') for l in lines))
         prev_end = b
     return "\n".join(hdr + ev) + "\n", problems, f
 

@@ -210,9 +210,11 @@ def render(plan,output,fps=30,logo=None,theme=None):
     pathlib.Path(output).parent.mkdir(parents=True,exist_ok=True)
     enc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
     frame_idx=0
+    elapsed=0.0
     try:
         for si,sc in enumerate(scenes):
-            n=round(float(sc['duration'])*fps)
+            elapsed += float(sc['duration'])
+            n=round(elapsed*fps)-frame_idx
             if n<1:raise ValueError(f'Scene {si+1} too short')
             img_file=sc.get('image');vid_file=sc.get('video')
             if img_file and not pathlib.Path(img_file).is_file():raise FileNotFoundError(img_file)

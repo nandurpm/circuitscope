@@ -31,7 +31,34 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Reset answers').click()
     expect(page.locator('#pcb-score')).to_be_empty()
     assert page.locator('#pcb-quiz input:checked').count() == 0
-    page.get_by_role('link', name='Inspect three solder close-ups').click()
+    page.get_by_role('link', name='Identify a PCB part with the parts list').click()
+    assert page.url.endswith('#part-identification')
+    part_id = page.locator('#part-identification')
+    expect(part_id.get_by_role('heading', name='Identify PCB parts from markings and the parts list', exact=False)).to_be_visible()
+    image = part_id.locator('figure img')
+    assert image.evaluate('async i=>{await i.decode();return i.naturalWidth===1024 && i.naturalHeight===800}')
+    expect(part_id.get_by_role('link', name='Open the full surface-mount PCB reference photo')).to_have_attribute('href', 'smt-part-id.webp')
+    response = page.request.get(base + '/electro/pcb/smt-part-id.webp')
+    assert response.ok and response.headers['content-type'].startswith('image/webp')
+    image_bytes = response.body()
+    assert image_bytes[:4] == b'RIFF' and image_bytes[8:16] == b'WEBPVP8 '
+    assert int.from_bytes(image_bytes[16:20], 'little') + 20 in (len(image_bytes), len(image_bytes) - 1)
+    expect(part_id.locator('figcaption')).to_contain_text('John Fader')
+    assert part_id.locator('figcaption').evaluate('e=>getComputedStyle(e).display==="block"')
+    expect(part_id.locator('figcaption').get_by_role('link', name='CC BY-SA 3.0')).to_have_attribute('href', 'https://creativecommons.org/licenses/by-sa/3.0/')
+    expect(part_id.get_by_text('Fictional records:', exact=True)).to_be_visible()
+    resistor = int('103'[:2]) * 10**int('103'[-1]) // 1000
+    capacitor = 10000 // 1000
+    for label, answer in [('Show R17 answer', f'{resistor} kΩ.'), ('Show C24 answer', f'10,000 pF = {capacitor} nF; 50 V DC.'), ('Show unmarked-part answer', 'Record its location, shape and any nearby reference.')]:
+        detail = part_id.locator('details').filter(has_text=label)
+        expect(detail.locator('p:not([lang])').get_by_text(answer, exact=True)).to_be_hidden()
+        detail.locator('summary').press('Enter')
+        expect(detail.locator('p:not([lang])').get_by_text(answer, exact=True)).to_be_visible()
+        expect(detail.locator('p[lang=ta]')).to_be_visible()
+    expect(part_id.get_by_role('link', name='Resistor profile')).to_have_attribute('href','/components/resistor/')
+    expect(part_id.get_by_role('link', name='Capacitor profile')).to_have_attribute('href','/components/capacitor/')
+    part_id.get_by_role('link', name='Continue to solder inspection').click()
+    assert page.url.endswith('#solder-inspection')
     expect(page.get_by_role('heading', name='PCB solder inspection practice')).to_be_visible()
     assert page.url.endswith('#solder-inspection')
     assert page.locator('.pcb-defect-grid img').evaluate_all('async imgs=>{await Promise.all(imgs.map(i=>i.decode()));return imgs.map(i=>[i.naturalWidth,i.naturalHeight])}') == [[497,286],[833,520],[1000,900]]
@@ -76,6 +103,8 @@ with sync_playwright() as p:
         for card in page.locator('.pcb-loop-grid figure').all():
             assert card.evaluate('card=>card.scrollWidth <= card.clientWidth + 1'), width
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), width
+        assert page.locator('#part-identification').evaluate('section=>section.scrollWidth <= section.clientWidth + 1'), width
+        assert page.locator('.pcb-part-id-photo img').evaluate('img=>{const r=img.getBoundingClientRect();return Math.abs(r.width * 800/1024 - r.height)<1}'), width
         assert page.locator('.pcb-marker').evaluate_all('markers => markers.every(a => a.getBoundingClientRect().width >= 44)')
         # All circles remain separated, and the nearest pair receives real clicks
         # at points just inside each circle on the sides facing one another.
@@ -122,6 +151,9 @@ with sync_playwright() as p:
     plain.get_by_role('link', name='Compare PCB decoupling loops', exact=True).click()
     plain.locator('#decoupling-layout summary').press('Enter')
     expect(plain.locator('#decoupling-layout details p[lang=ta]')).to_be_visible()
+    plain.get_by_role('link', name='Identify a PCB part with the parts list').click()
+    plain.locator('#part-identification details summary').first.press('Enter')
+    expect(plain.locator('#part-identification details p[lang=ta]').first).to_be_visible()
     assert not errors, errors
     browser.close()
-print('PCB identification QA passed: six widths, image, separated pointer and keyboard hotspots, bilingual scoring/reset, decoupling diagrams and keyboard reveal, and no-JS fallback.')
+print('PCB identification QA passed: six widths, image, separated pointer and keyboard hotspots, bilingual scoring/reset, part-ID photo and keyboard answers, decoupling diagrams and keyboard reveal, and no-JS fallback.')

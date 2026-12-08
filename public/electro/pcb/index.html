@@ -6,7 +6,7 @@
 <meta name="description" content="Identify parts on a real Arduino Uno R3 printed circuit board, compare through-hole and surface-mount parts, and explore how PCB decoupling paths affect a teaching model.">
 <link rel="canonical" href="https://circuitscope.pages.dev/electro/pcb/">
 <link rel="icon" href="/favicon.ico"><script src="/theme.js?v=ist-edition-2"></script>
-<link rel="stylesheet" href="/style.css?v=component-nav-1"><link rel="stylesheet" href="pcb.css?v=bilingual-quiz-1">
+<link rel="stylesheet" href="/style.css?v=component-nav-1"><link rel="stylesheet" href="pcb.css?v=part-id-1">
 <script type="module" src="pcb.mjs?v=bilingual-quiz-1"></script>
 </head>
 <body class="home">
@@ -59,7 +59,7 @@
 <details id="part-6"><summary>6. Main ICSP header</summary><p>This six-pin header near the main MCU is its programming header; the board has another header for the USB interface. Use the official schematic to confirm which header belongs to which device.</p><p lang="ta">இந்த ஆறு முனை ICSP இணைப்பி முதன்மை மைக்ரோகண்ட்ரோலருக்கானது; USB சிப்பிற்கு வேறு இணைப்பி உள்ளது.</p></details></div>
 </div>
 </section>
-<p class="pcb-lesson-links"><a href="#solder-inspection">Inspect three solder close-ups</a><a href="#decoupling-layout">Compare PCB decoupling loops</a></p>
+<p class="pcb-lesson-links"><a href="#part-identification">Identify a PCB part with the parts list</a><a href="#solder-inspection">Inspect three solder close-ups</a><a href="#decoupling-layout">Compare PCB decoupling loops</a></p>
 <section aria-labelledby="inspection-title">
 <h2 id="inspection-title">What to record</h2>
 <ol><li>Record the board revision and which side you can see.</li><li>Separate what you can identify from what you can’t verify. For example, the DIP package and the SMD IC are visible; most underside solder joints are not.</li><li>Use the schematic or assembly drawing to confirm designators. Prefixes such as R, C and U often denote a resistor, capacitor and integrated circuit, but conventions and numbering differ.</li></ol>
@@ -73,6 +73,35 @@
 <details id="pcb-answers"><summary>Read the answer explanations <span class="pcb-quiz-ta" lang="ta">விடைகளின் விளக்கங்களைப் படிக்க</span></summary><ol><li>The ATmega328P runs the sketch; the smaller ATmega16U2 handles the USB interface. <span class="pcb-quiz-ta" lang="ta">ATmega328P பயனர் நிரலை இயக்குகிறது. சிறிய ATmega16U2 USB தொடர்பைக் கையாளுகிறது.</span></li>
 <li>Match the manufacturer’s package drawing to the intended orientation mark. <span class="pcb-quiz-ta" lang="ta">உற்பத்தியாளரின் உறை வரைபடத்துடன் திசையைக் காட்டும் குறியை ஒப்பிடுங்கள்.</span></li>
 <li>Record visual evidence that is actually visible. An underside joint needs its own inspection. <span class="pcb-quiz-ta" lang="ta">கண்ணுக்குத் தெரியும் தடயங்களை மட்டும் பதிவு செய்யுங்கள். அடிப்புற இணைப்பைத் தனியாக ஆய்வு செய்ய வேண்டும்.</span></li></ol></details>
+</section>
+<section id="part-identification" aria-labelledby="part-id-title">
+<h2 id="part-id-title">Identify PCB parts from markings and the parts list <span class="pcb-quiz-ta" lang="ta">குறியீடுகளையும் பாகப் பட்டியலையும் வைத்து PCB கூறுகளை அடையாளம் காணுங்கள்</span></h2>
+<p>Start with three separate clues: the board revision and location, the board reference printed beside the part, and any marking on the part itself. Match the reference to the component layout and bill of materials (BOM) for the same board revision, then check the manufacturer’s documentation.</p>
+<p lang="ta">பலகையின் பதிப்பு, கூறு இருக்கும் இடம், அதன் அருகே அச்சிடப்பட்ட பலகைக் குறியீடு, கூறின் மேல் தெரியும் குறியீடு ஆகியவற்றைப் பதிவு செய்யுங்கள். அதே பதிப்புக்கான கூறு அமைப்பு வரைபடத்திலும் பாகப் பட்டியலிலும் (BOM) அந்தப் பலகைக் குறியீட்டைப் பார்த்து, உற்பத்தியாளர் ஆவணத்தில் விவரங்களை உறுதிப்படுத்துங்கள்.</p>
+<figure class="pcb-part-id-photo">
+<a href="smt-part-id.webp" aria-label="Open the full surface-mount PCB reference photo"><img src="smt-part-id.webp" width="1024" height="800" alt="Close-up of a red circuit board with marked chip bodies, similarly shaped two-terminal parts and reference designators printed on the board" loading="lazy" decoding="async"></a>
+<figcaption>Reference photograph only. The source describes 0603 chip resistors and capacitors in the same nominal package size, and an 0805 ferrite bead. Shape and size do not establish the part type or value. Photo: John Fader, <a href="https://commons.wikimedia.org/wiki/File:Smt_closeup.jpg">Smt closeup (original)</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Converted to WebP without cropping; metadata removed. Select the image to open it full size.
+<p lang="ta">இது குறிப்பு படம் மட்டுமே. படத்தில் 0603 அளவில் மின்தடைகளும் மின்தேக்கிகளும் உள்ளன; 0805 அளவில் ஒரு ஃபெரைட் பீடும் உள்ளது. அளவும் தோற்றமும் மட்டும் கூறின் வகையையோ மதிப்பையோ உறுதிப்படுத்தாது. பெரிய படத்தைப் பார்க்க படத்தைத் தேர்ந்தெடுக்கவும்.</p></figcaption>
+</figure>
+<h3>Three practice records <span class="pcb-quiz-ta" lang="ta">மூன்று பயிற்சிப் பதிவுகள்</span></h3>
+<p><strong>Fictional records:</strong> R17 and C24 below are examples, not labels or identifications from the photograph. Predict each answer, then open its explanation.</p>
+<p lang="ta"><strong>கற்பனைப் பதிவுகள்:</strong> கீழே உள்ள R17, C24 குறியீடுகள் பயிற்சிக்காக உருவாக்கப்பட்டவை; அவை மேலே உள்ள படத்தைக் குறிப்பவை அல்ல. ஒவ்வொரு கேள்விக்கும் முதலில் யோசித்துப் பின் விடையைத் திறக்கவும்.</p>
+<ol class="pcb-part-id-examples">
+<li><h4>R17: Read a resistor body marking <span class="pcb-quiz-ta" lang="ta">மின்தடையின் மேற்புறக் குறியீட்டைப் படியுங்கள்</span></h4>
+<p>The fictional BOM matches R17 to a Yageo SR0603 E24 resistor. The code on the resistor body is <strong>103</strong>. What value does Yageo’s marking scheme give?</p>
+<p lang="ta">கற்பனைப் பாகப் பட்டியலின்படி R17 என்பது Yageo SR0603 E24 மின்தடை. கூறின் மேல் <strong>103</strong> உள்ளது. இந்தத் தொடரின் குறியீட்டு முறையின்படி மதிப்பு என்ன?</p>
+<details><summary>Show R17 answer <span lang="ta">R17 விடை</span></summary><p><strong>10 kΩ.</strong> In this marking scheme, the first two digits are 10 and the third digit is the exponent: 10 × 10³ Ω = 10 kΩ. The board reference R17 locates the part; it does not give the value.</p><p lang="ta"><strong>10 kΩ.</strong> முதல் இரண்டு இலக்கங்கள் 10; மூன்றாவது இலக்கம் 10-ன் அடுக்கு. எனவே 10 × 10³ Ω = 10 kΩ. R17 என்பது கூறின் இடத்தைக் காட்டும் பலகைக் குறியீடு; அது மதிப்பைக் காட்டாது.</p><p><a href="https://www.farnell.com/datasheets/2167954.pdf#page=3">Yageo SR datasheet, marking table (page 3)</a></p></details></li>
+<li><h4>C24: Check an exact capacitor part number <span class="pcb-quiz-ta" lang="ta">மின்தேக்கியின் துல்லியமான பாக எண்ணைச் சரிபாருங்கள்</span></h4>
+<p>The fictional BOM lists Murata <strong class="pcb-part-number">GRM188R71H103KA01</strong> at C24. What nominal capacitance and rated voltage does the manufacturer list?</p>
+<p lang="ta">கற்பனைப் பாகப் பட்டியலில் C24-க்கு Murata <strong class="pcb-part-number">GRM188R71H103KA01</strong> உள்ளது. உற்பத்தியாளர் குறிப்பிடும் மின்தேக்கத் திறனும் மதிப்பிடப்பட்ட மின்னழுத்தமும் என்ன?</p>
+<details><summary>Show C24 answer <span lang="ta">C24 விடை</span></summary><p><strong>10,000 pF = 10 nF; 50 V DC.</strong> The exact row also lists X7R and 0603 (1608 metric). Here 103 is within the manufacturer’s part number, not a code observed on the capacitor body.</p><p lang="ta"><strong>10,000 pF = 10 nF; 50 V DC.</strong> உற்பத்தியாளர் அட்டவணையில் X7R, 0603 (மெட்ரிக் 1608) என்றும் உள்ளது. இங்கு 103 என்பது உற்பத்தியாளரின் பாக எண்ணிலுள்ள பகுதி; கூறின் மேல் பார்த்த குறியீடு அல்ல.</p><p><a href="https://search.murata.co.jp/Ceramy/image/img/A01X/G101/ENG/GRM188R71H103KA01-01.pdf#page=1">Murata GRM188R71H103KA01 specification (page 1)</a></p></details></li>
+<li><h4>Unmarked part: Record what you can see <span class="pcb-quiz-ta" lang="ta">குறியீடில்லாத கூறு: தெரியும் விவரங்களைப் பதிவு செய்யுங்கள்</span></h4>
+<p>A small two-terminal part has no visible body marking. What can you record, and what is still unknown?</p>
+<p lang="ta">இரு முனைகளுள்ள ஒரு சிறிய கூறின் மேல் குறியீடு தெரியவில்லை. எதைப் பதிவு செய்யலாம்? எதை இன்னும் உறுதிப்படுத்த முடியாது?</p>
+<details><summary>Show unmarked-part answer <span lang="ta">குறியீடில்லாத கூறின் விடை</span></summary><p><strong>Record its location, shape and any nearby reference.</strong> Do not guess its type or value. For example, Yageo lists SR0402 resistors without a marking. Match the layout and BOM before identifying the part.</p><p lang="ta"><strong>இடம், தோற்றம், அருகே தெரியும் பலகைக் குறியீடு ஆகியவற்றைப் பதிவு செய்யுங்கள்.</strong> வகையையோ மதிப்பையோ ஊகிக்க வேண்டாம். எடுத்துக்காட்டாக, Yageo SR0402 மின்தடைகளுக்கு மேற்புறக் குறியீடு இல்லை. கூறு அமைப்பு வரைபடமும் பாகப் பட்டியலும் பொருந்திய பின் அடையாளம் காணுங்கள்.</p></details></li>
+</ol>
+<p class="pcb-notice"><strong>Visual learning only.</strong> This is not an instruction to power, test, replace or accept a part or a solder joint.</p>
+<p class="pcb-lesson-links"><a href="/components/resistor/">Resistor profile</a><a href="/components/capacitor/">Capacitor profile</a><a href="#solder-inspection">Continue to solder inspection</a></p>
 </section>
 <section id="solder-inspection" aria-labelledby="solder-title">
 <h2 id="solder-title">PCB solder inspection practice</h2>

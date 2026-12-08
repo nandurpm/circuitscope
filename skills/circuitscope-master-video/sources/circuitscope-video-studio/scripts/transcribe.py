@@ -6,14 +6,14 @@ Translation to English must be separately reviewed; ASR may make mistakes.
 import argparse, importlib.util, json, pathlib, sys
 p=argparse.ArgumentParser()
 p.add_argument('video');p.add_argument('--language',default='ta');p.add_argument('--model',default='small')
-p.add_argument('--output',default='transcript.txt');p.add_argument('--json-output');p.add_argument('--srt-output')
+p.add_argument('--allow-model-download',action='store_true',help='Only with explicit approval; default is local cached model only');p.add_argument('--output',default='transcript.txt');p.add_argument('--json-output');p.add_argument('--srt-output')
 a=p.parse_args()
 if not importlib.util.find_spec('faster_whisper'):
     sys.exit('Optional dependency missing: pip install faster-whisper (first use requires downloading the speech model)')
 from faster_whisper import WhisperModel
-model=WhisperModel(a.model,device='cpu',compute_type='int8')
-segments,meta=model.transcribe(a.video,language=a.language,vad_filter=True)
-rows=[{'start':round(s.start,3),'end':round(s.end,3),'text':s.text.strip()} for s in segments]
+model=WhisperModel(a.model,device='cpu',compute_type='int8',local_files_only=not a.allow_model_download)
+segments,meta=model.transcribe(a.video,language=a.language,vad_filter=False,word_timestamps=True)
+rows=[{'start':round(s.start,3),'end':round(s.end,3),'text':s.text.strip(),'words':[{'start':w.start,'end':w.end,'word':w.word} for w in (s.words or [])]} for s in segments]
 pathlib.Path(a.output).write_text('\n'.join(f"[{x['start']:.2f} - {x['end']:.2f}] {x['text']}" for x in rows)+'\n',encoding='utf-8')
 if a.json_output:pathlib.Path(a.json_output).write_text(json.dumps({'language':a.language,'segments':rows},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 if a.srt_output:

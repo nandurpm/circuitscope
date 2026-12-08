@@ -1,7 +1,7 @@
 # Engineering QA, safe execution and media integrity (V4)
 
 ## Verified output only
-- Never claim a render unless the MP4 exists and passed `probe_media.py --v4` (decode OK, 1080x1920, 30 fps, H.264 yuv420p, AAC 48 kHz, <= 50 s, no blank segments, true peak <= -1 dBTP) and frames/audio were inspected.
+- Never claim a render unless the MP4 exists and passed `probe_media.py --v4` (decode OK, 1080x1920, 30 fps, H.264 yuv420p, AAC 48 kHz, measured narration-derived duration, no blank segments, true peak <= -1 dBTP) and frames/audio were inspected, full narration and translation coverage confirmed, and the final QA record passed.
 - Distinguish true 3D / real footage / AI footage / illustrative 2D explicitly. Physics is non-negotiable: energy balance, direction, switch state, interlocks, polarity, components.
 - Missing tool/model/dependency: report the limitation; never produce misleading output.
 

@@ -3,10 +3,10 @@
 
 CircuitScope Version 4 rules implemented here:
   * Narration is supplied by the user (MP3/WAV) and is the MASTER timeline. It is never synthesised, cloned, sped up, trimmed or filtered
-    (only decoded and resampled to 48 kHz). If it does not fit 50 s including the outro, the script REPORTS and stops.
+    (only decoded and resampled to 48 kHz). Duration follows narration plus padding and outro. An explicit maximum is optional.
   * Light mode is the default theme (design/circuitscope_design.json); alternative themes only by plan/--theme or subject need.
   * English subtitles are burned in (Inter Medium, max 2 lines, Reels safe area). No SRT is delivered; the ASS file is a temp artefact.
-  * Output: 1080x1920, 30 fps, H.264 yuv420p, AAC 48 kHz, <= 50 s including the original CircuitScope outro (appended once).
+  * Output: 1080x1920, 30 fps, H.264 yuv420p, AAC 48 kHz, narration-driven duration including the original CircuitScope outro (appended once).
 """
 import argparse, json, pathlib, re, shutil, subprocess, sys, tempfile
 HERE=pathlib.Path(__file__).resolve().parent
@@ -52,15 +52,15 @@ def main():
     p.add_argument('--silent-preview',action='store_true',help='Allow a clearly-labelled silent render when no narration is available (NOT a final video)')
     p.add_argument('--cues',type=pathlib.Path,help='JSON [{start,end,text}] English subtitle cues aligned to the real narration (final-timeline seconds)')
     p.add_argument('--theme',help='Theme override (default light; see design/circuitscope_design.json)')
-    p.add_argument('--music',type=pathlib.Path,help='Licensed/original music; otherwise an original bed is synthesised');p.add_argument('--no-music',action='store_true')
+    p.add_argument('--music',type=pathlib.Path,help='Licensed/original music; otherwise bundled track or original generated bed');p.add_argument('--no-music',action='store_true')
     p.add_argument('--lead-in',type=float,default=0.4,help='silence before the first narration word (default 0.4 s, so the first word is never clipped)');p.add_argument('--tail',type=float,default=0.6,help='silence after the last word (default 0.6 s, longer than the 0.4 s outro crossfade)')
-    p.add_argument('--no-outro',action='store_true',help='Skip the CircuitScope outro (only if the user explicitly says so)')
+    p.add_argument('--max-duration',type=float,help='Optional user-requested total cap');p.add_argument('--script',type=pathlib.Path,help='Approved complete English translation');p.add_argument('--no-outro',action='store_true',help='Skip the CircuitScope outro (only if the user explicitly says so)')
     p.add_argument('--logo',type=pathlib.Path,help='Deprecated/ignored: the original logo is applied once by the outro step')
     p.add_argument('--fps',type=int,default=30,choices=[30]);p.add_argument('--keep-work',action='store_true')
     a=p.parse_args()
     for tool in ('ffmpeg','ffprobe'):
         if not shutil.which(tool):p.error(f'{tool} not installed')
-    for f in [a.plan,a.narration,a.music,a.cues]:
+    for f in [a.plan,a.narration,a.music,a.cues,a.script]:
         if f and not f.is_file():p.error(f'Missing file: {f}')
     if a.logo:print('NOTE: --logo is ignored in Version 4; the original CircuitScope outro is appended once by outro.py.',file=sys.stderr)
     design=cs_design.load_design();plan=json.loads(a.plan.read_text(encoding='utf-8'))
@@ -88,10 +88,10 @@ def main():
     if a.narration:
         D=cs_design.probe_audio_seconds(a.narration)
         for w in cs_design.narration_edge_check(a.narration):print('WARNING:',w,file=sys.stderr)
-        tl=cs_design.plan_timeline(D,a.lead_in,a.tail,design)
+        tl=cs_design.plan_timeline(D,a.lead_in,a.tail,design,max_duration_s=a.max_duration)
         print(f'NARRATION: {D:.3f}s -> main {tl["main_s"]}s + outro {tl["outro_net_s"]}s = {tl["total_s"]}s (cap {tl["cap_s"]}s)')
         if not tl['fits']:
-            sys.exit(f'REPORT: narration is {D:.2f}s; max for 50 s including the outro is {tl["max_narration_s"]}s. Narration was NOT cut, sped up or altered. Ask the user to shorten it or approve changes.')
+            sys.exit(f'REPORT: narration is {D:.2f}s; max for the requested cap including the outro is {tl["max_narration_s"]}s. Narration was NOT cut, sped up or altered. Ask the user to shorten it or approve changes.')
         plan_total=sum(float(s['duration']) for s in scenes);target=tl['main_s']
         if abs(plan_total-target)>0.05:
             k=target/plan_total
@@ -108,8 +108,8 @@ def main():
         p.error('No narration supplied. Request the user\'s Tamil narration MP3/WAV (--narration) before producing the final narrated video, or pass --silent-preview for a labelled preview.')
     total=sum(float(s['duration']) for s in scenes)
     outro_net=0 if a.no_outro else design['outro']['net_added_s']
-    if total+outro_net>design['export']['max_duration_s']+1e-6:
-        sys.exit(f'REPORT: planned {total:.2f}s + outro {outro_net}s exceeds 50 s. Shorten the plan/narration; nothing was cut automatically.')
+    if a.max_duration is not None and total+outro_net>a.max_duration+1e-6:
+        sys.exit(f'REPORT: planned {total:.2f}s + outro {outro_net}s exceeds requested maximum. Shorten the plan/narration; nothing was cut automatically.')
     if total<3:p.error('Video too short')
     a.output.parent.mkdir(parents=True,exist_ok=True)
     work=tempfile.TemporaryDirectory(prefix='circuitscope_');ws=pathlib.Path(work.name)
@@ -117,7 +117,11 @@ def main():
         # ---- subtitles (temp ASS only)
         cues=json.loads(a.cues.read_text(encoding='utf-8')) if a.cues else scene_cues(scenes,a.lead_in if a.narration else 0)
         if not a.cues:print('WARNING: subtitles use coarse scene-level timing. For the final video pass --cues aligned to the real narration.',file=sys.stderr)
-        ass,problems,font=make_subtitles.build_ass(cues,theme,design,auto_split=True)
+        ass,problems,font=make_subtitles.build_ass(cues,theme,design,auto_split=True,duration_s=total)
+        if a.script:
+            problems.extend(make_subtitles.check_script_words(a.script.read_text(encoding='utf-8'),cues))
+        elif a.narration:
+            print('REVIEW PENDING: no approved English translation supplied via --script',file=sys.stderr)
         if problems:sys.exit('SUBTITLE PROBLEMS: '+'; '.join(problems))
         ass_path=ws/'subs.ass';ass_path.write_text(ass,encoding='utf-8')
         # ---- visuals
@@ -138,13 +142,14 @@ def main():
             filt.append(''.join(labels)+f'amix=inputs={len(labels)}:normalize=0,apad=whole_dur={total:.3f},atrim=duration={total:.3f}[nar]');voice_label='nar'
         music=None
         if not a.no_music:
-            music=a.music or make_music(total,ws/'original_bgm.wav')
-            cmd+=['-stream_loop','-1','-i',music]
+            bundled=MASTER/'assets/music/TamilCircuitGroove.mp3'
+            music=a.music or (bundled if bundled.is_file() else make_music(total,ws/'original_bgm.wav'))
+            cmd+=['-i',music]
             ref=a.narration or (narr_files[0] if narr_files else None)
             gain_db=-24.0
             nm=mean_volume_db(ref) if ref else None;mm=mean_volume_db(music)
             if nm is not None and mm is not None:gain_db=(nm+design['audio']['music']['level_under_voice_db'])-mm
-            gain_db=max(-40.0,min(6.0,gain_db))
+            gain_db=min(-14.0,gain_db)
             fi,fo=design['audio']['music']['fade_in_s'],design['audio']['music']['fade_out_s']
             filt.append(f'[{n_in}:a]aresample=48000,aformat=channel_layouts=stereo,volume={gain_db:.2f}dB,atrim=duration={total:.3f},afade=t=in:d={fi},afade=t=out:st={max(0,total-fo):.3f}:d={fo}[mus]')
             print(f'MUSIC: {gain_db:+.1f} dB (target {design["audio"]["music"]["level_under_voice_db"]} dB under narration, plus ducking while speech plays)')
@@ -173,7 +178,11 @@ def main():
             call([sys.executable,outro,main_out,a.output])
         rep=info(a.output);v=next(x for x in rep['streams'] if x['codec_type']=='video');dur=float(rep['format']['duration'])
         if (v['width'],v['height'])!=(1080,1920):raise RuntimeError('Render dimension QA failed')
-        if dur>50.02:raise RuntimeError(f'Final duration {dur:.2f}s exceeds 50 s')
+        if abs(dur-(total+outro_net))>0.07:raise RuntimeError(f'Final duration {dur:.3f}s differs from planned {total+outro_net:.3f}s')
+        if a.max_duration is not None and dur>a.max_duration+0.05:raise RuntimeError('Final duration exceeds explicit maximum')
+        if a.narration:
+            vw,vn=cs_design.verify_narration_in_output(a.narration,a.output,a.lead_in)
+            if vw:sys.exit('FINAL NARRATION CHECK FAILED: '+'; '.join(vw))
         if (a.narration or narr_files) and not any(s['codec_type']=='audio' for s in rep['streams']):raise RuntimeError('Narration audio missing in finished MP4')
         print(json.dumps({'file':str(a.output),'duration_seconds':round(dur,3),'resolution':'1080x1920','fps':30,'theme':theme,'narration':'external, untouched' if (a.narration or narr_files) else 'NONE (silent preview - not final)',
                           'subtitles':'English, burned-in (temp ASS removed)','outro':not a.no_outro,'visuals':'procedural 2.5D illustration unless real footage/3D renders were supplied as scene video/image'},ensure_ascii=False,indent=2))

@@ -23,6 +23,7 @@ At `http://127.0.0.1:8000/ask/`, the static server deliberately provides no AI e
 | --- | --- |
 | `ASK_AI_ENABLED` | Leave unset unless the selected environment has a verified budget limiter and configured free plans. Unset or false keeps all provider calls disabled. |
 | `ASK_LIMITER` | Private service binding to the optional companion in `workers/ask-limiter/`. An absent, unavailable, or invalid binding fails closed; client search remains available. |
+| `NVIDIA_NIM_API_KEY` | NVIDIA Developer Program key, preview only. Also needs `ASK_NIM_PROTOTYPE=true` after confirming the free prototype entitlement. The hosted developer endpoint is not enabled for the public site. |
 | `GEMINI_API_KEY` | Existing encrypted Gemini Developer API secret. This environment also needs `ASK_GEMINI_FREE_TIER=true` only after the project is independently confirmed on the Free tier. |
 | `AI` | Workers AI binding added under Pages Settings → Bindings → Workers AI in the **Preview** environment for testing. Allow calls via `ASK_WORKERS_AI_FREE_PLAN=true` only after confirming the account’s Workers Free plan and hard daily cap. |
 | `OpenRouter_API_Key` | Optional encrypted secret, exact case. Uses the free-only router with a zero-price provider constraint. Skip when absent. |
@@ -31,9 +32,10 @@ Do not copy production keys into code, local environment files, PRs, or chat. If
 
 ## Provider settings
 
-1. [Gemini Developer API pricing](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite): `gemini-3.5-flash-lite` (standard text, verified free-tier listing).
-2. [Cloudflare Workers AI model](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/): `@cf/google/gemma-4-26b-a4b-it` via the `AI` binding. Check [Workers AI pricing and Free limits](https://developers.cloudflare.com/workers-ai/platform/pricing/).
-3. [OpenRouter Free Models Router](https://openrouter.ai/openrouter/free): `openrouter/free`, no paid fallback.
-4. Local site search with verified component, field-note, ElectroLab, and PCB lesson routes.
+1. [NVIDIA NIM API catalog prototype](https://docs.api.nvidia.com/nim/docs/product): `nvidia/nemotron-3-nano-30b-a3b`. Free developer prototyping only; skip outside the approved preview.
+2. [OpenRouter Free Models Router](https://openrouter.ai/openrouter/free): `openrouter/free`, no paid fallback.
+3. [Gemini Developer API pricing](https://ai.google.dev/gemini-api/docs/pricing): `gemini-3.5-flash-lite`, only after verifying the selected project is Free.
+4. [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/): `@cf/ibm-granite/granite-4.0-h-micro` via the bound Workers Free preview.
+5. Local site search with verified CircuitScope routes.
 
 The endpoint limits body size, question length, retrieved context, output tokens, output length, and wall time. The optional limiter atomically admits 20 AI requests per UTC day, 6 per UTC minute globally, and 3 per UTC minute per client digest, shared across locations. It does not make a paid provider free: keep the per-provider account checks above. Logs use fixed failure labels and do not include questions, IDs, keys, or provider response bodies. Answers are plain text, and all clickable result links come from the checked-in index rather than provider output.

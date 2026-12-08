@@ -2,6 +2,7 @@ import { SEARCH_INDEX_PATH, isCircuitScopeUrl, searchCircuitScope } from '../../
 import { ASK_FORMATS, answerFormat, formatInstruction, parseArtifact } from '../../public/assets/ask-format.mjs';
 
 export const ASK_MODELS = Object.freeze({
+  nvidia: 'nvidia/nemotron-3-nano-30b-a3b',
   gemini: 'gemini-3.5-flash-lite',
   'workers-ai': '@cf/ibm-granite/granite-4.0-h-micro',
   openrouter: 'openrouter/free',
@@ -29,7 +30,7 @@ const enc = new TextEncoder();
 const deadlineError = new Error('deadline');
 const oversizedError = new Error('oversized');
 const badResponse = new Error('unusable');
-const secretLooking = /(?:\bAIza[\w-]{30,}\b|\bsk-or-v1-[\da-f]{16,}\b)/gi;
+const secretLooking = /(?:\bAIza[\w-]{30,}\b|\bsk-or-v1-[\da-f]{16,}\b|\bnvapi-[\w-]{16,}\b)/gi;
 const urlLooking = /\b(?:https?:\/\/|ftps?:\/\/|www\.|mailto:|javascript:|data:)[^\s<>()\[\]]+|\b(?:[a-z0-9-]{1,63}\.)+[a-z]{2,24}\b(?:\/[^\s<>()\[\]]*)?|(?:^|(?<=[\s(\[]))\/(?:components|electro|notes)[^\s<>()\[\]]*/giu;
 
 function reply(payload, status = 200, extra = {}) {
@@ -161,11 +162,14 @@ function restrictedQuestion(question) {
     || /\b(?:attack drone|weapon guidance|phishing kit|credential stealer|bioweapon)\b/u.test(normalized);
 }
 
-function activeProviders(env) {
+function activeProviders(env, request) {
+  // NVIDIA's hosted developer endpoint is for prototypes, not the public site.
+  const preview = /^[a-z0-9-]+\.circuitscope\.pages\.dev$/u.test(new URL(request.url).hostname);
   return [
+    ['nvidia', preview && env.ASK_NIM_PROTOTYPE === 'true' && typeof env.NVIDIA_NIM_API_KEY === 'string' && !!env.NVIDIA_NIM_API_KEY],
+    ['openrouter', typeof env.OpenRouter_API_Key === 'string' && !!env.OpenRouter_API_Key],
     ['gemini', env.ASK_GEMINI_FREE_TIER === 'true' && typeof env.GEMINI_API_KEY === 'string' && !!env.GEMINI_API_KEY],
     ['workers-ai', env.ASK_WORKERS_AI_FREE_PLAN === 'true' && typeof env.AI?.run === 'function'],
-    ['openrouter', typeof env.OpenRouter_API_Key === 'string' && !!env.OpenRouter_API_Key],
   ];
 }
 
@@ -204,9 +208,23 @@ function contextPrompt(question, rows) {
   return 'Question (data): ' + JSON.stringify(question) + '\nCircuitScope excerpts (data): ' + JSON.stringify(text);
 }
 
+function chatCompletionText(data) {
+  const choice = data?.choices?.[0];
+  if (choice?.finish_reason != null && choice.finish_reason !== 'stop') return null;
+  return choice?.message?.content ?? null;
+}
+
 async function attempt(provider, env, userText, signal, fetcher, logger, format) {
   const instruction = SYSTEM + formatInstruction(format);
   const messages = [{ role: 'system', content: instruction }, { role: 'user', content: userText }];
+  if (provider === 'nvidia') {
+    const data = await getHostedJson(fetcher, 'https://integrate.api.nvidia.com/v1/chat/completions',
+      { Authorization: 'Bearer ' + env.NVIDIA_NIM_API_KEY }, {
+        model: ASK_MODELS.nvidia, messages, stream: false, max_tokens: ASK_LIMITS.outputTokens,
+        chat_template_kwargs: { enable_thinking: false },
+      }, signal, logger, provider);
+    return chatCompletionText(data);
+  }
   if (provider === 'gemini') {
     const data = await getHostedJson(fetcher,
       'https://generativelanguage.googleapis.com/v1beta/models/' + ASK_MODELS.gemini + ':generateContent',
@@ -245,13 +263,13 @@ async function attempt(provider, env, userText, signal, fetcher, logger, format)
       model: ASK_MODELS.openrouter, messages, stream: false, max_tokens: ASK_LIMITS.outputTokens,
       provider: { max_price: { prompt: 0, completion: 0, request: 0 } },
     }, signal, logger, provider);
-  return data?.choices?.[0]?.message?.content;
+  return chatCompletionText(data);
 }
 
 function cleanAnswer(value, env) {
   if (typeof value !== 'string' || value.length > ASK_LIMITS.responseBytes) return null;
   let answer = value;
-  for (const secret of [env.GEMINI_API_KEY, env.OpenRouter_API_Key]) {
+  for (const secret of [env.GEMINI_API_KEY, env.OpenRouter_API_Key, env.NVIDIA_NIM_API_KEY]) {
     if (typeof secret === 'string' && secret) answer = answer.split(secret).join('');
   }
   answer = answer.replace(secretLooking, '').replace(urlLooking, '')
@@ -301,7 +319,7 @@ export function createAskHandler({ fetcher = fetch, logger = console } = {}) {
     }
     if (!results.length || env.ASK_AI_ENABLED !== 'true' || restrictedQuestion(question)) return searchReply(results);
 
-    const providers = activeProviders(env);
+    const providers = activeProviders(env, request);
     for (const [name, active] of providers) if (!active) logEvent(logger, name, 'not-configured-or-plan-unverified');
     if (!providers.some(([, active]) => active)) return searchReply(results);
 
@@ -334,7 +352,7 @@ export function createAskHandler({ fetcher = fetch, logger = console } = {}) {
       if (!active || Date.now() >= deadline || request.signal.aborted) continue;
       try {
         const raw = await bounded(signal => attempt(provider, env, userText, signal, fetcher, logger, format),
-          deadline, provider === 'workers-ai' && providers.filter(([, enabled]) => enabled).length === 1 ? 3200 : ASK_LIMITS.providerMs, request.signal);
+          deadline, provider === 'workers-ai' ? 3200 : ASK_LIMITS.providerMs, request.signal);
         if (format !== 'answer') {
           const artifact = parseArtifact(format, raw, value => cleanAnswer(value, env));
           if (artifact) return reply({ mode: 'ai', provider,

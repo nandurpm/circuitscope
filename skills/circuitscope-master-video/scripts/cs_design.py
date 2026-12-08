@@ -271,11 +271,17 @@ def narration_edge_check(path, window_ms=25, thresh_db=-45.0):
 
 
 def probe_audio_seconds(path):
-    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)], capture_output=True, text=True)
-    try:
-        return float(out.stdout.strip())
-    except ValueError:
-        raise RuntimeError(f"cannot read duration of {path}: {out.stderr.strip()}")
+    """Measure decoded PCM duration, including the supplied silence but excluding MP3 encoder padding."""
+    cmd = ["ffmpeg","-v","error","-i",str(path),"-map","0:a:0","-vn","-ac","1","-ar","48000","-f","s16le","-"]
+    with subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL) as proc:
+        size = 0
+        for chunk in iter(lambda:proc.stdout.read(65536),b""):
+            size += len(chunk)
+        proc.stdout.close()
+        if proc.wait() or not size or size % 2:
+            raise ValueError(f"Cannot decode audio duration: {path}")
+    return size / (48000*2)
+
 
 
 def _decode_mono(path, sr=16000):

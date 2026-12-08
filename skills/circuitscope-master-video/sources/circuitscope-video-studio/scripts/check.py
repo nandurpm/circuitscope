@@ -15,11 +15,11 @@ def run(theme):
         (t/'plan.json').write_text(json.dumps(plan,ensure_ascii=False))
         subprocess.run(['ffmpeg','-v','error','-y','-f','lavfi','-i','sine=frequency=190:sample_rate=44100:duration=5.5','-ac','1',str(t/'narration.wav')],check=True)
         out=t/'render.mp4'
-        args=[sys.executable,str(root/'create.py'),str(t/'plan.json'),'--narration',str(t/'narration.wav'),'--output',str(out)]
+        args=[sys.executable,str(root/'create.py'),str(t/'plan.json'),'--narration',str(t/'narration.wav'),'--review-ready','--output',str(out)]
         if theme:args+=['--theme',theme]
         subprocess.run(args,check=True,stdout=subprocess.DEVNULL)
         r=subprocess.run([sys.executable,str(root.parents[2]/'scripts/probe_media.py'),str(out),'--v4'],capture_output=True,text=True)
         assert r.returncode==0,r.stdout+r.stderr
 for th in (None,'dark_cinematic'):
-    run(th);print(f'PASS ({th or "default light"}): 1080x1920 / 30 fps / H.264 / AAC 48 kHz / <=50 s incl. outro / decode OK.')
+    run(th);print(f'PASS ({th or "default light"}): 1080x1920 / 30 fps / H.264 / AAC 48 kHz / adaptive duration incl. outro / decode OK.')
 print('NOT TESTED: real Tamil narration, Blender 3D lanes, ASR, Remotion/HyperFrames.')

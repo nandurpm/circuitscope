@@ -41,6 +41,9 @@ jobs:
       - name: Run skill execution test suite
         run: python -m unittest discover -s skills/circuitscope-master-video/tests -p 'test_*.py' -v
 
+      - name: Render adaptive 65-second synthetic narration fixture
+        run: python skills/circuitscope-master-video/tests/smoke_long_render.py
+
       - name: Compile bundled Python sources
         run: python -m compileall -q skills/circuitscope-master-video
 

@@ -49,6 +49,7 @@ async function fetchAnswer(question, format, controller) {
       body: JSON.stringify({ question, format }),
       signal: controller.signal,
     });
+    if (response.status === 429) return { mode: 'rate-limit' };
     if (!response.ok) return null;
     return await response.json();
   } catch {
@@ -229,7 +230,9 @@ form.addEventListener('submit', async event => {
     if (artifact) renderArtifact(artifact);
     else revealAnswer(response.answer.trim().slice(0, 900), number);
   } else {
-    setAnswerMode('Search only', format === 'flowchart'
+    setAnswerMode('Search only', response?.mode === 'rate-limit'
+      ? 'The preview’s AI request limit has been reached. You can still use site search.'
+      : format === 'flowchart'
       ? 'No verified AI flowchart is available. Try a narrower question or open a related guide.'
       : 'No AI answer is available for this question.');
     if (format === 'table') showSearchTable(rows);

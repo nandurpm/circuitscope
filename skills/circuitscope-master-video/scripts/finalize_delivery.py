@@ -44,6 +44,10 @@ def main():
         tamil_script = evidence_path("tamil_script").read_text(encoding="utf-8").strip()
         if not transcript or not tamil_script:
             raise ValueError("Missing transcript or Tamil script")
+        from narration_review import compare
+        result = compare(tamil_script,transcript)
+        if not result['matches']:
+            raise ValueError('Transcript differs from approved Tamil script; resolve differences by actual listening and document the corrected verbatim transcript, never copy the script as a transcript')
         translation = evidence_path("translation").read_text(encoding="utf-8")
         cues = json.loads(evidence_path("cues").read_text(encoding="utf-8"))
         timeline = plan_timeline(probe_audio_seconds(narration))
@@ -63,7 +67,7 @@ def main():
         im = Image.open(c); fmt, size = im.format, im.size; im.load()
     except Exception as e: sys.exit(f"cover unreadable: {e}")
     if fmt != "PNG" or size != (1080, 1920): sys.exit(f"cover must be PNG 1080x1920, found {fmt} {size}")
-    if len(set(im.convert('RGB').getextrema())) == 1 and all(lo == hi for lo,hi in im.convert('RGB').getextrema()):
+    if all(lo == hi for lo,hi in im.convert('RGB').getextrema()):
         sys.exit('Blank cover cannot be delivered')
     out.mkdir(parents=True, exist_ok=True)
     if any(out.iterdir()): sys.exit('Delivery directory must be empty; refusing to overwrite files')

@@ -144,7 +144,12 @@ def main():
         plan_total=sum(float(s['duration']) for s in scenes);target=tl['main_s']
         if abs(plan_total-target)>0.05:
             k=target/plan_total
-            for s in scenes:s['duration']=round(float(s['duration'])*k,3)
+            for s in scenes:
+                s['duration']=round(float(s['duration'])*k,3)
+                for layer in s.get('layers',[]):
+                    for field in ('start','end'):
+                        if field in layer:layer[field]=round(layer[field]*k,3)
+                    for key in layer.get('keyframes',[]):key['t']=round(key['t']*k,3)
             drift=target-sum(s['duration'] for s in scenes);scenes[-1]['duration']=round(scenes[-1]['duration']+drift,3)
             print(f'NOTE: scene durations rescaled x{k:.3f} to the real narration length (visual retiming only; narration untouched).')
     elif a.voice_files:

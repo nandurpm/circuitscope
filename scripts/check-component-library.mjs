@@ -128,3 +128,11 @@ assert.notEqual(mode,-1);
 const inputs=spec.fields.map(f=>f.key);
 assert.match(calculate(26,inputs,['100','0'],mode).text,/^Temperature: 0 °C$/);
 assert.match(calculate(26,inputs,['101','0'],mode).text,/^Temperature: 2\.55963 °C$/);
+
+const thermocouple=rows.find(r=>r.id==='thermocouple');
+assert.deepEqual([thermocouple.topic,thermocouple.category,thermocouple.photo.credit],['Thermocouple',8,'Sovxx']);
+assert.match(thermocouple.labExercise.en,/100 °C.*25 °C.*4\.096 mV.*1\.000 mV.*3\.096 mV/);
+assert.match(thermocouple.labExercise.extension,/3\.096 \+ 1\.000 = 4\.096 mV.*100 °C.*76 °C/);
+assert.match(thermocouple.labExercise.ta,/\p{Script=Tamil}.*3\.096 mV.*100 °C/u);
+assert.match(index,/data-compare-preset="thermocouple rtd ntc-thermistor"/);
+assert.equal(Math.round((4.096-1)*1000),3096);

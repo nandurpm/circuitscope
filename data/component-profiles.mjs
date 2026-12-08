@@ -395,6 +395,29 @@ photo:photo('Cyfrowy_czujnik_zbli%C5%BCeniowy_z_efektem_Halla.jpg','AgataOst','C
  photo:photo('3_wire_PT100_Sensor.jpg','Suyash Dwivedi','CC BY-SA 4.0','A labelled three-wire Pt100 temperature probe', 'Resized and converted to WebP; metadata removed.')
 },
 {
+ id:'thermocouple',topic:'Thermocouple',name:'Thermocouple (Type K)',category:8,sub:'Temperature sensing',level:'Intermediate',
+ aliases:['K type thermocouple','cold junction compensation','Seebeck effect','வெப்ப இணை','தெர்மோகப்பிள்','குளிர் இணை ஈடுசெய்தல்'],
+ detail:'Two dissimilar metal leads produce a small voltage that depends on the temperatures of the sensing and reference junctions.',
+ tamil:'வெப்ப இணை (Thermocouple) என்பது முனையில் இணைக்கப்பட்ட இரு வேறுபட்ட உலோகக் கம்பிகள். உணரும் முனைக்கும் கருவியின் குறிப்பு இணைப்புக்கும் இடையிலான வெப்பநிலை வேறுபாட்டால் சிறிய மின்னழுத்தம் உருவாகும். உணரும் முனையின் வெப்பநிலையை அறிய, குறிப்பு இணைப்பின் வெப்பநிலையையும் கருவி கணக்கில் எடுக்க வேண்டும்.',
+ use:'Monitoring equipment or process temperatures with a compatible thermocouple input.',
+ principle:'The Seebeck effect produces a voltage when the thermocouple legs span a temperature difference. The raw reading is the difference between two voltages on the same type-specific reference curve. A compatible instrument measures the terminal temperature and adds its equivalent voltage before converting the sum to temperature.',
+ identify:'The representative Type K photo shows a small welded bead, insulated leads and a two-pin connector. A metal sheath may hide the junction on other probes. Read the type marking and data sheet; connector colour alone is not proof of type.',
+ choose:'Match the thermocouple type, polarity, compatible extension wire and instrument input. Verify the assembly temperature rating, junction construction, accuracy and response time for the application.',
+ safety:'The worked example uses hypothetical values only. Do not touch, remove or test an installed probe on live, hot or pressurised equipment.',
+ limits:'The voltage-to-temperature curve is nonlinear. The sensing assembly and readout may have narrower ranges than the reference table. Junction temperature gradients, sensor tolerance and electrical noise can affect the reading. Unlike an RTD, a thermocouple is read as a voltage, not as a resistance.',
+ related:['rtd','ntc-thermistor','digital-multimeter'],
+ labExercise:{
+  title:'Correct a Type K reading for the reference junction',
+  en:'The sensing tip is at 100 °C and the instrument terminals are at 25 °C. From the Type K table with a 0 °C reference, the corresponding voltages are 4.096 mV and 1.000 mV. The ideal raw input is 4.096 − 1.000 = 3.096 mV. How does the instrument recover the tip temperature?',
+  ta:'உணரும் முனை 100 °C; கருவியின் குறிப்பு இணைப்பு 25 °C. 0 °C-ஐக் குறிப்பாகக் கொண்ட Type K அட்டவணையில் இவற்றுக்கு முறையே 4.096 mV, 1.000 mV கிடைக்கும். கருவி அளப்பது 4.096 − 1.000 = 3.096 mV. கருவி மீண்டும் 1.000 mV சேர்த்து 4.096 mV-ஐ அட்டவணையில் பார்த்தால் 100 °C கிடைக்கும்.',
+  extension:'Add the reference-junction equivalent: 3.096 + 1.000 = 4.096 mV. Look up that sum to get 100 °C. Looking up the raw 3.096 mV directly would give about 76 °C, not 100 °C. This example ignores probe and readout errors.',
+  links:[['Compare with the resistance-based RTD profile','/components/rtd/']],
+ },
+ ref:['NIST Monograph 175: Type K voltage table, B7.1.1','https://nvlpubs.nist.gov/nistpubs/Legacy/MONO/nistmonograph175.pdf'],
+ notes:[['Analog Devices: Cold-Junction Compensation in Thermocouples','https://www.analog.com/en/resources/technical-articles/cold-junction-compensation-in-thermocouple-guide.html'],['Analog Devices: MAX31856 thermocouple converter and data sheet','https://www.analog.com/en/products/max31856.html']],
+ photo:photo('Thermocouple0003.jpg','Sovxx','CC BY-SA 3.0','Type K thermocouple with a small welded bead and a yellow two-pin plug','Resized without cropping and converted to WebP; metadata removed.')
+},
+{
  id:'arduino-uno',topic:'Arduino',name:'Arduino UNO R3',category:13,sub:'Microcontroller development boards',level:'Beginner',aliases:['UNO Rev3','ATmega328P','Arduino board','ஆர்டுயினோ','அர்டுயினோ'],
  detail:'A programmable 5 V development board for learning inputs, outputs and basic control.',
  tamil:'ஆர்டுயினோ UNO R3 என்பது ATmega328P கொண்ட 5 V மைக்ரோகண்ட்ரோலர் பலகை. பொத்தான் போன்ற உள்ளீடுகளை வாசிக்கவும் LED போன்ற வெளியீடுகளைக் கட்டுப்படுத்தவும் நிரல் எழுதலாம். மற்ற Arduino பலகைகளின் மின்னழுத்தமும் பின் அமைப்பும் மாறலாம்.',

@@ -40,6 +40,9 @@ assert.match(comparison.find(e=>e.url.endsWith('/rccb/')).excerpt,/no integral o
 assert.match(comparison.find(e=>e.url.endsWith('/rcbo/')).excerpt,/overload and short-circuit protection/u);
 assert.equal(urls('loaded voltage divider simulation')[0],'/electro/#tools/simulations/loaded-divider');
 assert.equal(urls('Switch bounce and debounce')[0],'/electro/#tools/simulations/switch-debounce');
+for (const q of ['PCB part identification','PCB markings and bill of materials','கூறு அடையாளம் பாகப் பட்டியல்'])
+  assert.equal(urls(q)[0],'/electro/pcb/#part-identification');
+assert.equal(urls('type k thermocouple')[0],'/components/thermocouple/');
 assert.equal(urls('PCB solder inspection')[0],'/electro/pcb/#solder-inspection');
 assert.equal(urls('PCB decoupling return path')[0],'/electro/pcb/#decoupling-layout');
 assert.equal(urls('எஸ்கலேட்டரை நிறுத்தும் பாதுகாப்புச் சுவிட்சுகள்')[0],'/notes/escalator-safety-switches/');

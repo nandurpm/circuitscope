@@ -1,6 +1,6 @@
 {
   "_comment": "CircuitScope central design system, Version 4. Permanent brand standards live here; topic-specific requirements live in the per-video prompt/storyboard. Every renderer must read or explicitly mirror these tokens. Edit values here, not inside individual renderers.",
-  "version": "4.0.0",
+  "version": "4.3.0",
   "brand": {
     "name": "CircuitScope",
     "logo": "sources/circuitscope-outro/logo.png",
@@ -516,7 +516,7 @@
     ]
   },
   "story_pattern": {
-    "total_max_s": 50,
+    "total_max_s": null,
     "segments": [
       {
         "id": "hook",
@@ -561,7 +561,7 @@
         "goal": "CircuitScope signature outro"
       }
     ],
-    "note": "Guidelines, not rigid. Scale scene boundaries to the real narration length and the topic; keep the sequence recognisable."
+    "note": "Reference beat proportions only; scale to the measured narration and fixed padding/outro. No default duration cap."
   },
   "animation": {
     "language": [
@@ -641,7 +641,7 @@
       "level_under_voice_db": -22,
       "duck_db_while_speaking": -10,
       "fade_in_s": 0.8,
-      "fade_out_s": 1.2,
+      "fade_out_s": 0.5,
       "source": "original/licensed only; scripts/ or circuitscope-video-studio/scripts/music.py makes original beds"
     },
     "sfx": {
@@ -720,7 +720,7 @@
     "fps": 30,
     "audio_codec": "aac",
     "audio_sample_rate_hz": 48000,
-    "max_duration_s": 50,
+    "max_duration_s": null,
     "x264": {
       "crf": 18,
       "preset": "medium",

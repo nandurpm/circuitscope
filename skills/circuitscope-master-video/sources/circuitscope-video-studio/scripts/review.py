@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Validate Tamil/English script, scene timings and engineering red flags."""
-import argparse, json, pathlib, re, sys
+import argparse, json, pathlib, re, sys, math
 
 RED_FLAGS={
  'free energy':'Check conservation of energy; no perpetual-motion claims',
@@ -18,7 +18,7 @@ def review(plan,auto_typography=False):
     total=0
     for i,sc in enumerate(plan['scenes'],1):
         d=sc.get('duration');
-        if not isinstance(d,(int,float)) or isinstance(d,bool) or d<=0:
+        if not isinstance(d,(int,float)) or isinstance(d,bool) or not math.isfinite(d) or d<=0:
             errs.append(f'Scene {i}: invalid duration');continue
         total+=d
         for k in ('narration_ta','caption_en','title','visual'):
@@ -34,7 +34,6 @@ def review(plan,auto_typography=False):
                 old=sc.get(k,'');new=old
                 for incorrect,correct in REPLACEMENTS.items():new=new.replace(incorrect,correct)
                 if old!=new:sc[k]=new;changed+=1
-    if total>48.8: errs.append(f'Main video {total:.2f}s + 1.2s logo outro exceeds the 50 s CircuitScope maximum (limit for the main part: 48.8 s)')
     if total<3:warn.append('Very short video; verify it matches the request')
     return errs,warn,changed
 

@@ -84,7 +84,7 @@ test('Gemini quota failure falls to bound Workers AI and limits completion', asy
   assert.equal(data.provider, 'workers-ai');
   assert.deepEqual(calls.map(c => c[0]), ['admit', 'gemini', 'workers']);
   assert.equal(calls[2][1], ASK_MODELS['workers-ai']);
-  assert.equal(calls[2][2].max_completion_tokens, ASK_LIMITS.outputTokens);
+  assert.equal(calls[2][2].max_tokens, 72);
   assert.deepEqual(logs, [['[ask]', 'gemini', 'quota']]);
 });
 
@@ -202,4 +202,17 @@ test('a stalled limiter fails closed without delaying static search indefinitely
   assert.equal(data.mode, 'search');
   assert(data.results.length);
   assert.deepEqual(calls, []);
+});
+for (const [label, workers, expected] of [
+  ['complete Tamil', {choices:[{finish_reason:'stop',message:{content:'மின்தடை மின்னோட்டத்தைக் கட்டுப்படுத்துகிறது.'}}]}, 'ai'],
+  ['explicit length', {choices:[{finish_reason:'length',message:{content:'மின்தடை மின்னோட்டத்தைக் கட்டுப்படுத்துகிறது.'}}]}, 'search'],
+  ['legacy fragment', {response:'மின்தடை மின்னோட்டத்தைக் கட்டு'}, 'search'],
+  ['wrong-language legacy', {response:'A resistor limits current.'}, 'search'],
+  ['valid legacy', {response:'மின்தடை மின்னோட்டத்தைக் கட்டுப்படுத்துகிறது.'}, 'ai'],
+]) test(label, async () => {
+  const {run,env,calls} = harness({workers,overrides:{GEMINI_API_KEY:undefined,OpenRouter_API_Key:undefined}});
+  const data=await (await run({request:request({question:'மின்தடையின் வேலை என்ன?'}),env})).json();
+  assert.equal(data.mode,expected);
+  assert.equal(calls.find(c=>c[0]==='workers')[2].max_tokens,128);
+  assert(data.results.some(r=>r.url==='/components/resistor/'));
 });

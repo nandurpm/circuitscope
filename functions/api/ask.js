@@ -218,10 +218,25 @@ async function attempt(provider, env, userText, signal, fetcher, logger) {
       .map(part => part.text).join(' ') : null;
   }
   if (provider === 'workers-ai') {
+    const tamil = /[\u0b80-\u0bff]/u.test(userText.split('\n', 1)[0]);
+    if (tamil) messages[0].content += ' For this question, give one complete short Tamil sentence ending with a period.';
     const data = await env.AI.run(ASK_MODELS[provider], {
-      messages, stream: false, max_tokens: 72, temperature: 0.2,
+      messages, stream: false, max_tokens: tamil ? 128 : 72, temperature: 0.2,
     });
-    return data?.choices?.[0]?.message?.content ?? data?.response;
+    const choice = data?.choices?.[0];
+    const finish = choice?.finish_reason ?? data?.finish_reason;
+    if (finish != null && finish !== 'stop') {
+      logEvent(logger, provider, finish === 'length' ? 'completion-limit' : 'incomplete-completion');
+      return null;
+    }
+    const answer = choice?.message?.content ?? data?.response;
+    if (tamil && (typeof answer !== 'string'
+      || !/[\u0b80-\u0bff]/u.test(answer) || !/[.!?।][”"’']?$/u.test(answer.trim())
+      || answer.trim().length > ASK_LIMITS.answer)) {
+      logEvent(logger, provider, 'incomplete-tamil');
+      return null;
+    }
+    return answer;
   }
   const data = await getHostedJson(fetcher, 'https://openrouter.ai/api/v1/chat/completions',
     { Authorization: 'Bearer ' + env.OpenRouter_API_Key }, {
@@ -316,7 +331,7 @@ export function createAskHandler({ fetcher = fetch, logger = console } = {}) {
           deadline, provider === 'workers-ai' && providers.filter(([, enabled]) => enabled).length === 1 ? 3200 : ASK_LIMITS.providerMs, request.signal);
         const answer = cleanAnswer(raw, env);
         if (answer) return reply({ mode: 'ai', provider, answer, results });
-        logEvent(logger, provider, 'empty-answer');
+        if (provider === 'workers-ai') logEvent(logger, provider, 'empty-answer');
       } catch (error) {
         logEvent(logger, provider, error === deadlineError ? 'timeout' : 'unavailable');
       }

@@ -10,8 +10,8 @@
   <link rel="icon" href="/favicon.ico">
   <script src="/theme.js?v=ist-edition-2"></script>
   <link rel="stylesheet" href="/style.css?v=component-nav-1">
-  <link rel="stylesheet" href="/ask/ask.css">
-  <script type="module" src="/ask/ask.mjs"></script>
+  <link rel="stylesheet" href="/ask/ask.css?v=preview-formats-1">
+  <script type="module" src="/ask/ask.mjs?v=preview-fallback-2"></script>
 </head>
 <body class="home ask-page">
   <a class="skip" href="#ask-content">Skip to Ask CircuitScope</a>
@@ -44,6 +44,7 @@
       <h2 id="question-title">What are you trying to understand?</h2>
       <label for="ask-question">Engineering question <span lang="ta">· உங்கள் கேள்வி</span></label>
       <textarea id="ask-question" maxlength="400" rows="3" required autocomplete="off" aria-describedby="ask-help" placeholder="Example: Why does a relay coil need a flyback diode?"></textarea>
+      <label class="ask-format" for="ask-format">Answer format <select id="ask-format"><option value="auto">Automatic</option><option value="answer">Short answer</option><option value="table">Table</option><option value="flowchart">Flowchart</option></select></label>
       <p id="ask-help" class="ask-help">Up to 400 characters. Don’t include personal or confidential information. <strong>Ask</strong> may send your question to an AI provider. <strong>Search only</strong> searches the site without using AI.</p>
       <div class="ask-actions">
         <button type="submit" class="primary ask-primary" value="ask" disabled>Ask CircuitScope <span aria-hidden="true">→</span></button>
@@ -60,6 +61,7 @@
         </div>
         <p class="ask-status" id="ask-answer-status" role="status" aria-live="polite" aria-atomic="true"></p>
         <p class="ask-answer-text" id="ask-answer" dir="auto" hidden></p>
+        <div class="ask-artifact" id="ask-artifact" hidden></div>
       </section>
       <section class="ask-results" aria-labelledby="ask-results-title">
         <p class="eyebrow">02 / SOURCES</p>

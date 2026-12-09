@@ -11,10 +11,11 @@ with sync_playwright() as p:
   page.on('pageerror',lambda ex:bad.append(str(ex)))
   page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(64)
   if out: page.screenshot(path=out/'component-library-desktop.png')
-  for query in ('photo eye','ஒளிமின் உணரி'):
+  for query, expected in (('photo eye', {'photoelectric-sensor'}), ('ஒளிமின் உணரி', {'photoelectric-sensor', 'photodiode'})):
     page.locator('#query').fill(query)
-    expect(page.locator('.component-card:visible')).to_have_count(1)
-    expect(page.locator('.component-card:visible')).to_have_attribute('data-id','photoelectric-sensor')
+    hits=page.locator('.component-card:visible')
+    expect(hits).to_have_count(len(expected))
+    assert set(hits.evaluate_all('cards => cards.map(card => card.dataset.id)'))==expected
   page.get_by_role('link',name='Photoelectric sensor',exact=True).click()
   expect(page.locator('h1')).to_have_text('Photoelectric sensor')
   expect(page.get_by_text('Predict the output when a box breaks the beam')).to_be_visible()

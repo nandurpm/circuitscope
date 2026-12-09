@@ -64,7 +64,7 @@ with sync_playwright() as playwright:
         expect(page.locator("#ask-mode")).to_have_text("Search only")
         expect(page.locator("#ask-results").locator(f'a[href="{SIMULATION}"]')).to_be_visible()
         assert len(requests) == 1 and requests[0].request.method == "POST", (width, len(requests))
-        assert requests[0].request.post_data_json == {"question": QUESTION}, width
+        assert requests[0].request.post_data_json == {"question": QUESTION, "format": "answer"}, width
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), width
         assert not errors, (width, errors)
         page.close()
@@ -100,6 +100,29 @@ with sync_playwright() as playwright:
     expect(page.locator("#ask-answer")).to_be_hidden()
     assert len(requests) == 1, "Search-only mode must not call the API"
     assert not errors, errors
+    for kind, artifact in (
+        ("table", {"kind": "table", "columns": ["Part", "Meaning"], "rows": [["A", "First"], ["B", "Second"]]}),
+        ("flowchart", {"kind": "flowchart", "steps": ["Read input", "Compare thresholds", "Update output"]}),
+    ):
+        page = browser.new_page(viewport={"width": 320, "height": 850}, reduced_motion="reduce")
+        requests, errors = [], []
+        network_guard(page, requests, errors, hold_api=True)
+        page.goto(BASE + "/ask/")
+        page.get_by_label("Engineering question").fill(QUESTION)
+        page.get_by_label("Answer format").select_option(kind)
+        page.get_by_role("button", name="Ask CircuitScope").click()
+        expect(page.locator("#ask-answer-status")).to_contain_text("Looking for an AI answer")
+        assert len(requests) == 1 and requests[0].request.post_data_json["format"] == kind
+        requests[0].fulfill(json={"mode": "ai", "answer": "Structured result", "artifact": artifact, "results": [{"url": SIMULATION}]})
+        expect(page.locator("#ask-mode")).to_have_text("AI answer")
+        if kind == "table":
+            expect(page.locator("#ask-artifact table")).to_be_visible()
+            expect(page.locator("#ask-artifact tbody tr")).to_have_count(2)
+        else:
+            expect(page.locator("#ask-artifact li")).to_have_count(3)
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        assert not errors, errors
+        page.close()
     browser.close()
 
-print("Ask CircuitScope browser checks passed: six widths, keyboard access, offline API, local-first results, Tamil search, blank input, and untrusted answer text.")
+print("Ask CircuitScope browser checks passed: six widths, keyboard access, offline API, local-first results, Tamil search, blank input, safe answer text, tables, and flowcharts.")

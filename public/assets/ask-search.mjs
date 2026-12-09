@@ -11,7 +11,7 @@ const TAMIL = /\p{Script=Tamil}/u;
 export function isCircuitScopeUrl(value) {
   return typeof value === 'string' && (
     /^\/(?:components|notes)\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/u.test(value) ||
-    /^\/electro\/(?:contactor\/|pcb\/(?:#(?:solder-inspection|decoupling-layout))?|#(?:tools\/(?:simulations\/[a-z0-9]+(?:-[a-z0-9]+)*|calculators\/c[1-9][0-9]*)|learn\/lessons\/[a-z0-9]+(?:-[a-z0-9]+)*))$/u.test(value)
+    /^\/electro\/(?:contactor\/|pcb\/(?:#(?:solder-inspection|decoupling-layout|part-identification))?|#(?:tools\/(?:simulations\/[a-z0-9]+(?:-[a-z0-9]+)*|calculators\/c[1-9][0-9]*)|learn\/lessons\/[a-z0-9]+(?:-[a-z0-9]+)*))$/u.test(value)
   );
 }
 

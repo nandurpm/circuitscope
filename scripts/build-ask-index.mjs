@@ -98,6 +98,15 @@ function labRows() {
   const pcbIntro=pcb.split('<h1>')[1]?.split('<h2')[0]??'';
   add({type:'lesson',url:pcbUrl,title:indexedTitle(pcb),keywords:'printed circuit board arduino surface mount through hole pcb பலகை',
     passages:excerptPairs(paragraphs(pcbIntro,'en'),paragraphs(pcbIntro,'ta'))});
+  const partId='part-identification', partMarker='id="'+partId+'"';
+  assert.equal(pcb.split(partMarker).length,2,'Expected exactly one PCB identification anchor');
+  const partIntro=pcb.slice(pcb.indexOf(partMarker)).split(/<figure\b|<\/section>/u,1)[0];
+  const en=paragraphs(partIntro,'en'), ta=paragraphs(partIntro,'ta');
+  assert.equal(en.length,1,'Expected one English PCB identification introduction');
+  assert.equal(ta.length,1,'Expected one Tamil PCB identification introduction');
+  add({type:'lesson',url:pcbUrl+'#'+partId,title:indexedTitle(partIntro,'h2'),
+    keywords:'pcb parts part identification smd resistor marking 103 bill of materials bom reference designator கூறு அடையாளம் பலகைக் குறியீடு பாகப் பட்டியல்',
+    passages:excerptPairs(en,ta)});
   for(const [id,keywords] of [
     ['solder-inspection','pcb solder inspection cracked joint tombstone jumper defect சால்டர் குறைபாடு ஆய்வு'],
     ['decoupling-layout','pcb capacitor decoupling loop current grounding layout return path மின்தேக்கி திரும்பும் பாதை']

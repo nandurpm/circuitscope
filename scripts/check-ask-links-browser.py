@@ -23,6 +23,8 @@ with sync_playwright() as p:
             heading = page.locator("#lab-detail #detail-title")
         elif "#solder-inspection" in url:
             heading = page.locator("#solder-inspection h2")
+        elif "#part-identification" in url:
+            heading = page.locator("#part-identification h2")
         elif "#decoupling-layout" in url:
             heading = page.locator("#decoupling-layout h2")
         else:

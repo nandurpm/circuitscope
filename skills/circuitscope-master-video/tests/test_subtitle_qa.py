@@ -88,7 +88,7 @@ class SubtitleQATests(unittest.TestCase):
 
     def test_unbreakable_text_cannot_overflow_subtitle_safe_area(self):
         _, problems, _ = self.build([cue(0, 3, "W" * 180)], auto_split=True)
-        self.assertIn("does not fit the two-line subtitle safe area", " ".join(problems))
+        self.assertIn("does not fit the two-line subtitle bottom band", " ".join(problems))
 
     def test_tamil_vowel_changes_fail_and_canonically_equivalent_spelling_passes(self):
         approved = "VFD வேகம் கொள்"

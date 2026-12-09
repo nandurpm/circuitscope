@@ -1,7 +1,7 @@
 # Master–Child integration for Claude Code
 
 ## Discovery and compatibility
-Use the sibling `skills/circuitscope-child-skill/SKILL.md` inside the CircuitScope Claude marketplace plugin, or `.claude/skills/circuitscope-child-skill/SKILL.md` when installed as project-local skills. In a user-local Claude Code setup the skills may instead be under `~/.claude/skills/`. Read the Child skill's `references/shot-planning.md` for storyboards or `references/review-and-repair.md` for draft diagnosis. Do not install dependencies or reach out to third-party services merely to discover it.
+Use the sibling `skills/circuitscope-child-skill/SKILL.md` inside the CircuitScope Claude marketplace plugin, or `.claude/skills/circuitscope-child-skill/SKILL.md` when installed as project-local skills. In a user-local Claude Code setup the skills may instead be under `~/.claude/skills/`. Read the Child skill's `circuitscope-child-skill/references/shot-planning.md` for storyboards or `circuitscope-child-skill/references/review-and-repair.md` for draft diagnosis. Do not install dependencies or reach out to third-party services merely to discover it.
 
 **Preflight:** test whether Child's SKILL.md exists and is readable; if yes, load its directions once. If missing or invalid, record “Child unavailable; Master fallback” and continue with Master-only work. Neither skill's presence implies video-generating tool access.
 

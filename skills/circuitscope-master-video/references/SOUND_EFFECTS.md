@@ -2,12 +2,8 @@
 
 Tool: `scripts/sfx_mix.py` — synthesizes effects (no copyrighted samples) and adds them UNDER the finished reel's audio.
 
-## Final-mix BGM gate
-Make this decision only after assembling all scenes, the intro and the outro, at the final audio-mix stage. Inspect the whole finished audio timeline/stems. Add `assets/music/TamilCircuitGroove.mp3` only when narration is the sole existing audio. Any sound effect anywhere—including a logo click or outro chime—or any background music already present means skip this BGM for the entire video; do not remove existing audio to make it eligible.
-
-For eligible narration-only videos, mix the supplied MP3 at no more than 0.20× its original amplitude (about -14 dB), and lower it further if it competes with the Tamil narration. Do not modify the supplied narration file. Trim BGM to the exact finished-video duration, do not loop, and apply a short 0.5 s fade-out at the end. If the MP3 is missing, leave the assembled video's original audio unchanged and report the missing asset.
-
-Verify the gate with all three cases: (1) narration only -> add BGM; (2) narration plus any SFX, including a logo click/outro chime -> skip BGM; (3) narration plus existing music -> skip BGM. A skipped or missing BGM must never delay delivery or alter the original audio.
+## Unified audio mix
+Use one authorized original/licensed BGM track, preferably the bundled track when available. Its presence is compatible with relevant SFX and the original outro. Do not add duplicate music or loop the bundled track. Set gain no higher than 0.20× original amplitude and target approximately -22 dB below narration; duck under speech and fade the track's end for 0.5 s. Preserve the source narration. If the BGM is missing, use an original/licensed alternative or report the omission. Measure final true peak and recheck narration against the final mix.
 
 ```
 python3 scripts/sfx_mix.py reel.mp4 reel_sfx.mp4 --cues cues.json --vo vo/vo.wav --vo-offset 0.3
@@ -16,12 +12,12 @@ python3 scripts/sfx_mix.py --list
 `cues.json`: `[{"t": 1.1, "sfx": "power_down"}, {"t": 6.0, "sfx": "whoosh", "gain": -3}]` — `t` is seconds on the FINAL video timeline (video time = voice-over time + voOffset). Optional `gain` (dB) and `pan` (-1..1).
 
 ## Why the narration cannot be affected
-- For an SFX mix, the input must not contain the bundled BGM. Output audio = original narration/outro audio + SFX track, sample for sample. The narration is never filtered, ducked or re-leveled.
+- For an SFX mix, the input may contain one approved BGM track; use the isolated narration for level measurements. Output audio = original narration/outro audio + SFX track, sample for sample. The narration is never filtered, ducked or re-leveled.
 - SFX peak at -16 dBFS by default and are ducked a further 9 dB wherever the narrator speaks (envelope taken from the isolated `--vo` file when given).
 - The script measures narration-to-SFX ratio during speech and REFUSES to write the file under 16 dB; if the sum would clip it lowers the SFX, never the voice.
 - The video stream is copied untouched (`-c:v copy`); only the audio track is re-encoded (AAC 192k, 48 kHz).
 - Cues inside the final 1.2 s (the original-logo outro, which has its own sting) are skipped.
-- Always run the tool on the reel BEFORE delivering, using the assembled file containing narration + outro but no BGM, and check the printed ratio internally (it must stay >= 16 dB).
+- Always run the tool on the reel BEFORE delivering, using the assembled file containing narration + outro and, if requested, one BGM track, and check the printed ratio internally (it must stay >= 16 dB).
 
 ## Effect library
 `whoosh` shot transitions · `click`/`tick` small UI beats · `relay` switch/contactor flips · `spark` faults and arcs · `power_down` blackouts/trips · `beep` UPS/meter alarms · `warn` danger/low-quality verdicts · `pop` cards/labels appearing · `hit` big title impact · `riser` build-ups · `whine` inverters/motors spinning up · `hum` mains hum (use sparingly, low gain) · `chime`/`success` correct/verified results · `thunder` soft low rumble for storm/lightning strikes (keep gain at -4 or lower).

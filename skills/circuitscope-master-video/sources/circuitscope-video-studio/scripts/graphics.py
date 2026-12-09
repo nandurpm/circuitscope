@@ -190,6 +190,35 @@ def draw_generic(draw,t):
         y=315+i*33;x=30+math.sin(t*.55+i*.73)*16
         draw.line((x,y,x+20,y),fill=PAL['line'],width=3)
 
+def draw_custom(draw, t, scene):
+    """Declarative, topic-specific animated diagrams; normalized coordinates and linear keyframes."""
+    for layer in scene.get("layers", []):
+        if not layer.get("start",0)<=t<layer.get("end",float(scene["duration"])+1):
+            continue
+        coords=layer["coords"]
+        keys=layer.get("keyframes",[])
+        if keys:
+            before=next((k for k in reversed(keys) if k["t"]<=t),keys[0])
+            after=next((k for k in keys if k["t"]>=t),keys[-1])
+            ratio=0 if after["t"]==before["t"] else (t-before["t"])/(after["t"]-before["t"])
+            coords=[a+(b-a)*ratio for a,b in zip(before["coords"],after["coords"])]
+        xy=tuple(round(v*(W if i%2==0 else H)) for i,v in enumerate(coords))
+        color=layer.get("fill","#2563EB"); outline=layer.get("outline","#0F172A")
+        width=max(1,int(layer.get("width",3)))
+        kind=layer["kind"]
+        if kind=="rect":draw.rectangle(xy,fill=color,outline=outline,width=width)
+        elif kind=="ellipse":draw.ellipse(xy,fill=color,outline=outline,width=width)
+        elif kind in ("line","arrow"):
+            draw.line(xy,fill=color,width=width)
+            if kind=="arrow":
+                x0,y0,x1,y1=xy
+                angle=math.atan2(y1-y0,x1-x0);size=max(8,width*3)
+                draw.polygon([(x1,y1),(x1-size*math.cos(angle-.45),y1-size*math.sin(angle-.45)),
+                              (x1-size*math.cos(angle+.45),y1-size*math.sin(angle+.45))],fill=color)
+        elif kind=="text":
+            draw.text(xy,layer["text"],font=get_font(int(layer.get("size",18)),"label"),fill=color)
+        else:raise ValueError("Unsupported custom scene layer: "+kind)
+
 def fit_image(path):
     src=Image.open(path).convert('RGB')
     return ImageOps.fit(src,(W,H),Image.Resampling.LANCZOS,centering=(.5,.5))
@@ -210,9 +239,11 @@ def render(plan,output,fps=30,logo=None,theme=None):
     pathlib.Path(output).parent.mkdir(parents=True,exist_ok=True)
     enc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
     frame_idx=0
+    elapsed=0.0
     try:
         for si,sc in enumerate(scenes):
-            n=round(float(sc['duration'])*fps)
+            elapsed += float(sc['duration'])
+            n=round(elapsed*fps)-frame_idx
             if n<1:raise ValueError(f'Scene {si+1} too short')
             img_file=sc.get('image');vid_file=sc.get('video')
             if img_file and not pathlib.Path(img_file).is_file():raise FileNotFoundError(img_file)
@@ -238,6 +269,7 @@ def render(plan,output,fps=30,logo=None,theme=None):
                     elif visual in ('iot','network','sensor'):draw_iot(d,t)
                     elif visual in ('automation','robotics','gear'):draw_robotics(d,t)
                     elif visual in ('energy','electricity','waveform'):draw_energy(d,t)
+                    elif visual=='custom':draw_custom(d,t,sc)
                     else:draw_generic(d,t)
                 # Standard CircuitScope title block: inside the Reels safe area (title zone y=270..560 at 1080x1920 -> 135..280 here).
                 d.rectangle((0,0,W,292),fill=PAL['header'])

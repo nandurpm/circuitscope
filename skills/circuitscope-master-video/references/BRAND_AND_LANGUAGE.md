@@ -11,7 +11,7 @@
 - Keep units exact (kW, kWh, V, A, Hz, h). Never misstate generated vs consumed energy.
 
 ## Reel format
-1080x1920, 9:16, 30 fps, MP4 H.264 yuv420p, AAC 48 kHz, <= 50 s including the outro (outro net +1.2 s: 1.6 s logo, 0.4 s overlap). Longer narration -> report, do not cut.
+1080x1920, 9:16, 30 fps, MP4 H.264 yuv420p, AAC 48 kHz, adaptive duration: measured narration +0.4 s lead +0.6 s tail +1.2 s net outro (1.6 s logo, 0.4 s overlap). Explicit user maximum only; do not cut.
 
 ## Deliverables (only two)
 `CircuitScope_<Topic>.mp4` and `CircuitScope_<Topic>_Cover.png` (1080x1920 PNG, Tamil headline + English title, photoreal subject, original logo, light by default). No SRT, contact sheets, storyboards, previews, separate audio, intermediates, logs, reports or ZIPs unless explicitly requested.

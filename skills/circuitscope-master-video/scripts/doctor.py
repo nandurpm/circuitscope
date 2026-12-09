@@ -167,6 +167,8 @@ def selected_renderer(inv, lane, source_dir=None, project_dir=None):
     if not inv["original_logo_present"]:
         errors.append("Original outro logo is missing")
 
+    if not inv['python_modules']['numpy']:
+        errors.append('NumPy is required for final narration integrity checks')
     required_python = {
         "studio-2d": ("numpy", "PIL"),
         "shorts-3d": ("numpy", "scipy", "PIL"),

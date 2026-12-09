@@ -41,6 +41,9 @@ jobs:
       - name: Run skill execution test suite
         run: python -m unittest discover -s skills/circuitscope-master-video/tests -p 'test_*.py' -v
 
+      - name: Render adaptive 65-second synthetic narration fixture
+        run: python skills/circuitscope-master-video/tests/smoke_long_render.py
+
       - name: Compile bundled Python sources
         run: python -m compileall -q skills/circuitscope-master-video
 
@@ -109,7 +112,7 @@ jobs:
   draft-release:
     name: Create draft skill release
     needs: validate-skill
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && vars.CIRCUITSCOPE_RELEASE_CLEARED == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -120,41 +123,24 @@ jobs:
         with:
           ref: ${{ github.ref }}
 
-      - name: Build release skill archive
+      - name: Build cleared core-only archive
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p dist
+          python skills/circuitscope-master-video/scripts/package_skill.py --output dist/skill.zip
           python - <<'PY'
-          from pathlib import Path
-          from zipfile import ZIP_DEFLATED, ZipFile
-
-          source = Path('skills/circuitscope-master-video').resolve()
-          archive = Path('dist/circuitscope-master-video.skill')
-          excluded_dirs = {'__pycache__', '.git'}
-          excluded_suffixes = {'.pyc', '.pyo'}
-          with ZipFile(archive, 'w', ZIP_DEFLATED) as zf:
-              for path in sorted(source.rglob('*')):
-                  if not path.is_file():
-                      continue
-                  relative = path.relative_to(source)
-                  if any(part in excluded_dirs for part in relative.parts):
-                      continue
-                  if path.suffix in excluded_suffixes:
-                      continue
-                  zf.write(path, relative.as_posix())
-          with ZipFile(archive) as zf:
-              names = set(zf.namelist())
-              if 'SKILL.md' not in names or any(name.startswith('circuitscope-master-video/') for name in names):
-                  raise SystemExit('release archive root is invalid')
+          from zipfile import ZipFile
+          with ZipFile("dist/skill.zip") as zf:
+              assert not any("/sources/" in n or "/assets/" in n for n in zf.namelist())
           PY
 
       - name: Create draft GitHub release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          name: CircuitScope Master Video Skill ${{ github.ref_name }}
+          name: CircuitScope core-only skill ${{ github.ref_name }}
           draft: true
           prerelease: false
           generate_release_notes: true
-          files: dist/circuitscope-master-video.skill
+          files: dist/skill.zip

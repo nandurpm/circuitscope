@@ -10,7 +10,7 @@ import argparse, subprocess, json, sys, re, shutil
 p = argparse.ArgumentParser()
 p.add_argument('video'); p.add_argument('--min-width', type=int, default=0); p.add_argument('--min-height', type=int, default=0)
 p.add_argument('--expect-portrait', action='store_true'); p.add_argument('--max-seconds', type=float, default=None)
-p.add_argument('--v4', action='store_true', help='enforce 1080x1920, 30 fps, H.264 yuv420p, AAC 48 kHz, <=50 s, decode test, blank-frame and true-peak checks')
+p.add_argument('--expected-seconds', type=float, default=None); p.add_argument('--v4', action='store_true', help='enforce 1080x1920, 30 fps, H.264 yuv420p, AAC 48 kHz, narration-driven duration, decode test, blank-frame and true-peak checks')
 a = p.parse_args(); f = Path(a.video)
 if not f.is_file(): print(f'ERROR: video not found: {f}', file=sys.stderr); sys.exit(2)
 try:
@@ -32,12 +32,13 @@ errors = []; checks = {}
 if w < a.min_width or h < a.min_height: errors.append(f'resolution {w}x{h} is below requested {a.min_width}x{a.min_height}')
 if a.expect_portrait and w >= h: errors.append(f'not portrait: {w}x{h}')
 if a.max_seconds is not None and duration > a.max_seconds + 0.05: errors.append(f'duration {duration:.3f}s exceeds {a.max_seconds:.3f}s')
+if a.expected_seconds is not None and abs(duration-a.expected_seconds) > 0.05: errors.append(f'duration {duration:.3f}s differs from planned {a.expected_seconds:.3f}s')
 if a.v4:
     if (w, h) != (1080, 1920): errors.append(f'resolution {w}x{h} != 1080x1920')
     if abs(fps_val(fps) - 30.0) > 0.01: errors.append(f'frame rate {fps} != 30')
     if v.get('codec_name') != 'h264': errors.append(f"video codec {v.get('codec_name')} != h264")
     if v.get('pix_fmt') != 'yuv420p': errors.append(f"pix_fmt {v.get('pix_fmt')} != yuv420p")
-    if duration > 50.0 + 0.02: errors.append(f'duration {duration:.3f}s exceeds the 50 s maximum (outro included)')
+    if not __import__('math').isfinite(duration) or duration <= 0: errors.append('invalid duration')
     if not aud: errors.append('no audio stream (narration + music required for a final CircuitScope video)')
     else:
         if aud[0].get('codec_name') != 'aac': errors.append(f"audio codec {aud[0].get('codec_name')} != aac")
@@ -54,6 +55,7 @@ if a.v4:
             ln = subprocess.run(['ffmpeg', '-nostats', '-i', str(f), '-af', 'ebur128=peak=true', '-vn', '-f', 'null', '-'], capture_output=True, text=True).stderr
             tp = re.findall(r'Peak:\s+(-?[\d.]+) dBFS', ln)
             il = re.findall(r'I:\s+(-?[\d.]+) LUFS', ln)
+            if not tp: errors.append('true peak measurement unavailable')
             if tp: checks['true_peak_dbfs'] = float(tp[-1])
             if il: checks['integrated_lufs'] = float(il[-1])
             if tp and float(tp[-1]) > -1.0: errors.append(f'true peak {tp[-1]} dBFS exceeds -1.0 (clipping risk)')

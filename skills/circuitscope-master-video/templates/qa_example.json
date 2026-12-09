@@ -1,0 +1,40 @@
+{
+  "video_sha256": "REPLACE_WITH_ACTUAL_HASH",
+  "cover_sha256": "REPLACE_WITH_ACTUAL_HASH",
+  "narration_sha256": "REPLACE_WITH_ACTUAL_HASH",
+  "narration": "narration.mp3",
+  "tamil_script": "narration-ta.txt",
+  "independent_transcript": "spoken-transcript.txt",
+  "translation": "translation.txt",
+  "cues": "cues.json",
+  "reviews": {
+    "independent_tamil_transcript": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "pronunciation": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "engineering_accuracy": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "subtitle_sync_and_bounds": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "original_outro": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "bilingual_cover": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "audio_mix": {
+      "status": "pending",
+      "evidence": ""
+    }
+  }
+}

@@ -418,6 +418,29 @@ photo:photo('Cyfrowy_czujnik_zbli%C5%BCeniowy_z_efektem_Halla.jpg','AgataOst','C
  photo:photo('Thermocouple0003.jpg','Sovxx','CC BY-SA 3.0','Type K thermocouple with a small welded bead and a yellow two-pin plug','Resized without cropping and converted to WebP; metadata removed.')
 },
 {
+ id:'photoelectric-sensor',topic:'Photoelectric Sensor',name:'Photoelectric sensor',category:8,sub:'Optical sensing',level:'Intermediate',
+ aliases:['photo eye','photoelectric switch','through beam','retroreflective','diffuse reflective','ஒளிமின் உணரி','ஒளி அண்மை உணரி'],
+ detail:'Detects an object by checking whether light reaches a receiver or reflects back from the target.',
+ tamil:'ஒளிமின் உணரி, ஒளியை அனுப்பி அதன் பெறுநருக்கு எவ்வளவு ஒளி கிடைக்கிறது என்று பார்க்கிறது. நேர்கதிர் வகையில் பொருள் ஒளியை மறைக்கிறது. பிரதிபலிப்பான் வகையில் திரும்பும் கதிரைப் பொருள் மறைக்கிறது. பரவல் பிரதிபலிப்பு வகையில் பொருளே ஒளியை உணரிக்குத் திருப்புகிறது.',
+ use:'Detecting cartons or checking the presence of a workpiece without contact.',
+ principle:'Through-beam uses a separate emitter and receiver. Retroreflective combines them in one housing and returns the beam with a separate reflector. In diffuse-reflective sensing the target itself returns enough light to the receiver. Light-ON and Dark-ON describe which received-light state activates the output; neither label by itself means that an object is present.',
+ identify:'The representative photograph shows a cable-connected optical head. Do not infer its optical mode, voltage, wiring or switching behavior from the housing alone. Read the model label and data sheet.',
+ choose:'Check the optical arrangement, target colour, finish and size, available mounting, exact rated distance, response time, output interface and Light-ON or Dark-ON behavior. Transparent targets may need a purpose-designed model.',
+ safety:'This example is for learning the signal states, not wiring. An ordinary photoelectric sensor does not substitute for a certified protective light curtain or an approved machine safety function.',
+ limits:'Alignment, dirt on the optics, shiny backgrounds, transparent targets and some lighting conditions can affect detection. Diffuse range depends strongly on the target surface.',
+ related:['inductive-proximity-sensor','hall-effect-sensor','plc'],
+ labExercise:{
+   title:'Predict the output when a box breaks the beam',
+   en:'Assume an aligned through-beam pair, an opaque box and ideal detection. Before the box arrives the receiver sees light. The box blocks the beam, then the beam returns after the box has passed. What happens in each output mode?',
+   ta:'நேர்கதிர் உணரியில் பெட்டி வருவதற்கு முன் பெறுநருக்கு ஒளி கிடைக்கும். பெட்டி கதிரை மறைக்கும்போது ஒளி கிடைக்காது; பெட்டி சென்றதும் மீண்டும் கிடைக்கும். Light-ON வெளியீடு ON → OFF → ON. Dark-ON வெளியீடு OFF → ON → OFF.',
+   extension:'Light-ON goes ON → OFF → ON. Dark-ON goes OFF → ON → OFF. A diffuse sensor aimed at a suitably reflective box may instead gain received light when the box arrives, so do not copy the same interpretation across sensing arrangements.',
+   links:[['Compare metal-only inductive sensing','/components/inductive-proximity-sensor/']],
+ },
+ ref:['OMRON: Technical Explanation for Photoelectric Sensors','https://www.ia.omron.com/data_pdf/guide/43/photoelectric_tg_e_8_2.pdf'],
+ notes:[['OMRON: Definitions of Light-ON, Dark-ON and sensing distance','https://www.ia.omron.com/support/guide/43/explanation_of_terms.html']],
+ photo:photo('Photoelectric_sensor.jpg','Honmingjun','CC BY-SA 3.0','Cable-connected photoelectric sensor with a rectangular optical head','Resized without cropping and converted to WebP; metadata removed.')
+},
+{
  id:'arduino-uno',topic:'Arduino',name:'Arduino UNO R3',category:13,sub:'Microcontroller development boards',level:'Beginner',aliases:['UNO Rev3','ATmega328P','Arduino board','ஆர்டுயினோ','அர்டுயினோ'],
  detail:'A programmable 5 V development board for learning inputs, outputs and basic control.',
  tamil:'ஆர்டுயினோ UNO R3 என்பது ATmega328P கொண்ட 5 V மைக்ரோகண்ட்ரோலர் பலகை. பொத்தான் போன்ற உள்ளீடுகளை வாசிக்கவும் LED போன்ற வெளியீடுகளைக் கட்டுப்படுத்தவும் நிரல் எழுதலாம். மற்ற Arduino பலகைகளின் மின்னழுத்தமும் பின் அமைப்பும் மாறலாம்.',

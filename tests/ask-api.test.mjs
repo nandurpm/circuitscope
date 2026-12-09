@@ -9,6 +9,7 @@ const origin = 'https://preview.circuitscope.pages.dev';
 const question = 'What is a resistor?';
 const geminiKey = 'fake-gemini-key';
 const routerKey = 'fake-openrouter-key';
+const nimKey = 'fake-nvidia-key';
 const goodGemini = { candidates: [{ content: { parts: [{ thought: true, text: 'not public' }, { text: 'A resistor limits current.' }] } }] };
 const goodRouter = { choices: [{ message: { content: 'A resistor limits current.' } }] };
 
@@ -19,12 +20,12 @@ function request(data = { question }, extra = {}) {
     ...extra,
   }, body: JSON.stringify(data) });
 }
-function harness({ gemini = Response.json(goodGemini), router = Response.json(goodRouter), workers, overrides = {}, admit } = {}) {
+function harness({ gemini = Response.json(goodGemini), router, nim, workers, overrides = {}, admit } = {}) {
   const calls = [];
   const logs = [];
   const env = {
     ASK_AI_ENABLED: 'true', ASK_GEMINI_FREE_TIER: 'true', ASK_WORKERS_AI_FREE_PLAN: 'true',
-    GEMINI_API_KEY: geminiKey, OpenRouter_API_Key: routerKey,
+    GEMINI_API_KEY: geminiKey, OpenRouter_API_Key: router ? routerKey : undefined,
     AI: { async run(model, body) {
       calls.push(['workers', model, body]);
       if (workers instanceof Error) throw workers;
@@ -46,9 +47,9 @@ function harness({ gemini = Response.json(goodGemini), router = Response.json(go
   const run = createAskHandler({
     logger: { warn(...values) { logs.push(values); } },
     async fetcher(url, config) {
-      const name = url.includes('generativelanguage') ? 'gemini' : 'router';
+      const name = url.includes('generativelanguage') ? 'gemini' : url.includes('api.nvidia.com') ? 'nim' : 'router';
       calls.push([name, url, config]);
-      const mock = name === 'gemini' ? gemini : router;
+      const mock = { gemini, router, nim }[name];
       return typeof mock === 'function' ? mock() : mock;
     },
   });
@@ -84,26 +85,57 @@ test('Gemini quota failure falls to bound Workers AI and limits completion', asy
   assert.equal(data.provider, 'workers-ai');
   assert.deepEqual(calls.map(c => c[0]), ['admit', 'gemini', 'workers']);
   assert.equal(calls[2][1], ASK_MODELS['workers-ai']);
-  assert.equal(calls[2][2].max_completion_tokens, ASK_LIMITS.outputTokens);
-  assert.deepEqual(logs, [['[ask]', 'gemini', 'quota']]);
+  assert.equal(calls[2][2].max_tokens, 72);
+  assert.deepEqual(logs.filter(([, , code]) => code !== 'not-configured-or-plan-unverified'), [['[ask]', 'gemini', 'quota']]);
 });
 
-test('Workers failure falls to OpenRouter free-only route with zero max prices', async () => {
-  const { calls, logs, run, env } = harness({
-    gemini: new Response('provider error: ' + geminiKey, { status: 401 }),
-    workers: new Error('provider error: ' + routerKey),
-  });
+test('OpenRouter uses only the free route with zero max prices, before Gemini', async () => {
+  const { calls, run, env } = harness({ router: Response.json(goodRouter) });
   const data = await (await run({ request: request(), env })).json();
   assert.equal(data.provider, 'openrouter');
-  assert.deepEqual(calls.map(c => c[0]), ['admit', 'gemini', 'workers', 'router']);
-  const r = calls[3];
+  assert.deepEqual(calls.map(c => c[0]), ['admit', 'router']);
+  const r = calls[1];
   assert.equal(r[1], 'https://openrouter.ai/api/v1/chat/completions');
   const payload = JSON.parse(r[2].body);
   assert.equal(payload.model, 'openrouter/free');
   assert.equal(payload.models, undefined);
   assert.equal(payload.max_tokens, ASK_LIMITS.outputTokens);
   assert.deepEqual(payload.provider.max_price, { prompt: 0, completion: 0, request: 0 });
-  assert.deepEqual(logs, [['[ask]', 'gemini', 'credentials-or-plan'], ['[ask]', 'workers-ai', 'unavailable']]);
+});
+
+test('NVIDIA prototype on an authorized preview takes priority and redacts its key', async () => {
+  const {calls,logs,run,env} = harness({
+    nim: Response.json({choices:[{finish_reason:'stop',message:{content:'A resistor limits current. '+nimKey}}]}),
+    router: Response.json(goodRouter),
+    overrides:{ASK_NIM_PROTOTYPE:'true',NVIDIA_NIM_API_KEY:nimKey},
+  });
+  const data = await (await run({request:request(),env})).json();
+  assert.equal(data.provider,'nvidia');
+  assert.equal(data.answer,'A resistor limits current.');
+  assert.deepEqual(calls.map(c=>c[0]),['admit','nim']);
+  assert.equal(calls[1][1],'https://integrate.api.nvidia.com/v1/chat/completions');
+  assert.equal(JSON.parse(calls[1][2].body).model,ASK_MODELS.nvidia);
+  assert(!JSON.stringify(logs).includes(nimKey));
+});
+
+test('NVIDIA quota, OpenRouter outage and Gemini failure fall back in that order', async () => {
+  const {calls,run,env} = harness({
+    nim: Response.json({}, {status: 429}), router: Response.json({}, {status: 503}),
+    gemini: Response.json({}, {status: 503}), overrides:{ASK_NIM_PROTOTYPE:'true',NVIDIA_NIM_API_KEY:nimKey},
+  });
+  const data = await (await run({request:request(),env})).json();
+  assert.equal(data.provider,'workers-ai');
+  assert.deepEqual(calls.map(c=>c[0]),['admit','nim','router','gemini','workers']);
+});
+
+test('NVIDIA is disabled on the public hostname even if the key and flag exist', async () => {
+  const {calls,run,env} = harness({ nim: Response.json(goodRouter),
+    overrides:{ASK_NIM_PROTOTYPE:'true',NVIDIA_NIM_API_KEY:nimKey} });
+  const prod = new Request('https://circuitscope.pages.dev/api/ask', {method:'POST',
+    headers:{'Content-Type':'application/json','CF-Connecting-IP':'203.0.113.10'},body:JSON.stringify({question})});
+  const data = await (await run({request:prod,env})).json();
+  assert.equal(data.provider,'gemini');
+  assert.deepEqual(calls.map(c=>c[0]),['admit','gemini']);
 });
 
 test('all providers fail but canonical site search survives', async () => {
@@ -175,14 +207,14 @@ test('short deadline times out stalled Gemini and reaches Workers AI', async () 
   assert(Date.now() - start < ASK_LIMITS.totalMs + 250);
   assert.equal(data.provider, 'workers-ai');
   assert.deepEqual(calls.map(c => c[0]), ['admit', 'gemini', 'workers']);
-  assert.deepEqual(logs, [['[ask]', 'gemini', 'timeout']]);
+  assert.deepEqual(logs.filter(([, , code]) => code !== 'not-configured-or-plan-unverified'), [['[ask]', 'gemini', 'timeout']]);
 });
 
 test('untrusted provider output cannot invent links or expose configured keys', async () => {
   const gemini = Response.json({ candidates: [{ content: { parts: [{
     text: 'Limits current. View https://circuitscope.pages.dev/components/fake/ or /components/not-real/ or fake.example.com/x. ' + geminiKey + ' ' + routerKey,
   }] } }] });
-  const { run, env } = harness({ gemini });
+  const { run, env } = harness({ gemini, router: Response.json({}, { status: 503 }) });
   const data = await (await run({ request: request(), env })).json();
   assert.equal(data.mode, 'ai');
   assert.doesNotMatch(data.answer, /https?:|not-real|example\.com|fake-gemini|fake-openrouter/);
@@ -202,4 +234,34 @@ test('a stalled limiter fails closed without delaying static search indefinitely
   assert.equal(data.mode, 'search');
   assert(data.results.length);
   assert.deepEqual(calls, []);
+});
+for (const [label, workers, expected] of [
+  ['complete Tamil', {choices:[{finish_reason:'stop',message:{content:'மின்தடை மின்னோட்டத்தைக் கட்டுப்படுத்துகிறது.'}}]}, 'ai'],
+  ['explicit length', {choices:[{finish_reason:'length',message:{content:'மின்தடை மின்னோட்டத்தைக் கட்டுப்படுத்துகிறது.'}}]}, 'search'],
+  ['legacy fragment', {response:'மின்தடை மின்னோட்டத்தைக் கட்டு'}, 'search'],
+  ['wrong-language legacy', {response:'A resistor limits current.'}, 'search'],
+  ['valid legacy', {response:'மின்தடை மின்னோட்டத்தைக் கட்டுப்படுத்துகிறது.'}, 'ai'],
+]) test(label, async () => {
+  const {run,env,calls} = harness({workers,overrides:{GEMINI_API_KEY:undefined,OpenRouter_API_Key:undefined}});
+  const data=await (await run({request:request({question:'மின்தடையின் வேலை என்ன?'}),env})).json();
+  assert.equal(data.mode,expected);
+  assert.equal(calls.find(c=>c[0]==='workers')[2].max_tokens,128);
+  assert(data.results.some(r=>r.url==='/components/resistor/'));
+});
+
+for (const [format,response,kind] of [
+ ['table',{response:'Component | Behavior\nDiode | Conducts forward\nLED | Emits light'},'table'],
+ ['flowchart',{response:'Input rises | Upper threshold is crossed | Output changes'},'flowchart'],
+ ['table',{response:'Unknown | Malformed row\nOnly one cell'},null],
+]) test('structured '+format+' '+kind, async () => {
+ const {run,env} = harness({workers:response,overrides:{GEMINI_API_KEY:undefined,OpenRouter_API_Key:undefined}});
+ const result = await (await run({request:request({question:'diode',format}),env})).json();
+ assert.equal(result.artifact?.kind ?? null,kind);
+ assert.equal(result.mode,kind ? 'ai' : 'search');
+});
+test('unknown request format never calls a provider', async () => {
+ const {run,env,calls}=harness();
+ const r=await run({request:request({question:'diode',format:'html'}),env});
+ assert.equal(r.status,400);
+ assert.equal(calls.length,0);
 });

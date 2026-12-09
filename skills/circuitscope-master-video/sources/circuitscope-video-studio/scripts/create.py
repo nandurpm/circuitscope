@@ -217,7 +217,7 @@ def main():
             filt.append('[nar]asplit=2[n1][n2]');filt.append('[mus][n2]sidechaincompress=threshold=0.02:ratio=6:attack=20:release=350:makeup=1[duck]')
             filt.append('[n1][duck]amix=inputs=2:duration=first:normalize=0,volume=0.84[a]')
             amap='[a]'
-        elif voice_label:filt.append('[nar]alimiter=limit=0.89:level=disabled[a]');amap='[a]'
+        elif voice_label:filt.append('[nar]alimiter=limit=0.89:level=disabled:latency=1[a]');amap='[a]'
         elif music:filt.append('[mus]anull[a]');amap='[a]'
         else:amap=None
         esc=lambda s:s.replace('\\','/').replace(':','\\:').replace("'","\\'")

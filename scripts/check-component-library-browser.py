@@ -9,11 +9,20 @@ with sync_playwright() as p:
   page=b.new_page(viewport={'width':1440,'height':1050})
   bad=[]
   page.on('pageerror',lambda ex:bad.append(str(ex)))
-  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(62)
+  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(64)
   if out: page.screenshot(path=out/'component-library-desktop.png')
+  for query, expected in (('photo eye', {'photoelectric-sensor'}), ('ஒளிமின் உணரி', {'photoelectric-sensor', 'photodiode'})):
+    page.locator('#query').fill(query)
+    hits=page.locator('.component-card:visible')
+    expect(hits).to_have_count(len(expected))
+    assert set(hits.evaluate_all('cards => cards.map(card => card.dataset.id)'))==expected
+  page.get_by_role('link',name='Photoelectric sensor',exact=True).click()
+  expect(page.locator('h1')).to_have_text('Photoelectric sensor')
+  expect(page.get_by_text('Predict the output when a box breaks the beam')).to_be_visible()
+  page.goto(base+'/components/')
   page.locator('#query').fill('fixed resistor');expect(page.locator('.component-card:visible')).to_have_count(1)
   page.locator('#query').fill('RCD');expect(page.locator('.component-card:visible')).to_have_count(2)
-  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(62)
+  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(64)
   page.locator('#category').select_option('11')
   expect(page.locator('.component-card:visible')).to_have_attribute('data-id','buck-converter')
   page.locator('#query').fill('பக் கன்வெர்டர்')
@@ -263,7 +272,7 @@ with sync_playwright() as p:
   assert not bad,bad
   nojs=b.new_page(java_script_enabled=False)
   nojs.goto(base+'/components/')
-  expect(nojs.locator('.component-card:visible')).to_have_count(62)
+  expect(nojs.locator('.component-card:visible')).to_have_count(64)
   assert nojs.get_by_role('link',name='Resistor',exact=True).is_visible()
   b.close()
-print('Browser QA passed: 6 widths, 13 routes, 62 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')
+print('Browser QA passed: 6 widths, 13 routes, 64 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')

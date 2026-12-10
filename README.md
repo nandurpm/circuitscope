@@ -24,6 +24,7 @@ Short, bilingual practical notes for beginners:
 - [Why can a 10 µF ceramic capacitor behave like 4 µF?](docs/posts/ceramic-capacitor-dc-bias.md)
 - [Is a MOSFET fully on at its gate threshold voltage?](docs/posts/mosfet-gate-threshold-vs-on-resistance.md)
 - [Why use four wires to measure a connector’s low resistance?](docs/posts/kelvin-connector-resistance.md)
+- [Why can one button press count more than once?](docs/posts/push-button-debounce.md)
 
 ## Run and check locally
 

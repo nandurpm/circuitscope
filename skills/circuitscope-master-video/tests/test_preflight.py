@@ -64,10 +64,16 @@ class SelectedRendererTests(unittest.TestCase):
         (source / "_bundle.tar.gz").touch()
         second = doctor.selected_renderer(self.inv, "shorts-3d")
         self.assertEqual(second["source_state"], "packed_only")
+        self.assertTrue(second["source_exists"])
+        self.assertEqual(second["source_status"], "packed_only")
+        self.assertEqual(second["renderer_status"], "not_ready")
         self.assertEqual(second["status"], "blocked")
         expanded = self.write_entry("shorts-3d", self.root / "expanded")
         result = doctor.selected_renderer(self.inv, "shorts-3d", expanded)
         self.assertEqual(result["source_state"], "entry_present")
+        self.assertTrue(result["source_exists"])
+        self.assertEqual(result["source_status"], "present")
+        self.assertEqual(result["renderer_status"], "ready_for_smoke_test")
         self.assertEqual(result["status"], "ready_for_smoke_test")
 
     def test_selected_preflight_does_not_probe_other_renderer_binaries(self):
@@ -118,6 +124,13 @@ class SelectedRendererTests(unittest.TestCase):
         result = doctor.selected_renderer(self.inv, "studio-2d")
         self.assertTrue(any("libass_subtitles" in failure for failure in result["checks_failed"]))
         self.assertTrue(any("pillow_raqm_tamil_shaping" in failure for failure in result["checks_failed"]))
+        self.assertEqual(result["status"], "blocked")
+
+    def test_missing_noto_sans_tamil_is_a_clear_preflight_blocker(self):
+        self.write_entry("studio-2d")
+        self.inv["fonts"]["noto_sans_tamil"]["path"] = None
+        result = doctor.selected_renderer(self.inv, "studio-2d")
+        self.assertTrue(any("Noto Sans Tamil" in failure for failure in result["checks_failed"]))
         self.assertEqual(result["status"], "blocked")
 
 

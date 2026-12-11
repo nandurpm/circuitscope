@@ -61,6 +61,12 @@ class OptionalPackages(unittest.TestCase):
             skill = folder / "circuitscope-master-video"
             manifest = skill / "SOURCE_MANIFEST.json"
             data = json.loads(manifest.read_text(encoding="utf-8"))
+            self.assertEqual(data["edition"], "CircuitScope Master Video V4.3.1")
+            self.assertEqual(data["release_channel"], "public-development")
+            self.assertTrue(data["contains_private_workflow_sources"])
+            self.assertTrue(data["contains_user_assets"])
+            self.assertFalse(data["public_release_ready"])
+            self.assertFalse(data["redistribution_cleared"])
             source = next(row for row in data["sources"] if row["slug"] == "hyperframes")
             self.assertTrue(all(row["redistribution_status"] == "not_cleared_private_workflow_only"
                                 for row in data["sources"]))

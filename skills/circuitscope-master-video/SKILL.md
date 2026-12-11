@@ -75,4 +75,4 @@ python sources/circuitscope-video-studio/scripts/create.py plan.json --narration
 python scripts/make_cover.py --headline-ta "<Tamil>" --title-en "<English>" --hero hero.png --out cover.png
 python scripts/finalize_delivery.py --video final.mp4 --cover cover.png --topic "Motor" --qa qa.json --out delivery/
 ```
-Version 4.3.0 (adaptive duration, unified audio policy, stronger narration/subtitle QA, single-prompt intake and release reliability). Preserved from V3: all 11 source projects, original logo and signature sound, SFX mixer, outro tool, router logic.
+Version 4.3.1 (source notices and URL index, explicit upstream-term boundaries, Noto Sans Tamil preflight, and manual long-render classification). Preserved from V3: all 11 source projects, original logo and signature sound, SFX mixer, outro tool, router logic.

@@ -1,0 +1,53 @@
+CircuitScope
+Copyright (c) 2026 CircuitScope (nandurpm)
+
+This repository contains original CircuitScope work plus third-party
+components. The root LICENSE covers ONLY original CircuitScope source code
+and documentation. It does NOT cover:
+
+  - The CircuitScope name, logo, outro, covers, narration and videos
+    (all rights reserved; see "Brand and media" below)
+  - Third-party components listed below (their own licenses apply)
+  - Music, sound effects, fonts, images and footage (own rights each)
+
+------------------------------------------------------------------------
+Third-party components (skills/circuitscope-master-video/sources/)
+------------------------------------------------------------------------
+Rights in these components belong to their original authors. They are
+included for the repository owner's workflow and for reference. Anyone
+reusing them must check the upstream terms. Keep each project's original
+LICENSE, README and CREDITS files
+and copyright notices inside its folder.
+
+Slug                        Recorded license   Upstream URL / commit   Status
+--------------------------  -----------------  ----------------------  ------------------
+shorts-3d                   MIT                https://github.com/mromidev/claude-shorts-skills                    keep LICENSE file
+cinematic-3d                MIT                https://github.com/cumalibilgic/cinematic-3d-video                    keep LICENSE file
+blender-film                MIT                https://github.com/mromidev/claude-blender-skills                    add LICENSE file
+claude-video-studio         MIT                https://github.com/nandurpm/circuitscope/tree/main/skills/circuitscope-master-video/sources/claude-video-studio                    keep LICENSE/CREDITS
+video-engine                MIT                https://github.com/ninjasweb/video-engine-skill                    keep LICENSE file
+hyperframes                 Apache-2.0         https://github.com/heygen-com/hyperframes                    keep LICENSE + NOTICE
+reel-craft                  none recorded      https://github.com/nandurpm/circuitscope/tree/main/skills/circuitscope-master-video/sources/reel-craft                    INCLUDED, NO LICENSE RECORDED
+remotion-skills             none top-level     https://github.com/remotion-dev/skills                    INCLUDED, NO LICENSE RECORDED
+                                                                       (Remotion has its own
+                                                                       license terms; check)
+story-reel-animator         none top-level     https://github.com/nandurpm/circuitscope/tree/main/skills/circuitscope-master-video/sources/story-reel-animator                    INCLUDED, NO LICENSE RECORDED
+                            (fonts separate)
+circuitscope-outro          own work (confirm) n/a                     covered by Brand below
+circuitscope-video-studio   own work (confirm) n/a                     covered by LICENSE
+
+------------------------------------------------------------------------
+Brand and media (all rights reserved unless stated)
+------------------------------------------------------------------------
+  - CircuitScope logo and outro (sources/circuitscope-outro/logo.png)
+  - assets/music/TamilCircuitGroove.mp3 -> Created by the repository owner
+    with Google Flow Music (AI-generated; may carry a SynthID watermark).
+    Generated on 25 Nov 2026 under a Google AI Plus plan (Flow Music
+    Starter), used under Google's terms for that plan. Proof of the plan
+    is kept by the owner.
+    All rights reserved by the owner to the extent any exist; not covered
+    by the MIT license.
+  - Published videos, Tamil narration, cover art
+
+Font binaries are intentionally not distributed. Install separately
+(e.g. Noto Sans Tamil, Inter) under their own licenses (OFL).

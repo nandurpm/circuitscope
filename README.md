@@ -57,3 +57,19 @@ Cloudflare Pages deploys from `main`: framework preset **None**, no build comman
 Publish each video once on Instagram or YouTube. Connect only its verified public permalink; do not commit a copy of the original video. Behold supplies recent Instagram Reels separately. A topic can have a field note without a video link, and a feed with zero results does not mean the website is broken. See [Reel Publishing](docs/wiki/Reel-Publishing.md).
 
 This repository is public so the CircuitScope skill can be used in Claude. The deployed website serves only the `public/` directory.
+
+
+## Licensing
+
+- Original CircuitScope source code and documentation: MIT (see `LICENSE`).
+- The CircuitScope name, logo, outro, narration, music, covers and videos:
+  all rights reserved.
+- Third-party sources under `skills/circuitscope-master-video/sources/`
+  belong to their original authors and keep their own licenses. Some have no
+  license recorded. They are included for reference and for the owner's
+  workflow; this repository's MIT license does not apply to them. If you
+  want to reuse any of them, check the upstream project's terms first. See
+  `NOTICE` for the list and upstream links.
+- Font binaries are not included. Install Noto Sans Tamil and Inter
+  separately under their own licenses.
+- Rights holder contact for removal requests: https://github.com/nandurpm/circuitscope/issues

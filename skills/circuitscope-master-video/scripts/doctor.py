@@ -119,12 +119,16 @@ def gather(root):
         "inter_medium": cs_design.resolve_font("subtitle"),
         "noto_sans_tamil": cs_design.resolve_font("tamil_title", "tamil"),
     }
+    font_checks = {
+        "noto_sans_tamil": bool(fonts["noto_sans_tamil"]["path"]),
+    }
     errors, _ = cs_design.audit()
     version_file = root / "VERSION"
     return {
         "system": platform.platform(), "python": platform.python_version(), "skill_root": str(root),
         "version": version_file.read_text(encoding="utf-8").strip() if version_file.is_file() else "?",
         "commands": commands, "python_modules": mods, "capabilities": caps, "fonts": fonts,
+        "font_checks": font_checks,
         "source_folders": {name: (root / "sources" / name).is_dir() for name in SOURCES},
         "original_logo_present": (root / "sources/circuitscope-outro/logo.png").is_file(),
         "design_system_errors": errors,
@@ -162,6 +166,11 @@ def selected_renderer(inv, lane, source_dir=None, project_dir=None):
             errors.append(f"No usable font resolved for {name}")
         elif font["fallback"]:
             notes.append(f"{name}: fallback in use; inspect rendered glyphs and layout")
+    tamil_ok = inv.get("font_checks", {}).get(
+        "noto_sans_tamil", bool(inv["fonts"].get("noto_sans_tamil", {}).get("path"))
+    )
+    if not tamil_ok:
+        errors.append("Noto Sans Tamil font check failed")
     if inv["design_system_errors"]:
         errors.append("Central design audit failed")
     if not inv["original_logo_present"]:
@@ -227,8 +236,13 @@ def selected_renderer(inv, lane, source_dir=None, project_dir=None):
         notes.append("Confirm a compatible local Chromium via Playwright before render; avoid the specialist auto-installer.")
     if lane == "studio-2d":
         notes.append("2.5D illustrative only; the synthetic smoke test is not validation of Tamil narration.")
+    renderer_status = "ready_for_smoke_test" if not errors else "not_ready"
+    source_exists = source_state in ("entry_present", "entry_missing", "packed_only")
     return {
         "renderer": lane, "source_dir": str(source), "source_state": source_state, "entry": entry,
+        "source_exists": source_exists,
+        "source_status": "present" if source_state == "entry_present" else source_state,
+        "renderer_status": renderer_status,
         "status": "blocked" if errors else "ready_for_smoke_test",
         "tool_versions": versions, "checks_failed": errors, "limitations": notes,
     }
@@ -259,6 +273,7 @@ def main():
             print(f"  {k:10} {v or 'not found'}")
         print("Python modules:", ", ".join(f"{k}={'yes' if v else 'no'}" for k, v in res["python_modules"].items()))
         print("FFmpeg/Pillow:", ", ".join(f"{k}={'yes' if v else 'NO'}" for k, v in res["capabilities"].items()))
+        print("Noto Sans Tamil:", "OK" if res["font_checks"]["noto_sans_tamil"] else "MISSING")
         for k, v in res["fonts"].items():
             fallback = f' (fallback: {v["family"]})' if v["path"] and v["fallback"] else ""
             print(f'  font {k:16} {v["path"] or "MISSING"}{fallback}')
@@ -266,7 +281,11 @@ def main():
         print("Original logo:", "found" if res["original_logo_present"] else "MISSING")
         print("Design system:", "OK" if not res["design_system_errors"] else "; ".join(res["design_system_errors"]))
         if lane:
-            print(f'{lane["renderer"]}: {lane["status"]}; source {lane["source_state"]}: {lane["source_dir"]}')
+            print(
+                f'{lane["renderer"]}: {lane["renderer_status"]}; '
+                f'source {lane["source_status"]} '
+                f'(exists={str(lane["source_exists"]).lower()}): {lane["source_dir"]}'
+            )
             for tool, version in lane["tool_versions"].items():
                 print(f"  {tool}: {version or 'not verified'}")
             for reason in lane["checks_failed"]:

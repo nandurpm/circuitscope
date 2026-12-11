@@ -1,16 +1,34 @@
 # Source rights and redistribution
 
-`SOURCE_MANIFEST.json` records **license labels observed in the uploaded archives**, not clearance for the entire bundle. A top-level license does not automatically cover nested components, sample media, fonts, narration, marks, or later additions. Every source is explicitly marked `not_cleared_private_workflow_only`; that field is a stop signal, not a license grant.
+`SOURCE_MANIFEST.json` records the license labels observed in the uploaded
+archives. A top-level license does not automatically cover nested components,
+sample media, fonts, narration, marks or later additions.
 
-- **MIT recorded:** shorts-3d, cinematic-3d, blender-film, claude-video-studio, and video-engine.
+The `redistribution_status` field in the manifest is the owner's internal
+note: these sources were collected for the owner's own workflow. This
+repository is public, so the sources are visible, but visibility is not a
+license. Their rights belong to the original authors.
+
+- **MIT recorded:** shorts-3d, cinematic-3d, blender-film, claude-video-studio, video-engine.
 - **Apache-2.0 recorded:** hyperframes.
-- **No applicable archive or top-level license recorded:** circuitscope-outro, circuitscope-video-studio, reel-craft, remotion-skills, and story-reel-animator. Some embedded files may have independent terms; that does not clear the rest of their archive.
+- **No license recorded in the archive:** reel-craft, remotion-skills, story-reel-animator (some embedded files have independent terms).
+- **CircuitScope's own work:** circuitscope-outro, circuitscope-video-studio (covered by the root `LICENSE` and the brand clause in `NOTICE`).
 
-The existing checkout and archive files are unchanged by the packaging tool. Treat upstream third-party sources and the CircuitScope brand assets as material for the owner's authorized private workflow. **Do not publish or share any specialist pack externally based only on a manifest label.** Verify permission and applicable per-file terms, retain original notices and attribution, and exclude unclear or unauthorized content before any external sharing. A private-use flag is not access control and does not make files already in a repository private.
+## For anyone reusing this repository
+- Check each upstream project's terms before reuse; see `NOTICE` for links.
+- Keep the original notices and attribution files in each source folder.
+- Remotion has its own license terms; read them before commercial use.
+- Music, sound effects, logos, narration, images and footage have their own
+  rights. The CircuitScope logo and outro are limited to the CircuitScope
+  workflow.
+- Font binaries are not distributed. Install the separately licensed fonts locally.
 
-The default core ZIP omits all specialist sources and the logo. It does not assert a redistribution license for the remaining core. The package tool includes specialist content only when individually selected with `--private-use`.
+## Removal requests
+If you are an author of a listed source and want it removed or relicensed,
+contact the owner (see the README) and the folder will be removed.
 
-Font binaries remain excluded. Complete font-removal inventories use `removed_font_filenames`; abbreviated inventories use `removed_font_filename_examples` and are validated as examples rather than complete lists. Install the separately licensed fonts locally. Music, sound effects, logos, narration, images, and footage have their own rights. The CircuitScope logo and outro remain limited to the authorized CircuitScope workflow.
-
-## Release guard (V4.3)
-The public draft-release workflow requires repository variable CIRCUITSCOPE_RELEASE_CLEARED=true (owner must document applicable clearance first) and exports a core-only archive, excluding private source packs and media. Existing public history and archives have not been cleared or relocated. Inventory rights and arrange authorized private backup/migration before removing restricted files or changing repository visibility; do not assume this gate clears prior distribution.
+## Packaging and release guard
+The default core ZIP (`scripts/package_skill.py`) omits all specialist
+sources and the logo. Specialist content is included only when selected with
+`--private-use`. The public draft-release workflow requires the repository
+variable `CIRCUITSCOPE_RELEASE_CLEARED=true` and exports a core-only archive.

@@ -20,7 +20,8 @@
         "assets/fonts/Barlow-Bold.ttf",
         "assets/fonts/Barlow-SemiBold.ttf"
       ],
-      "redistribution_status": "not_cleared_private_workflow_only"
+      "redistribution_status": "not_cleared_private_workflow_only",
+      "upstream_url": "https://github.com/mromidev/claude-shorts-skills"
     },
     {
       "slug": "cinematic-3d",
@@ -35,7 +36,8 @@
       "font_binaries_removed": 0,
       "font_filename_list_scope": "complete",
       "removed_font_filenames": [],
-      "redistribution_status": "not_cleared_private_workflow_only"
+      "redistribution_status": "not_cleared_private_workflow_only",
+      "upstream_url": "https://github.com/cumalibilgic/cinematic-3d-video"
     },
     {
       "slug": "circuitscope-outro",
@@ -50,7 +52,8 @@
       "font_binaries_removed": 0,
       "font_filename_list_scope": "complete",
       "removed_font_filenames": [],
-      "redistribution_status": "not_cleared_private_workflow_only"
+      "redistribution_status": "not_cleared_private_workflow_only",
+      "upstream_url": "https://github.com/nandurpm/circuitscope/tree/main/skills/circuitscope-master-video/sources/circuitscope-outro"
     },
     {
       "slug": "circuitscope-video-studio",
@@ -65,7 +68,8 @@
       "font_binaries_removed": 0,
       "font_filename_list_scope": "complete",
       "removed_font_filenames": [],
-      "redistribution_status": "not_cleared_private_workflow_only"
+      "redistribution_status": "not_cleared_private_workflow_only",
+      "upstream_url": "https://github.com/nandurpm/circuitscope/tree/main/skills/circuitscope-master-video/sources/circuitscope-video-studio"
     },
     {
       "slug": "blender-film",
@@ -82,7 +86,8 @@
       "font_binaries_removed": 0,
       "font_filename_list_scope": "complete",
       "removed_font_filenames": [],
-      "redistribution_status": "not_cleared_private_workflow_only"
+      "redistribution_status": "not_cleared_private_workflow_only",
+      "upstream_url": "https://github.com/mromidev/claude-blender-skills"
     },
     {
       "slug": "claude-video-studio",
@@ -111,7 +116,8 @@
         "video-studio/templates/screen-walkthrough/assets/fonts/Archivo-normal-800.woff2",
         "video-studio/templates/screen-walkthrough/assets/fonts/IBMPlexMono-normal-400.woff2",
         "video-studio/templates/screen-walkthrough/assets/fonts/IBMPlexMono-normal-500.woff2"
-      ]
+      ],
+      "upstream_url": "https://github.com/nandurpm/circuitscope/tree/main/skills/circuitscope-master-video/sources/claude-video-studio"
     },
     {
       "slug": "hyperframes",
@@ -167,7 +173,8 @@
         ".claude/skills/changelog-video/assets/fonts/tt_norms_pro_mono_regular-webfont.woff2",
         "docs/public/catalog/assets/01170409e32e2212.ttf",
         "docs/public/catalog/assets/09af32bab931f1cc.ttf"
-      ]
+      ],
+      "upstream_url": "https://github.com/heygen-com/hyperframes"
     },
     {
       "slug": "reel-craft",
@@ -182,7 +189,8 @@
       "font_binaries_removed": 0,
       "font_filename_list_scope": "complete",
       "removed_font_filenames": [],
-      "redistribution_status": "not_cleared_private_workflow_only"
+      "redistribution_status": "not_cleared_private_workflow_only",
+      "upstream_url": "https://github.com/nandurpm/circuitscope/tree/main/skills/circuitscope-master-video/sources/reel-craft"
     },
     {
       "slug": "remotion-skills",
@@ -209,7 +217,8 @@
       "font_binaries_removed": 0,
       "font_filename_list_scope": "complete",
       "removed_font_filenames": [],
-      "redistribution_status": "not_cleared_private_workflow_only"
+      "redistribution_status": "not_cleared_private_workflow_only",
+      "upstream_url": "https://github.com/remotion-dev/skills"
     },
     {
       "slug": "story-reel-animator",
@@ -229,7 +238,8 @@
         "engine/fonts/Manjari-Regular.ttf",
         "engine/fonts/Quicksand.ttf"
       ],
-      "redistribution_status": "not_cleared_private_workflow_only"
+      "redistribution_status": "not_cleared_private_workflow_only",
+      "upstream_url": "https://github.com/nandurpm/circuitscope/tree/main/skills/circuitscope-master-video/sources/story-reel-animator"
     },
     {
       "slug": "video-engine",
@@ -244,11 +254,18 @@
       "font_binaries_removed": 0,
       "font_filename_list_scope": "complete",
       "removed_font_filenames": [],
-      "redistribution_status": "not_cleared_private_workflow_only"
+      "redistribution_status": "not_cleared_private_workflow_only",
+      "upstream_url": "https://github.com/ninjasweb/video-engine-skill"
     }
   ],
   "safety": "Original source projects are not executed during packaging. Fonts excluded. No credentials embedded.",
-  "edition": "CircuitScope Master Video V4.2.4 (upload-ready)",
+  "edition": "CircuitScope Master Video V4.3.1",
+  "release_channel": "public-development",
+  "contains_private_workflow_sources": true,
+  "contains_user_assets": true,
+  "public_release_ready": false,
+  "redistribution_cleared": false,
+  "release_gate": "Use only for the authorized private workflow until source-pack, asset, and per-file rights are cleared.",
   "bundled_user_assets": [
     {
       "path": "assets/music/TamilCircuitGroove.mp3",
@@ -327,7 +344,7 @@
       "included_original_skill_docs": 1
     }
   },
-  "version": "4.3.0",
+  "version": "4.3.1",
   "previous_version": "3 (final)",
   "created_v4": "2026-11-26",
   "v4_modified_sources": [
@@ -355,5 +372,10 @@
     "redistribution_clearance": "not asserted for any pack",
     "font_filename_convention": "complete lists use removed_font_filenames and equal the removal count; example lists use removed_font_filename_examples and are a nonempty strict subset.",
     "redistribution_boundary": "Core export may be shared only under separately verified rights; selected source packs are authorized private-workflow inputs and are never cleared for redistribution by this manifest or the --private-use flag."
-  }
+  },
+  "changes_in_4_3_1": [
+    "Adds root LICENSE and NOTICE attribution with source URLs and no-rights boundaries.",
+    "Clarifies public reference availability and upstream-term review requirements.",
+    "Adds an explicit Noto Sans Tamil doctor check and marks the long-render fixture manual-only."
+  ]
 }

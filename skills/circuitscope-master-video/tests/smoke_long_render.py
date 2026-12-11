@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""End-to-end synthetic long-duration fixture; does not certify real Tamil pronunciation."""
+# MANUAL-ONLY: long-running synthetic render; invoke explicitly when validating a renderer.
+"""Manual end-to-end synthetic long-duration fixture; not part of the default test suite."""
 import hashlib, json, subprocess, sys, tempfile
 from pathlib import Path
 

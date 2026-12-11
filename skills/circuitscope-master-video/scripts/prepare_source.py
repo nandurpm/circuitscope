@@ -9,7 +9,7 @@ from cs_design import load_design
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKS = {
-    "shorts-3d": "b3db1e7af1d36114b736423ab3c1b7523ea59528",
+    "shorts-3d": "c94ce4f2a02376dfb03d719104e33746a326c7d6",
     "reel-craft": "4647cbc71f9fcefbe74d5c65bc6053a550889f4e",
 }
 

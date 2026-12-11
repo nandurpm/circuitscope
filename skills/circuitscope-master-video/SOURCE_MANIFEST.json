@@ -377,5 +377,12 @@
     "Adds root LICENSE and NOTICE attribution with source URLs and no-rights boundaries.",
     "Clarifies public reference availability and upstream-term review requirements.",
     "Adds an explicit Noto Sans Tamil doctor check and marks the long-render fixture manual-only."
-  ]
+  ],
+  "v4_3_1_removed_preview_assets": {
+    "shorts-3d": [
+      "docs/demo/jet-engine.mp4",
+      "docs/demo/jet-engine-preview.gif"
+    ],
+    "reason": "README-only preview media; not read by the Shorts 3D engine, CircuitScope scripts, tests, or workflows."
+  }
 }

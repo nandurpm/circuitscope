@@ -1,0 +1,35 @@
+# Why does AC coupling shrink slow signals?
+
+**தமிழ் கேள்வி:** AC coupling-ல் மெதுவாக மாறும் சிக்னலின் அளவு ஏன் குறைகிறது?
+
+A series capacitor removes the input's steady DC offset after settling, but it doesn't pass every changing signal equally. Together with the resistor at the output node it makes a **high-pass filter**. The resistor gives that node a DC reference; without a return path, a real amplifier's input bias current can charge the capacitor and push the input out of range.
+
+```text
+Input ── 1 µF ──┬── Output (high-impedance input)
+                │
+               10 kΩ
+                │
+               Vref
+```
+
+Here, the input source is ideal and the measurement doesn't load the output. The reference is steady; in a single-supply circuit, a suitable mid-supply reference instead of ground can keep the waveform within the downstream input range.
+
+## Worked example: same input amplitude, different frequency
+
+With **1 µF** and **10 kΩ**, the time constant is **10 ms** and the corner frequency is **1 / (2πRC) ≈ 15.9 Hz**. For a **200 mV peak** sine riding on a **2 V DC offset**, the settled output swings around Vref:
+
+| Frequency | Output peak about Vref | Fraction of input amplitude |
+| --- | ---: | ---: |
+| 1 Hz | 12.5 mV | 6.3% |
+| 15.9 Hz (corner) | 141 mV | 70.7% |
+| 100 Hz | 198 mV | 98.8% |
+
+These are calculated, not measured. The amplitude ratio is `(2πfRC) / √(1 + (2πfRC)²)`. An actual source impedance and finite measurement impedance change the response.
+
+**Takeaway:** Use DC coupling when you need the offset or a very slow trend. Use AC coupling to look at ripple on top of a steady voltage, but check that the ripple frequency is well above the coupling corner.
+
+**தமிழ் சுருக்கம்:** தொடர் மின்தேக்கி நிலையான DC அளவைத் தடுக்கிறது. ஆனால் மிக மெதுவாக மாறும் சிக்னலின் வீச்சும் குறையும். இந்த எடுத்துக்காட்டில் 1 Hz சிக்னல் 200 mV-லிருந்து சுமார் 12.5 mV ஆகக் குறைகிறது; 100 Hz சிக்னல் சுமார் 198 mV ஆக இருக்கும்.
+
+**References:** [Analog Devices AN-937, Missing DC Bias Current Return Path](https://www.analog.com/en/resources/app-notes/an-937.html) · [Analog Devices CN0540, AC-coupled reference design](https://www.analog.com/en/resources/reference-designs/circuits-from-the-lab/cn0540.html)
+
+**Related:** [RC charging and one time constant](rc-charging-time-constant.md)

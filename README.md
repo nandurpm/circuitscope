@@ -25,6 +25,7 @@ Short, bilingual practical notes for beginners:
 - [Is a MOSFET fully on at its gate threshold voltage?](docs/posts/mosfet-gate-threshold-vs-on-resistance.md)
 - [Why use four wires to measure a connector’s low resistance?](docs/posts/kelvin-connector-resistance.md)
 - [Why can one button press count more than once?](docs/posts/push-button-debounce.md)
+- [Why does AC coupling shrink slow signals?](docs/posts/ac-coupling-slow-signals.md)
 
 ## Run and check locally
 

@@ -128,6 +128,55 @@ test('production free route still reaches Workers AI when OpenRouter stalls', as
   assert(data.results.some(r => r.url === '/components/resistor/'));
 });
 
+test('three free providers preserve Workers AI reserve after consecutive stalls', async () => {
+  const stall = () => new Promise(() => {});
+  const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const { calls, logs, run, env } = harness({ router: stall, gemini: stall });
+  const assets = env.ASSETS.fetch;
+  env.ASSETS.fetch = async req => {
+    await delay(350);
+    return assets(req);
+  };
+  const admit = env.ASK_LIMITER.fetch;
+  env.ASK_LIMITER.fetch = async req => {
+    await delay(300);
+    return admit(req);
+  };
+  const workers = env.AI.run;
+  env.AI.run = async (...args) => {
+    await delay(1250);
+    return workers(...args);
+  };
+  const start = Date.now();
+  const data = await (await run({ request: request(), env })).json();
+  assert.equal(ASK_LIMITS.totalMs, 4100);
+  assert.equal(data.mode, 'ai');
+  assert.equal(data.provider, 'workers-ai');
+  assert.deepEqual(calls.map(c => c[0]), ['admit', 'router', 'gemini', 'workers']);
+  assert(logs.some(([, p, c]) => p === 'openrouter' && c === 'timeout'));
+  assert(logs.some(([, p, c]) => p === 'gemini' && c === 'timeout'));
+  assert(Date.now() - start < ASK_LIMITS.totalMs + 250);
+  assert(data.results.some(r => r.url === '/components/resistor/'));
+});
+
+test('three stalled free providers retain site search within overall deadline', async () => {
+  const stall = () => new Promise(() => {});
+  const { calls, logs, run, env } = harness({ router: stall, gemini: stall });
+  const workers = env.AI.run;
+  env.AI.run = async (...args) => {
+    await workers(...args);
+    return stall();
+  };
+  const start = Date.now();
+  const data = await (await run({ request: request(), env })).json();
+  assert.equal(data.mode, 'search');
+  assert.equal(data.answer, null);
+  assert.deepEqual(calls.map(c => c[0]), ['admit', 'router', 'gemini', 'workers']);
+  assert(logs.some(([, p, c]) => p === 'workers-ai' && c === 'timeout'));
+  assert(Date.now() - start < ASK_LIMITS.totalMs + 250);
+  assert(data.results.some(r => r.url === '/components/resistor/'));
+});
+
 test('NVIDIA prototype on an authorized preview takes priority and redacts its key', async () => {
   const {calls,logs,run,env} = harness({
     nim: Response.json({choices:[{finish_reason:'stop',message:{content:'A resistor limits current. '+nimKey}}]}),

@@ -357,7 +357,11 @@ export function createAskHandler({ fetcher = fetch, logger = console } = {}) {
       // The current public two-provider route can wait longer for its first reply,
       // without spending the fallback's share of the unchanged overall deadline.
       if (provider === 'openrouter' && eligible.length === 2 && eligible[1][0] === 'workers-ai') {
-        providerBudget = Math.min(ASK_LIMITS.openRouterWithWorkersMs,
+        providerBudget = ASK_LIMITS.openRouterWithWorkersMs;
+      }
+      // Preserve the final Workers AI fallback across all enabled upstream providers.
+      if (eligible.slice(index + 1).some(([name]) => name === 'workers-ai')) {
+        providerBudget = Math.min(providerBudget,
           deadline - Date.now() - ASK_LIMITS.workersReserveMs);
         if (providerBudget <= 0) continue;
       }

@@ -103,6 +103,31 @@ test('OpenRouter uses only the free route with zero max prices, before Gemini', 
   assert.deepEqual(payload.provider.max_price, { prompt: 0, completion: 0, request: 0 });
 });
 
+test('production free route keeps an OpenRouter answer beyond the old primary slice', async () => {
+  const { calls, run, env } = harness({
+    router: async () => {
+      await new Promise(resolve => setTimeout(resolve, ASK_LIMITS.providerMs + 175));
+      return Response.json(goodRouter);
+    },
+    overrides: { ASK_GEMINI_FREE_TIER: 'false' },
+  });
+  const data = await (await run({ request: request(), env })).json();
+  assert.equal(data.provider, 'openrouter');
+  assert.deepEqual(calls.map(c => c[0]), ['admit', 'router']);
+  assert(data.results.some(r => r.url === '/components/resistor/'));
+});
+
+test('production free route still reaches Workers AI when OpenRouter stalls', async () => {
+  const { calls, run, env } = harness({
+    router: () => new Promise(() => {}),
+    overrides: { ASK_GEMINI_FREE_TIER: 'false' },
+  });
+  const data = await (await run({ request: request(), env })).json();
+  assert.equal(data.provider, 'workers-ai');
+  assert.deepEqual(calls.map(c => c[0]), ['admit', 'router', 'workers']);
+  assert(data.results.some(r => r.url === '/components/resistor/'));
+});
+
 test('NVIDIA prototype on an authorized preview takes priority and redacts its key', async () => {
   const {calls,logs,run,env} = harness({
     nim: Response.json({choices:[{finish_reason:'stop',message:{content:'A resistor limits current. '+nimKey}}]}),

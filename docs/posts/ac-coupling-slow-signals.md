@@ -26,6 +26,8 @@ With **1 µF** and **10 kΩ**, the time constant is **10 ms** and the corner fre
 
 These are calculated, not measured. The amplitude ratio is `(2πfRC) / √(1 + (2πfRC)²)`. An actual source impedance and finite measurement impedance change the response.
 
+At the −3 dB corner, **70.7% of the voltage amplitude remains**, not 50%. If you need an amplitude reading close to the original, a useful benchmark for this ideal first-order filter is **10× the corner frequency**: about 159 Hz here, where a 200 mV peak input gives 199 mV peak (0.5% low). That benchmark applies to a sine wave; it does not guarantee that a pulse or other mixed-frequency waveform keeps its shape. See [Analog Devices’ first-order RC filter explanation](https://www.analog.com/en/resources/technical-articles/analog-filter-design-demystified.html).
+
 **Takeaway:** Use DC coupling when you need the offset or a very slow trend. Use AC coupling to look at ripple on top of a steady voltage, but check that the ripple frequency is well above the coupling corner.
 
 **தமிழ் சுருக்கம்:** தொடர் மின்தேக்கி நிலையான DC அளவைத் தடுக்கிறது. ஆனால் மிக மெதுவாக மாறும் சிக்னலின் வீச்சும் குறையும். இந்த எடுத்துக்காட்டில் 1 Hz சிக்னல் 200 mV-லிருந்து சுமார் 12.5 mV ஆகக் குறைகிறது; 100 Hz சிக்னல் சுமார் 198 mV ஆக இருக்கும்.

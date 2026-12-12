@@ -220,7 +220,7 @@ function fallbackMessage(response, format, searchLoaded, hasResults) {
     return 'Couldn’t reach the AI service. Site search runs separately.';
   }
   if (searchLoaded && !hasResults) {
-    return 'No CircuitScope sources matched, so no AI answer is shown.';
+    return 'No CircuitScope sources matched. A general AI answer is unavailable right now.';
   }
   return format === 'flowchart'
     ? 'An AI flowchart is unavailable right now. Try again later or open a related guide.'
@@ -268,9 +268,14 @@ form.addEventListener('submit', async event => {
   const citedUrls = Array.isArray(response?.results)
     ? response.results.filter(row => knownUrls.has(row?.url))
     : [];
-  if (response?.mode === 'ai' && typeof response.answer === 'string' &&
-      response.answer.trim() && citedUrls.length > 0) {
-    setAnswerMode('AI answer', 'AI-assisted summary of the related CircuitScope sources. Verify important details against the guides.');
+  const general = response?.mode === 'general-ai' && Array.isArray(response.results) && response.results.length === 0;
+  const grounded = response?.mode === 'ai' && citedUrls.length > 0;
+  if ((general || grounded) && typeof response.answer === 'string' && response.answer.trim()) {
+    if (general) {
+      setAnswerMode('General AI answer', 'Not based on CircuitScope guides. AI can make mistakes; verify important details independently.');
+    } else {
+      setAnswerMode('AI answer', 'AI-assisted summary of the related CircuitScope sources. Verify important details against the guides.');
+    }
     const artifact = checkArtifact(response.artifact);
     if (artifact) renderArtifact(artifact);
     else revealAnswer(response.answer.trim().slice(0, 900), number);

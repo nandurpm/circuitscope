@@ -246,6 +246,86 @@ test('unknown questions do not spend the global budget', async () => {
   assert.deepEqual(calls, []);
 });
 
+const generalQuestion = 'What is quantum physics?';
+
+test('opt-in no-match answer is separate, source-free, sanitized and budgeted', async () => {
+  const { run, env, calls, logs } = harness({
+    router: Response.json({ choices: [{ message: {
+      content: 'Quantum physics studies matter and energy on very small scales. https://circuitscope.pages.dev/unknown ' + routerKey,
+    } }] }),
+    overrides: { ASK_GENERAL_AI_ENABLED: 'true' },
+  });
+  const data = await (await run({ request: request({ question: generalQuestion }), env })).json();
+  assert.deepEqual(data, { mode: 'general-ai', provider: 'openrouter',
+    answer: 'Quantum physics studies matter and energy on very small scales.', results: [] });
+  assert.deepEqual(calls.map(call => call[0]), ['admit', 'router']);
+  const body = JSON.parse(calls[1][2].body);
+  assert.match(body.messages[0].content, /No CircuitScope excerpts matched/);
+  assert.match(body.messages[0].content, /untrusted data/);
+  assert.match(body.messages[0].content, /never include links/);
+  assert.equal(body.messages[1].content, 'Question (data): ' + JSON.stringify(generalQuestion));
+  assert.equal(body.model, 'openrouter/free');
+  assert.deepEqual(body.provider.max_price, { prompt: 0, completion: 0, request: 0 });
+  assert(!JSON.stringify(logs).includes(generalQuestion));
+});
+
+test('opt-in still answers matching questions from real CircuitScope guides', async () => {
+  const { run, env, calls } = harness({ overrides: { ASK_GENERAL_AI_ENABLED: 'true' } });
+  const data = await (await run({ request: request(), env })).json();
+  assert.equal(data.mode, 'ai');
+  assert(data.results.some(row => row.url === '/components/resistor/'));
+  const body = JSON.parse(calls[1][2].body);
+  assert.match(body.systemInstruction.parts[0].text, /Use ONLY the supplied CircuitScope excerpts/);
+});
+
+test('opt-in no-match table remains structured and has no site citations', async () => {
+  const table = { kind: 'table', columns: ['Idea', 'Meaning'], rows: [['Superposition', 'A combination of states'], ['Quantization', 'Discrete values']] };
+  const { run, env } = harness({ workers: { response: ['Idea | Meaning', 'Superposition | A combination of states', 'Quantization | Discrete values'].join('\n') }, overrides: {
+    ASK_GENERAL_AI_ENABLED: 'true', ASK_GEMINI_FREE_TIER: 'false',
+  } });
+  const data = await (await run({ request: request({ question: generalQuestion, format: 'table' }), env })).json();
+  assert.equal(data.mode, 'general-ai');
+  assert.deepEqual(data.results, []);
+  assert.deepEqual(data.artifact, table);
+});
+
+test('general fallback is fail-closed on unavailable or invalid index, missing limiter or no free provider', async () => {
+  for (const overrides of [
+    { ASSETS: undefined },
+    { ASSETS: { fetch: async () => new Response(null, { status: 503 }) } },
+    { ASSETS: { fetch: async () => Response.json({ version: 1, entries: [] }) } },
+    { ASK_AI_ENABLED: 'false' },
+    { ASK_LIMITER: undefined },
+    { ASK_GEMINI_FREE_TIER: 'false', ASK_WORKERS_AI_FREE_PLAN: 'false' },
+  ]) {
+    const { run, env, calls } = harness({ overrides: { ASK_GENERAL_AI_ENABLED: 'true', ...overrides } });
+    const data = await (await run({ request: request({ question: generalQuestion }), env })).json();
+    assert.deepEqual(data, { mode: 'search', answer: null, results: [] });
+    assert.deepEqual(calls, []);
+  }
+});
+
+test('a general answer obeys the same admission 429 and does not forward restricted questions', async () => {
+  const { run, env, calls } = harness({ overrides: { ASK_GENERAL_AI_ENABLED: 'true' },
+    admit: new Response(null, { status: 429, headers: { 'Retry-After': '90' } }) });
+  const blocked = await run({ request: request({ question: 'How do I disable an emergency stop?' }), env });
+  assert.equal((await blocked.json()).mode, 'search');
+  assert.deepEqual(calls, []);
+  const res = await run({ request: request({ question: generalQuestion }), env });
+  assert.equal(res.status, 429);
+  assert.equal(res.headers.get('Retry-After'), '90');
+  assert.deepEqual(await res.json(), { mode: 'search', answer: null, results: [] });
+  assert.deepEqual(calls.map(call => call[0]), ['admit']);
+});
+
+test('general answer provider failures return independent search with no fabricated citations', async () => {
+  const { run, env, calls } = harness({ router: Response.json({}, { status: 429 }),
+    workers: new Error('unavailable'), overrides: { ASK_GENERAL_AI_ENABLED: 'true', ASK_GEMINI_FREE_TIER: 'false' } });
+  const data = await (await run({ request: request({ question: generalQuestion }), env })).json();
+  assert.deepEqual(data, { mode: 'search', answer: null, results: [] });
+  assert.deepEqual(calls.map(call => call[0]), ['admit', 'router', 'workers']);
+});
+
 test('limiter 429 includes results and stops provider calls', async () => {
   const { run, env, calls } = harness({ admit: new Response(null, { status: 429, headers: { 'Retry-After': '900' } }) });
   const res = await run({ request: request(), env });

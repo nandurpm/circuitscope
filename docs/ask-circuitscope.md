@@ -22,6 +22,7 @@ At `http://127.0.0.1:8000/ask/`, the static server deliberately provides no AI e
 | Name | Meaning |
 | --- | --- |
 | `ASK_AI_ENABLED` | Leave unset unless the selected environment has a verified budget limiter and configured free plans. Unset or false keeps all provider calls disabled. |
+| `ASK_GENERAL_AI_ENABLED` | Optional environment switch. Set `true` only for a verified preview, then separately approved Production. Uses the same provider restrictions and budget when the trusted index loaded but has no matching results. Unset or false keeps AI answers tied to CircuitScope guides. |
 | `ASK_LIMITER` | Private service binding to the optional companion in `workers/ask-limiter/`. An absent, unavailable, or invalid binding fails closed; client search remains available. |
 | `NVIDIA_NIM_API_KEY` | NVIDIA Developer Program key, preview only. Also needs `ASK_NIM_PROTOTYPE=true` after confirming the free prototype entitlement. The hosted developer endpoint is not enabled for the public site. Enable it only in an access-restricted preview used for development and testing. |
 | `GEMINI_API_KEY` | Existing encrypted Gemini Developer API secret. This environment also needs `ASK_GEMINI_FREE_TIER=true` only after the project is independently confirmed on the Free tier. |
@@ -43,3 +44,7 @@ The endpoint limits body size, question length, retrieved context, output tokens
 ### Free-only public rollout
 
 After preview verification and explicit production approval, bind the private limiter as `ASK_LIMITER` and set `ASK_AI_ENABLED=true` for Production. Start with the existing OpenRouter key and `openrouter/free`; leave both Gemini and Workers AI opt-in flags unset until each free plan is verified. Do not enable NVIDIA developer endpoints for public traffic. Publish a new deployment after changing bindings; if provider admission or inference fails, related guides remain available.
+
+### General answers without a matching guide
+
+With both AI flags enabled, a valid request with no matching trusted index rows can receive a labeled **General AI answer**. It is not sourced to CircuitScope and has no AI-generated links or citations. It uses the same request admission, provider order, zero-price restrictions and deadline. Missing/invalid indexes or limiter failures still fail closed, and Search only is unchanged. Test a grounded question (e.g. “What is a resistor?”), a no-match question (e.g. “What is quantum physics?”), and Search only in a preview before considering production. The API returns `mode: "general-ai"` with `results: []` for a general answer; grounded answers remain `mode: "ai"`.

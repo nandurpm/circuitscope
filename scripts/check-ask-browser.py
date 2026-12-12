@@ -100,6 +100,43 @@ with sync_playwright() as playwright:
     expect(page.locator("#ask-answer")).to_be_hidden()
     assert len(requests) == 1, "Search-only mode must not call the API"
     assert not errors, errors
+
+    field.fill("What is quantum physics?")
+    page.get_by_role("button", name="Ask CircuitScope").click()
+    expect(page.locator("#ask-results-status")).to_contain_text("No matching pages")
+    assert len(requests) == 2, len(requests)
+    requests[1].fulfill(json={"mode": "general-ai", "answer": MOCK_HTML, "results": []})
+    expect(page.locator("#ask-mode")).to_have_text("General AI answer")
+    expect(page.locator("#ask-answer-status")).to_contain_text("Not based on CircuitScope guides")
+    expect(page.locator("#ask-answer")).to_have_text(MOCK_HTML)
+    expect(page.locator("#ask-answer img, #ask-answer a, #ask-results a")).to_have_count(0)
+    page.get_by_role("button", name="Search only").click()
+    expect(page.locator("#ask-mode")).to_have_text("Search only")
+    expect(page.locator("#ask-answer")).to_be_hidden()
+    assert len(requests) == 2, "General questions in search-only mode must not call the API"
+
+    field.fill("குவாண்டம் இயற்பியல் என்றால் என்ன?")
+    page.get_by_label("Answer format").select_option("flowchart")
+    page.get_by_role("button", name="Ask CircuitScope").click()
+    expect(page.locator("#ask-results-status")).to_contain_text("No matching pages")
+    assert len(requests) == 3, len(requests)
+    requests[2].fulfill(json={"mode": "general-ai", "answer": "Flowchart", "results": [], "artifact": {
+        "kind": "flowchart", "steps": ["முதலில் கவனி", "பிறகு அளவிடு", "முடிவை ஒப்பிடு"],
+    }})
+    expect(page.locator("#ask-mode")).to_have_text("General AI answer")
+    expect(page.locator("#ask-artifact li")).to_have_count(3)
+
+    page.get_by_label("Answer format").select_option("auto")
+    field.fill("What is quantum physics?")
+    page.get_by_role("button", name="Ask CircuitScope").click()
+    expect(page.locator("#ask-answer-status")).to_contain_text("Looking for an AI answer")
+    assert len(requests) == 4, len(requests)
+    requests[3].fulfill(json={"mode": "general-ai", "answer": "Untrusted summary", "results": [{"url": SIMULATION}]})
+    expect(page.locator("#ask-mode")).to_have_text("Search only")
+    expect(page.locator("#ask-answer")).to_be_hidden()
+    assert not errors, errors
+    page.close()
+
     for kind, artifact in (
         ("table", {"kind": "table", "columns": ["Part", "Meaning"], "rows": [["A", "First"], ["B", "Second"]]}),
         ("flowchart", {"kind": "flowchart", "steps": ["Read input", "Compare thresholds", "Update output"]}),
@@ -125,4 +162,4 @@ with sync_playwright() as playwright:
         page.close()
     browser.close()
 
-print("Ask CircuitScope browser checks passed: six widths, keyboard access, offline API, local-first results, Tamil search, blank input, safe answer text, tables, and flowcharts.")
+print("Ask CircuitScope browser checks passed: six widths, keyboard access, offline API, local-first results, Tamil search, blank input, safe answer text, general AI labeling, tables, and flowcharts.")

@@ -27,7 +27,18 @@ assert.equal(components.length,98);
 assert.equal(new Set(components.map(x=>x.id)).size,components.length);
 for(const component of components) assert(Object.hasOwn(guides,component.family)&&guides[component.family].principle,'Missing guide: '+component.family);
 assert.match(read('reference-data/LICENSE.txt'),/ElectroKit contributors/);
-assert.equal(lessons.length,8);
+assert.equal(lessons.length,9);
+assert.equal(new Set(lessons.map(lesson => lesson.id)).size, lessons.length);
+const plcScaling = lessons.find(lesson => lesson.id === 'plc-analog-scaling');
+assert.equal(plcScaling?.sections.length,4);
+const scalingCopy = plcScaling.sections.map(([,en]) => en).join(' ');
+for (const [raw, pressure] of [[13824,4],[20736,6],[27648,8]]) {
+  assert.equal(raw / 27648 * 8, pressure);
+  assert.match(scalingCopy,new RegExp(String(raw)));
+  assert.match(scalingCopy,new RegExp(pressure+' bar'));
+}
+assert.match(scalingCopy,/30000 is above the rated endpoint/);
+assert.match(scalingCopy,/zero word alone is not proof/);
 const headroom = lessons.find(lesson => lesson.id === "opamp-headroom");
 assert.equal(headroom?.sections.length,4);
 assert(headroom.sections.every(([,en,ta]) => en.length > 30 && /[\u0b80-\u0bff]/u.test(ta)));

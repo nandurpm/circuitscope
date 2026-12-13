@@ -259,7 +259,7 @@
     }
   ],
   "safety": "Original source projects are not executed during packaging. Fonts excluded. No credentials embedded.",
-  "edition": "CircuitScope Master Video V4.3.1",
+  "edition": "CircuitScope Master Video V4.3.2",
   "release_channel": "public-development",
   "contains_private_workflow_sources": true,
   "contains_user_assets": true,
@@ -344,7 +344,7 @@
       "included_original_skill_docs": 1
     }
   },
-  "version": "4.3.1",
+  "version": "4.3.2",
   "previous_version": "3 (final)",
   "created_v4": "2026-11-26",
   "v4_modified_sources": [
@@ -377,6 +377,10 @@
     "Adds root LICENSE and NOTICE attribution with source URLs and no-rights boundaries.",
     "Clarifies public reference availability and upstream-term review requirements.",
     "Adds an explicit Noto Sans Tamil doctor check and marks the long-render fixture manual-only."
+  ],
+  "changes_in_4_3_2": [
+    "Adds nine synthesized engineering sound effects to scripts/sfx_mix.py.",
+    "Documents intended use and adds smoke tests for audio generation and the --list catalog."
   ],
   "v4_3_1_removed_preview_assets": {
     "shorts-3d": [

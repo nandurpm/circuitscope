@@ -6,7 +6,7 @@
 <meta name="description" content="Identify parts on a real Arduino Uno R3 printed circuit board, compare through-hole and surface-mount parts, and explore how PCB decoupling paths affect a teaching model.">
 <link rel="canonical" href="https://circuitscope.pages.dev/electro/pcb/">
 <link rel="icon" href="/favicon.ico"><script src="/theme.js?v=ist-edition-2"></script>
-<link rel="stylesheet" href="/style.css?v=component-nav-1"><link rel="stylesheet" href="pcb.css?v=part-id-1">
+<link rel="stylesheet" href="/style.css?v=component-nav-1"><link rel="stylesheet" href="pcb.css?v=inspection-worksheet-1">
 <script type="module" src="pcb.mjs?v=bilingual-quiz-1"></script>
 </head>
 <body class="home">
@@ -113,6 +113,7 @@
 <article><h3>3. Cracked through-hole joint</h3><figure><a href="cracked-joint.jpg"><img src="cracked-joint.jpg" width="1000" height="900" alt="Open a close-up of ring-shaped breaks around two leads on the left and separate trace damage on the right" loading="lazy"></a><figcaption><a href="https://commons.wikimedia.org/wiki/File:Gebrochene_loetstellen.jpg">MyName (Coronium), original photo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></figcaption></figure><p><strong>Visible clue:</strong> Look at the rings around the two leads on the left, not the separate trace damage on the right. Inspect under suitable light and magnification; surface dullness alone is not proof of a crack or a cold joint.</p><p lang="ta">இடதுபுறத்தில் இரண்டு முனைகளைச் சுற்றி வளையம் போல விரிசல் தெரிகிறது. மங்கலான தோற்றம் மட்டும் விரிசலுக்கோ மோசமான சால்டர் இணைப்புக்கோ ஆதாரம் அல்ல.</p></article>
 </div>
 <p><strong>Record:</strong> Board revision, side, location, visible clue and what still needs checking. Technical reading: <a href="https://nepp.nasa.gov/docuploads/06AA01BA-FC7E-4094-AE829CE371A7B05D/NASA-STD-8739.3.pdf#page=76">NASA historical solder-workmanship examples</a> · <a href="https://www.kester.com/Portals/0/Documents/Knowledge%20Base/Defect_Minimization.pdf">Kester solder defect guide</a>. Follow the acceptance criteria for the specific assembly.</p>
+<div class="pcb-lesson-links"><a href="#inspection-worksheet">Open the four-case inspection worksheet</a></div>
 <h3>Practice questions <span class="pcb-quiz-ta" lang="ta">பயிற்சிக் கேள்விகள்</span></h3>
 <form id="solder-quiz">
 <fieldset><legend>1. What should you check to tell whether the metal jumper is intended? <span class="pcb-quiz-ta" lang="ta">இந்த உலோக ஜம்பர் திட்டமிட்ட இணைப்பா என்பதை எதில் சரிபார்ப்பீர்கள்?</span></legend><label><input type="radio" name="bridge" required value="0"> The color of the board <span class="pcb-quiz-ta" lang="ta">பலகையின் நிறம்</span></label><label><input type="radio" name="bridge" required value="1" data-correct> The assembly drawing or intended connection <span class="pcb-quiz-ta" lang="ta">அசெம்பிளி வரைபடம் அல்லது வடிவமைப்பில் குறிப்பிடப்பட்ட இணைப்பு</span></label></fieldset>
@@ -120,6 +121,42 @@
 <fieldset><legend>3. Does a dull solder surface by itself prove a crack? <span class="pcb-quiz-ta" lang="ta">சால்டர் இணைப்பு மங்கலாகத் தோன்றுவது மட்டும் விரிசலுக்கு ஆதாரமா?</span></legend><label><input type="radio" name="crack" required value="0"> Yes <span class="pcb-quiz-ta" lang="ta">ஆம்</span></label><label><input type="radio" name="crack" required value="1" data-correct> No, inspect for an actual separation <span class="pcb-quiz-ta" lang="ta">இல்லை. உண்மையில் பிளவு இருக்கிறதா எனப் பாருங்கள்</span></label></fieldset>
 <div class="pcb-quiz-actions" hidden><button type="submit" class="primary">Check solder answers <span class="pcb-quiz-ta" lang="ta">சால்டர் பயிற்சி விடைகளைச் சரிபார்க்க</span></button><button type="reset" class="channel-button">Reset solder answers <span class="pcb-quiz-ta" lang="ta">சால்டர் பயிற்சி விடைகளை மீட்டமைக்க</span></button></div><p id="solder-score" role="status"></p></form>
 <details><summary>Read the solder answer explanations <span class="pcb-quiz-ta" lang="ta">சால்டர் பயிற்சி விடைகளின் விளக்கங்களைப் படிக்க</span></summary><ol><li>Some adjacent pins are intentionally joined, so confirm the intended connection. <span class="pcb-quiz-ta" lang="ta">அருகிலுள்ள சில முனைகள் திட்டமிட்டே இணைக்கப்பட்டிருக்கலாம். வடிவமைப்பில் குறிப்பிடப்பட்ட இணைப்பைச் சரிபாருங்கள்.</span></li><li>A gap between the lifted terminal and its pad is visible; the cause is not. <span class="pcb-quiz-ta" lang="ta">உயர்ந்த முனைக்கும் பேடுக்கும் இடையிலான இடைவெளி தெரிகிறது; காரணம் தெரியவில்லை.</span></li><li>A visible break is useful evidence. Finish or dullness alone is insufficient. <span class="pcb-quiz-ta" lang="ta">கண்ணுக்குத் தெரியும் பிளவு பயனுள்ள தடயம். மேற்பரப்பின் தோற்றமோ மங்கலோ மட்டும் போதாது.</span></li></ol></details>
+</section>
+<section id="inspection-worksheet" aria-labelledby="inspection-worksheet-title">
+<h2 id="inspection-worksheet-title">PCB inspection worksheet <span class="pcb-quiz-ta" lang="ta">பி.சி.பி. ஆய்வுப் பயிற்சித்தாள்</span></h2>
+<p>These four fictional cases are for practice, not acceptance decisions. Record the visible evidence, what you cannot yet confirm and the next check. Use only an unpowered training board. If unsure, mark it “needs review”; do not grade or rework the joint.</p>
+<p lang="ta">இவை நான்கு கற்பனைப் பயிற்சி நிலைகள். தெரியும் தடயம், இன்னும் உறுதியாகாத தகவல், அடுத்த சரிபார்ப்பு ஆகியவற்றைப் பதிவு செய்யுங்கள். மின்சாரம் துண்டிக்கப்பட்ட பயிற்சிப் பலகையை மட்டும் பயன்படுத்துங்கள். சந்தேகம் இருந்தால் “மறுபரிசீலனை தேவை” என்று குறிக்கவும்; தேர்ச்சி அல்லது நிராகரிப்பு முடிவு செய்யவோ, இணைப்பைத் திருத்தவோ வேண்டாம்.</p>
+<p id="inspection-notes-local">Practice notes aren't submitted or saved by CircuitScope. Copy your notes before leaving this page.</p>
+<p lang="ta">பதில்கள் CircuitScope-க்கு அனுப்பப்படவோ சேமிக்கப்படவோ மாட்டாது. பக்கத்தை விட்டு வெளியேறும் முன் அவற்றை நகலெடுத்துக் கொள்ளுங்கள்.</p>
+<div class="pcb-worksheet-grid">
+<fieldset><legend>Case A <span lang="ta">நிலை A</span></legend>
+<p>A metallic line seems to span two adjacent pads.</p><p lang="ta">அருகிலுள்ள இரு பேட்களுக்கு நடுவே உலோகக் கோடு போலத் தெரிகிறது.</p>
+<label>Visible evidence <span lang="ta">காணும் தடயம்</span><textarea rows="2" maxlength="400" autocomplete="off" aria-describedby="inspection-notes-local"></textarea></label>
+<label>Still uncertain <span lang="ta">இன்னும் உறுதியாகாத தகவல்</span><textarea rows="2" maxlength="400" autocomplete="off" aria-describedby="inspection-notes-local"></textarea></label>
+<label>Next check <span lang="ta">அடுத்த சரிபார்ப்பு</span><textarea rows="2" maxlength="400" autocomplete="off" aria-describedby="inspection-notes-local"></textarea></label>
+</fieldset>
+<fieldset><legend>Case B <span lang="ta">நிலை B</span></legend>
+<p>One joint is matte, but its outline is visible.</p><p lang="ta">ஒரு சால்டர் இணைப்பு மங்கலாகத் தெரிகிறது; அதன் விளிம்பு தெளிவாக உள்ளது.</p>
+<label>Visible evidence <span lang="ta">காணும் தடயம்</span><textarea rows="2" maxlength="400" autocomplete="off" aria-describedby="inspection-notes-local"></textarea></label>
+<label>Still uncertain <span lang="ta">இன்னும் உறுதியாகாத தகவல்</span><textarea rows="2" maxlength="400" autocomplete="off" aria-describedby="inspection-notes-local"></textarea></label>
+<label>Next check <span lang="ta">அடுத்த சரிபார்ப்பு</span><textarea rows="2" maxlength="400" autocomplete="off" aria-describedby="inspection-notes-local"></textarea></label>
+</fieldset>
+<fieldset><legend>Case C <span lang="ta">நிலை C</span></legend>
+<p>A ring-like line appears around a through-hole lead.</p><p lang="ta">துளை வழிக் காலின் சுற்றிலும் வளையம் போன்ற கோடு தெரிகிறது.</p>
+<label>Visible evidence <span lang="ta">காணும் தடயம்</span><textarea rows="2" maxlength="400" autocomplete="off" aria-describedby="inspection-notes-local"></textarea></label>
+<label>Still uncertain <span lang="ta">இன்னும் உறுதியாகாத தகவல்</span><textarea rows="2" maxlength="400" autocomplete="off" aria-describedby="inspection-notes-local"></textarea></label>
+<label>Next check <span lang="ta">அடுத்த சரிபார்ப்பு</span><textarea rows="2" maxlength="400" autocomplete="off" aria-describedby="inspection-notes-local"></textarea></label>
+</fieldset>
+<fieldset><legend>Case D <span lang="ta">நிலை D</span></legend>
+<p>The same pads appear joined on a known-good board.</p><p lang="ta">சரியாக இயங்குவதாக உறுதி செய்த பலகையிலும் அதே பேட்கள் இணைந்திருப்பது போலத் தெரிகிறது.</p>
+<label>Visible evidence <span lang="ta">காணும் தடயம்</span><textarea rows="2" maxlength="400" autocomplete="off" aria-describedby="inspection-notes-local"></textarea></label>
+<label>Still uncertain <span lang="ta">இன்னும் உறுதியாகாத தகவல்</span><textarea rows="2" maxlength="400" autocomplete="off" aria-describedby="inspection-notes-local"></textarea></label>
+<label>Next check <span lang="ta">அடுத்த சரிபார்ப்பு</span><textarea rows="2" maxlength="400" autocomplete="off" aria-describedby="inspection-notes-local"></textarea></label>
+</fieldset>
+</div>
+<details><summary>Review the four cases <span class="pcb-quiz-ta" lang="ta">நான்கு நிலைகளின் விளக்கங்கள்</span></summary>
+<ol type="A"><li><p>Record pad IDs and the apparent path. Change the viewing angle and lighting; compare with the drawing or an approved sample to distinguish a bridge, reflection, or intentional connection.</p><p lang="ta">பேட் எண்களை எழுதுங்கள். கோணத்தையும் ஒளியையும் மாற்றிப் பாருங்கள்; வரைபடம் அல்லது அங்கீகரிக்கப்பட்ட மாதிரியுடன் ஒப்பிடுங்கள்.</p></li><li><p>A matte surface alone is not a reliable rejection criterion. Inspect wetting and the joint profile against the applicable process criteria.</p><p lang="ta">மங்கலான தோற்றம் மட்டும் நிராகரிக்கக் காரணமல்ல. சால்டர் பரவலையும் இணைப்பின் வடிவத்தையும் பொருந்தும் தர அளவுகோலுடன் ஒப்பிடுங்கள்.</p></li><li><p>Record where the line is visible. Reinspect under magnification from another angle; a visible line alone does not establish a crack or its cause.</p><p lang="ta">கோடு எங்கே தெரிகிறது என்று எழுதுங்கள். வேறு கோணத்தில் பெரிதாக்கிப் பாருங்கள்; கோடு மட்டும் விரிசலையோ அதன் காரணத்தையோ உறுதி செய்யாது.</p></li><li><p>Verify solder-jumper position and board revision against the assembly drawing. A similar appearance on another board is evidence, not proof.</p><p lang="ta">சால்டர் ஜம்பர் நிலையும் பலகைப் பதிப்பும் வரைபடத்துடன் பொருந்துகிறதா பாருங்கள்; தோற்றம் மட்டும் போதாது.</p></li></ol></details>
+<p><a href="#solder-inspection">Revisit the solder close-ups</a> · <a href="https://sma.nasa.gov/sma-disciplines/workmanship">NASA workmanship references</a></p>
 </section>
 <section id="decoupling-layout" aria-labelledby="decoupling-title">
 <h2 id="decoupling-title">PCB decoupling: compare two current loops</h2>

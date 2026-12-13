@@ -62,3 +62,9 @@
 .pcb-part-id-examples{padding-inline-start:1.5rem}
 .pcb-part-id-examples h4{margin:1rem 0 .35rem}
 .pcb-part-number{overflow-wrap:anywhere}
+
+#inspection-worksheet{scroll-margin-top:1rem}
+.pcb-worksheet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem}
+.pcb-worksheet-grid label span{display:block}
+.pcb-worksheet-grid textarea{display:block;box-sizing:border-box;width:100%;min-height:3rem;margin-block-start:.3rem;padding:.45rem .55rem;border:1px solid currentColor;border-radius:.4rem;color:inherit;background:var(--surface);font:inherit;resize:vertical}
+.pcb-worksheet-grid textarea:focus-visible{outline:2px solid currentColor;outline-offset:2px}

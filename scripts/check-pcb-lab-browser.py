@@ -154,6 +154,31 @@ with sync_playwright() as p:
     plain.get_by_role('link', name='Identify a PCB part with the parts list').click()
     plain.locator('#part-identification details summary').first.press('Enter')
     expect(plain.locator('#part-identification details p[lang=ta]').first).to_be_visible()
+    # Native textareas and answer disclosure remain usable with JS disabled.
+    plain.set_viewport_size({'width': 320, 'height': 840})
+    plain.goto(base + '/electro/pcb/#solder-inspection')
+    plain.get_by_role('link', name='Open the four-case inspection worksheet').press('Enter')
+    assert plain.url.endswith('#inspection-worksheet')
+    worksheet = plain.get_by_role('region', name='PCB inspection worksheet', exact=False)
+    expect(worksheet.get_by_role('group', name='Case', exact=False)).to_have_count(4)
+    expect(worksheet.get_by_role('textbox')).to_have_count(12)
+    case_a = worksheet.get_by_role('group', name='Case A', exact=False)
+    evidence = case_a.get_by_role('textbox', name='Visible evidence', exact=False)
+    evidence.fill('A thin line spans two pads.')
+    expect(evidence).to_have_value('A thin line spans two pads.')
+    evidence.press('Tab')
+    expect(case_a.get_by_role('textbox', name='Still uncertain', exact=False)).to_be_focused()
+    assert worksheet.locator('form, script, textarea[name]').count() == 0
+    answers = worksheet.locator('details')
+    expect(answers.locator('ol')).to_be_hidden()
+    answers.locator('summary').press('Enter')
+    expect(answers.locator('li p[lang=ta]')).to_have_count(4)
+    expect(answers.locator('li p[lang=ta]').last).to_be_visible()
+    for width in (320, 390, 768, 1440):
+        plain.set_viewport_size({'width': width, 'height': 840})
+        assert worksheet.evaluate('section=>section.scrollWidth <= section.clientWidth + 1'), width
+    worksheet.get_by_role('link', name='Revisit the solder close-ups').press('Enter')
+    assert plain.url.endswith('#solder-inspection')
     assert not errors, errors
     browser.close()
-print('PCB identification QA passed: six widths, image, separated pointer and keyboard hotspots, bilingual scoring/reset, part-ID photo and keyboard answers, decoupling diagrams and keyboard reveal, and no-JS fallback.')
+print('PCB identification QA passed: six widths, image, separated pointer and keyboard hotspots, bilingual scoring/reset, part-ID photo and keyboard answers, decoupling diagrams and keyboard reveal, no-JS fallback, and the keyboard-accessible bilingual worksheet.')

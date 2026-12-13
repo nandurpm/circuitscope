@@ -23,6 +23,7 @@ NEW_CUES = {
     "static_burst",
     "alarm",
     "voltage_sweep",
+    "capacitor_charge",
 }
 
 

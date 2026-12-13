@@ -61,7 +61,7 @@ class OptionalPackages(unittest.TestCase):
             skill = folder / "circuitscope-master-video"
             manifest = skill / "SOURCE_MANIFEST.json"
             data = json.loads(manifest.read_text(encoding="utf-8"))
-            self.assertEqual(data["edition"], "CircuitScope Master Video V4.3.2")
+            self.assertEqual(data["edition"], "CircuitScope Master Video V4.3.3")
             self.assertEqual(data["release_channel"], "public-development")
             self.assertTrue(data["contains_private_workflow_sources"])
             self.assertTrue(data["contains_user_assets"])

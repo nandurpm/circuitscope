@@ -173,11 +173,18 @@ def voltage_sweep(d=.55):
     env = np.sin(np.pi * p) ** .8
     return norm((tone(f, d) + .18 * tone(f * 2, d)) * env)
 
+def capacitor_charge(d=.65):
+    n = int(d * SR); t = np.arange(n) / SR; p = t / d
+    f = 300 + 1300 * p ** 2
+    env = np.sin(np.pi * p) ** 1.1
+    signal = tone(f, d) + .18 * tone(f * 2.02, d)
+    return norm(signal * env)
+
 LIB = dict(thunder=thunder, whoosh=whoosh, click=click, tick=tick, relay=relay, beep=beep, chime=chime, success=success,
            power_down=power_down, warn=warn, hit=hit, riser=riser, whine=whine, hum=hum, pop=pop, spark=spark,
            motor_start=motor_start, motor_stop=motor_stop, air_hiss=air_hiss, metal_clank=metal_clank,
            servo_move=servo_move, data_burst=data_burst, static_burst=static_burst, alarm=alarm,
-           voltage_sweep=voltage_sweep)
+           voltage_sweep=voltage_sweep, capacitor_charge=capacitor_charge)
 
 # ---------------- audio io ----------------
 def probe_dur(f):

@@ -22,12 +22,12 @@ python3 scripts/sfx_mix.py --list
 ## Effect library
 Existing cues: `whoosh` shot transitions · `click`/`tick` small UI beats · `relay` switch/contactor flips · `spark` faults and arcs · `power_down` blackouts/trips · `beep` UPS/meter alarms · `warn` danger/low-quality verdicts · `pop` cards/labels appearing · `hit` title impact · `riser` build-ups · `whine` motors/inverters spinning · `hum` mains hum (use sparingly, low gain) · `chime`/`success` verified results · `thunder` soft storm rumble (keep gain at -4 dB or lower).
 
-New synthesized cues: `motor_start` / `motor_stop` for a visual motor start/stop · `air_hiss` for a brief pneumatic release · `metal_clank` for a visible mechanical engagement · `servo_move` for an actuator or servo movement · `data_burst` for a data/signal event · `static_burst` for brief communications interference · `alarm` for a clearly shown alarm state · `voltage_sweep` for a signal or measurement reveal. These are stylized accents, not authentic recordings or proof of a machine's actual sound; use only when the corresponding event is visible and technically appropriate.
+New synthesized cues: `motor_start` / `motor_stop` for a visual motor start/stop · `air_hiss` for a brief pneumatic release · `metal_clank` for a visible mechanical engagement · `servo_move` for an actuator or servo movement · `data_burst` for a data/signal event · `static_burst` for brief communications interference · `alarm` for a clearly shown alarm state · `voltage_sweep` for a signal or measurement reveal · `capacitor_charge` for a visible capacitor charging or energy-build-up animation. These are stylized accents, not authentic recordings or proof of a machine's actual sound; use only when the corresponding event is visible and technically appropriate.
 
 ## Placement rules (sound design)
 1. One effect per visual event; sync to the frame where the event is visible, not the sentence start.
 2. Put `whoosh` (gain -3) on hard shot changes, `pop` on staggered cards (same spacing as the visuals).
-3. Tie technical events to their physical sound: relay flip -> `relay`; arc/fault -> `spark`; blackout -> `power_down`; shown motor startup/shutdown -> `motor_start`/`motor_stop`; pneumatic release -> `air_hiss`; alarm -> `beep` x3 or one `alarm` cue.
+3. Tie technical events to their physical sound: relay flip -> `relay`; arc/fault -> `spark`; blackout -> `power_down`; shown motor startup/shutdown -> `motor_start`/`motor_stop`; pneumatic release -> `air_hiss`; visible charging animation -> `capacitor_charge`; alarm -> `beep` x3 or one `alarm` cue.
 4. Keep the safety/warning beat quiet and serious: a single `warn`, no jokes.
 5. Avoid effects during the key sentence of the hook; let the voice carry it.
 6. Under ~35 cues per minute. If it feels busy, delete cues; do not raise the level.

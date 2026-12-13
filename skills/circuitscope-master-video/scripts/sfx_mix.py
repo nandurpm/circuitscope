@@ -107,8 +107,77 @@ def thunder(d=2.6):
     cr = np.zeros(n); l = int(.12 * SR); cr[:l] = hp(rng.standard_normal(l), 1800) * np.hanning(l) * .35
     return norm(x * e + cr)
 
+def motor_start(d=1.25):
+    n = int(d * SR); t = np.arange(n) / SR; p = t / d
+    f = 62 + 145 * (1 - np.exp(-3.5 * p)) + 3 * np.sin(2 * np.pi * 7 * t)
+    y = .72 * tone(f, d) + .27 * tone(f * 2.01, d) + .10 * lp(rng.standard_normal(n), 1100)
+    env = np.minimum(p * 5, 1) * np.minimum((1 - p) * 8, 1)
+    return norm(y * env)
+
+def motor_stop(d=1.0):
+    n = int(d * SR); t = np.arange(n) / SR; p = t / d
+    f = 205 - 145 * p + 4 * np.sin(2 * np.pi * 5 * t)
+    y = .78 * tone(f, d) + .22 * tone(f * 2, d)
+    return norm(y * np.exp(-2.4 * p) * np.minimum((1 - p) * 8, 1))
+
+def air_hiss(d=.75):
+    n = int(d * SR); t = np.arange(n) / SR
+    noise = lp(hp(rng.standard_normal(n), 180), 8500)
+    env = np.minimum(t / .025, 1) * np.exp(-t / .48) * np.minimum((d - t) / .04, 1)
+    return norm(noise * np.maximum(env, 0))
+
+def metal_clank(d=.42):
+    n = int(d * SR); t = np.arange(n) / SR
+    modes = (tone(690, d) + .62 * tone(1170, d) + .31 * tone(1930, d) + .15 * tone(2780, d))
+    impact = hp(rng.standard_normal(n), 1300) * np.exp(-t / .012)
+    ring = np.exp(-t * 10) * (modes + .16 * impact)
+    return norm(ring * np.minimum(t / .0015, 1))
+
+def servo_move(d=.62):
+    n = int(d * SR); t = np.arange(n) / SR; p = t / d
+    f = 230 + 250 * p + 18 * np.sin(2 * np.pi * 7 * t)
+    grit = lp(rng.standard_normal(n), 2400) * (.08 + .12 * np.sin(np.pi * p) ** 2)
+    env = np.sin(np.pi * p) ** .7
+    return norm((.72 * tone(f, d) + .22 * tone(f * 2.03, d) + grit) * env)
+
+def data_burst():
+    d = .68; n = int(d * SR); y = np.zeros(n)
+    for start, length, f in ((.025, .10, 1280), (.24, .085, 1880), (.44, .15, 1510)):
+        count = int(length * SR); t = np.arange(count) / SR; p = t / length
+        sweep = f * (1 + .12 * (p - .5))
+        env = np.sin(np.pi * p) ** .7
+        signal = tone(sweep, length) * env
+        offset = int(start * SR); y[offset:offset + count] += signal
+    return norm(y)
+
+def static_burst(d=.38):
+    n = int(d * SR); noise = lp(hp(rng.standard_normal(n), 700), 7200)
+    gate = np.zeros(n)
+    for start, length in ((.025, .075), (.145, .055), (.245, .10)):
+        offset = int(start * SR); count = min(int(length * SR), n - offset)
+        if count > 1: gate[offset:offset + count] = np.hanning(count)
+    return norm(noise * gate)
+
+def alarm():
+    d = .82; n = int(d * SR); y = np.zeros(n)
+    for start, length, f in ((0, .19, 880), (.29, .19, 1175), (.58, .19, 880)):
+        count = int(length * SR); t = np.arange(count) / SR; p = t / length
+        env = np.sin(np.pi * p) ** .45
+        signal = (tone(f, length) + .22 * tone(f * 1.5, length)) * env
+        offset = int(start * SR); y[offset:offset + count] += signal
+    return norm(y)
+
+def voltage_sweep(d=.55):
+    n = int(d * SR); t = np.arange(n) / SR; p = t / d
+    f = 480 + 2050 * p ** 1.25
+    env = np.sin(np.pi * p) ** .8
+    return norm((tone(f, d) + .18 * tone(f * 2, d)) * env)
+
 LIB = dict(thunder=thunder, whoosh=whoosh, click=click, tick=tick, relay=relay, beep=beep, chime=chime, success=success,
-           power_down=power_down, warn=warn, hit=hit, riser=riser, whine=whine, hum=hum, pop=pop, spark=spark)
+           power_down=power_down, warn=warn, hit=hit, riser=riser, whine=whine, hum=hum, pop=pop, spark=spark,
+           motor_start=motor_start, motor_stop=motor_stop, air_hiss=air_hiss, metal_clank=metal_clank,
+           servo_move=servo_move, data_burst=data_burst, static_burst=static_burst, alarm=alarm,
+           voltage_sweep=voltage_sweep)
 
 # ---------------- audio io ----------------
 def probe_dur(f):

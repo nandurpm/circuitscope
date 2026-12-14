@@ -21,6 +21,20 @@ Assume each line has **200 pF** of total capacitance and every device that can p
 
 These are calculations, not measurements. On a real board, check the weakest device’s datasheet, supply and resistor tolerances, actual capacitance, and any onboard pull-ups already connected in parallel.
 
+## What if several boards already have pull-ups?
+
+Pull-ups on the **same line and same 3.3 V rail** are in parallel. With identical resistors, divide one resistor's value by the number fitted. Keep the example's 200 pF fixed to isolate the resistor effect.
+
+| 2.2 kΩ pull-ups per line | Effective resistance | 30–70% rise | Sink current at 0.4 V | Meets both example limits? |
+| ---: | ---: | ---: | ---: | --- |
+| 1 | 2.20 kΩ | 373 ns | 1.32 mA | No: rise is too slow |
+| 2 | 1.10 kΩ | 186 ns | 2.64 mA | Yes, at the assumed values |
+| 3 | 0.733 kΩ | 124 ns | 3.95 mA | No: exceeds the guaranteed 3 mA at 0.4 V |
+
+A cleaner-looking rising edge is not proof that the bus meets the LOW-level requirement. On real assemblies, adding boards can also increase bus capacitance; count the pull-ups and check both limits for the assembled bus.
+
+**தமிழில்:** ஒரே line-ல் பல pull-up resistors இருந்தால், அவை parallel-ஆகச் சேரும். மொத்த மின்தடை குறையும்போது voltage வேகமாக உயரும்; ஆனால் LOW நிலையில் சாதனம் அதிக current-ஐ இழுக்க வேண்டியிருக்கும்.
+
 **Quick check:** If capacitance halves while the resistor stays the same, the calculated rise time halves too.
 
 **Reference:** [Texas Instruments, I2C Bus Pullup Resistor Calculation, §2 and Table 2-1](https://www.ti.com/lit/an/slva689a/slva689a.pdf#page=3).

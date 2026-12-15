@@ -63,3 +63,8 @@ for i in range(1, 10):
     d.line([(x, 0), (x, im.height)], fill=(255, 0, 0)); d.line([(0, y), (im.width, y)], fill=(0, 0, 255))
 im.save("grid.jpg")
 ```
+
+
+## Documentary asset evidence (CircuitScope and personal)
+
+For each asset, record the original source/item URL, archive/institution or creator, event date or documented approximation, depicted subject, provenance evidence, asset type, rights holder, license or permission and license URL, required attribution, transformations, and SHA-256 of the exact local bytes. For AI reconstructions record prompt/tool provenance and disclose on screen as "AI reconstruction" or "Illustration"; do not present it as evidence. Verify historic date/identity against the source and independently corroborate when disputed. Distinguish unknown rights from cleared rights; exclude unknown/restricted material from monetizable exports unless permission is documented. Use the shared [archival evidence guide](https://github.com/nandurpm/circuitscope/blob/main/skills/DOCUMENTARY_ASSETS.md) and the local premium input gate. Keep full credits and rights records private with the project; never upload private media links into the shared CMS.

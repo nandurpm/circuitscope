@@ -1,0 +1,13 @@
+# Documentary asset verification and disclosure
+
+Maintain private project-level `asset_evidence.json` (or equivalent inventory) and `credits.md` before assembly. For each visual or audio item: asset ID and path, subject, event or creation date (precision/uncertainty), archive/institution/creator, original source/item URL and catalog ID, retrieval date, provenance/authenticity evidence and independent corroboration where needed, type (archival, owned, illustration, recreation, footage, audio), rights holder, exact license/permission and URL, credit, permitted edits/use (including commercial), transformations, local SHA-256, status (cleared/blocked) and on-screen disclosure text for recreated/generated assets. Review each individual asset, not just the hosting site's terms. A public link does not grant monetization rights. Never identify a modern reconstruction as an original historical photo. For AI visuals record model/tool and prompt provenance; display "AI reconstruction" or "Illustration" visibly; do not fabricate source evidence. Where source date or identity is disputed, report uncertainty and omit misleading assets.
+
+Record actual credits in the final description or credits where required by license. Exclude blocked/unknown-rights assets. Preserve exact byte hash and source evidence before grading/cropping; record derivative separately. Do not publish private image locations or restricted account history in the master CMS. The Cinematic Film premium gate already checks archival type, source, credit, license, rights, date, authenticity and reconstruction labels; use the additional inventory below for verifiable hashes and video/audio provenance. A passing structural check is not legal clearance or factual verification. Manual review is mandatory.
+
+Example record (illustrative only, not a real asset):
+
+```json
+{"assets":[{"id":"A001","path":"assets/photos/example.jpg","type":"archival","subject":"Documented subject","date":"1947 (year only)","source_url":"https://archive.example/item/123","catalog_id":"123","creator":"Documented archive/creator","retrieved":"2026-12-15","provenance":"Catalog record + corroborating evidence","rights_holder":"Documented holder","license":"Documented permission","license_url":"https://archive.example/rights","credit":"Required credit","commercial_use_reviewed":true,"transformations":"None","sha256":"<actual sha256>","status":"cleared","disclosure":""}]}
+```
+
+Run `python skills/cinematic-film/scripts/verify_asset_evidence.py PROJECT` from the repository root. Missing hashes, unknown rights, duplicate IDs, path traversal and missing AI/recreation labels fail. Use only as a supplement to manual review and the premium verifier.

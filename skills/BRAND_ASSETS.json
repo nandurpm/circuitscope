@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "source_commit": "15bfc0f6d8d078174e830c98673f9195c2f45306",
+  "hash_algorithm": "git_blob_sha1 (SHA-1 over git blob header and exact bytes)",
+  "notes": "References existing canonical files; no duplicated media. SHA-256 for NKM is the existing pinned value from the appender. Music use requires applicable rights; asset presence is not permission.",
+  "assets": [
+    {
+      "id": "circuitScope_video_logo",
+      "path": "skills/circuitscope-master-video/sources/circuitscope-outro/logo.png",
+      "git_blob_sha1": "ea162c023aef51b9d6f15aa753f5cd27e02aa046",
+      "bytes": 1001417
+    },
+    {
+      "id": "circuitScope_outro_generator",
+      "path": "skills/circuitscope-master-video/sources/circuitscope-outro/outro.py",
+      "git_blob_sha1": "88e9debf8ed39204703fd848cae915f48018c659",
+      "bytes": 2457,
+      "duration_seconds": 1.6,
+      "overlap_seconds": 0.4,
+      "net_seconds": 1.2
+    },
+    {
+      "id": "circuitScope_web_logo",
+      "path": "public/media/brand/circuitscope-logo.webp",
+      "git_blob_sha1": "5be9654e4e5360745950197970fbe5397d459ac4",
+      "bytes": 38768
+    },
+    {
+      "id": "circuitScope_symbol",
+      "path": "public/media/brand/circuitscope-symbol.png",
+      "git_blob_sha1": "29808a6470c03c54c8899e4c88ed3adb89c8d4fa",
+      "bytes": 20085
+    },
+    {
+      "id": "circuitScope_cover_generator",
+      "path": "skills/circuitscope-master-video/scripts/make_cover.py",
+      "git_blob_sha1": "034dd627b3f891bb5d42f4c3f61ebe7a59e506cf",
+      "bytes": 13268
+    },
+    {
+      "id": "circuitScope_design",
+      "path": "skills/circuitscope-master-video/design/circuitscope_design.json",
+      "git_blob_sha1": "e9fec7c4b7cf9a66595849f4ec434908abdce641",
+      "bytes": 21760
+    },
+    {
+      "id": "circuitScope_music",
+      "path": "skills/circuitscope-master-video/assets/music/TamilCircuitGroove.mp3",
+      "git_blob_sha1": "6a637ec71f4052e7648df6268c02a9f46362fa42",
+      "bytes": 3180152
+    },
+    {
+      "id": "personal_nkm_v2",
+      "path": "skills/cinematic-film/assets/outros/NKM_Signature_Outro_V2.mp4",
+      "git_blob_sha1": "9028e204592519e002590441a3f03b5ea0128ea1",
+      "bytes": 531747,
+      "sha256": "fbce4392edb2f5d6faef2d503832845d9fe5163bcffa3108132bb6c8a14f6366",
+      "duration_seconds": 3
+    },
+    {
+      "id": "cinematic_signature_appender",
+      "path": "skills/cinematic-film/scripts/append_signature_outro.py",
+      "git_blob_sha1": "c828b1aef89496621fdc40e9cdc48fba700debea",
+      "bytes": 8066
+    }
+  ]
+}

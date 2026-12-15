@@ -49,3 +49,6 @@ Manifest skeleton (example only; unset flags must remain false until checked):
 ## Signature outro on Tamil and personal Malayalam Reels
 
 Follow `references/signature-outros.md` before final delivery. Record the profile and outro evidence with the append helper; re-review the branded file and use its final hash and measured duration at the final release gate. Preserve the original story and subtitle timeline. Do not mark a pre-outro review as a final review.
+
+
+Before a new CircuitScope or personal Reel, satisfy the mandatory live CMS gate in SKILL.md. For documentary assets, retain original item URLs, rights and authenticity evidence, exact file hashes and disclosure text; use the shared documentary asset guide. A missing source, unresolved license, misleading reconstruction, or unverified private history is a reported blocker, never a passing check.

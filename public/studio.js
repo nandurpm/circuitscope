@@ -242,7 +242,7 @@ async function loadLatestInstagramPosts() {
     const grid = document.createElement('div');
     grid.className = 'instagram-grid';
     const entries = instagramGalleryEntries(feed.posts);
-    for (const {post, shortcode} of entries) {
+    for (const [index, {post, shortcode}] of entries.entries()) {
       const reel = post.isReel === true;
       const album = !reel && post.mediaType === 'CAROUSEL_ALBUM';
       const type = reel ? 'Reel' : album ? 'Carousel' : post.mediaType === 'VIDEO' ? 'Video' : 'Photo';
@@ -265,7 +265,11 @@ async function loadLatestInstagramPosts() {
         image.src = cover;
         const alt = post.altText || firstImage?.altText;
         image.alt = typeof alt === 'string' ? alt : '';
-        image.loading = 'lazy';
+        // Load the first visible feed covers immediately in embedded mobile WebViews;
+        // keep off-screen cards lazy so a longer feed does not fetch every image up front.
+        image.loading = index < 2 ? 'eager' : 'lazy';
+        image.fetchPriority = index < 2 ? 'high' : 'auto';
+        image.decoding = 'async';
         image.referrerPolicy = 'no-referrer';
         image.addEventListener('error', () => poster.remove(), {once: true});
         poster.append(image);

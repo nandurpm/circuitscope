@@ -65,6 +65,11 @@ assert.equal(section.id, 'latest-instagram');
 assert.equal(section.children[0].textContent, 'Latest on Instagram');
 const cards = section.children[1].children;
 const bodies = cards.map(card => card.children.at(-1));
+assert.equal(cards[0].children[0].children[0].loading, 'eager');
+assert.equal(cards[1].children[0].children[0].loading, 'eager');
+assert.equal(cards[2].children[0].children[0].loading, 'lazy');
+assert.equal(cards[0].children[0].children[0].fetchPriority, 'high');
+assert.equal(cards[2].children[0].children[0].fetchPriority, 'auto');
 assert.deepEqual(bodies.map(body => body.children[1].textContent), [
   'Three slides','Photo','Original Reel','Regular video','Embed-only Reel','Incomplete carousel'
 ]);
@@ -109,4 +114,4 @@ for (const feed of [{username:'circuitscope.tech',posts:[]},{username:'other',po
   assert.equal(els.explore.previousSection,undefined);
   assert.match(els['feed-status'].textContent,/Each note includes/);
 }
-console.log('Full caption, photo, mixed carousel, video, Reel, controls, sorting, media validation, embed fallback and focus passed.');
+console.log('Eager initial covers, lazy later covers, full caption, photo, mixed carousel, video, Reel, controls, sorting, media validation, embed fallback and focus passed.');

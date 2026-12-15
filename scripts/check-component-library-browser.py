@@ -9,8 +9,18 @@ with sync_playwright() as p:
   page=b.new_page(viewport={'width':1440,'height':1050})
   bad=[]
   page.on('pageerror',lambda ex:bad.append(str(ex)))
-  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(64)
+  page.goto(base+'/components/');expect(page.locator('.component-card:visible')).to_have_count(65)
   if out: page.screenshot(path=out/'component-library-desktop.png')
+  for query in ('ferrite bead', 'ஃபெரைட் பீட்', 'BLM18SP601SN1D'):
+    page.locator('#query').fill(query)
+    expect(page.locator('.component-card:visible')).to_have_count(1)
+    expect(page.locator('.component-card:visible')).to_have_attribute('data-id','ferrite-bead')
+  page.get_by_role('link',name='Chip ferrite bead',exact=True).click()
+  expect(page.locator('h1')).to_have_text('Chip ferrite bead')
+  expect(page.locator('.detail-hero [lang=ta]')).to_contain_text('100 MHz')
+  expect(page.get_by_text('14 mV.',exact=False).first).to_be_visible()
+  expect(page.locator('figcaption')).to_contain_text('CC BY-SA 4.0')
+  page.goto(base+'/components/')
   for query, expected in (('photo eye', {'photoelectric-sensor'}), ('ஒளிமின் உணரி', {'photoelectric-sensor', 'photodiode'})):
     page.locator('#query').fill(query)
     hits=page.locator('.component-card:visible')
@@ -22,7 +32,7 @@ with sync_playwright() as p:
   page.goto(base+'/components/')
   page.locator('#query').fill('fixed resistor');expect(page.locator('.component-card:visible')).to_have_count(1)
   page.locator('#query').fill('RCD');expect(page.locator('.component-card:visible')).to_have_count(2)
-  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(64)
+  page.get_by_role('button',name='Reset filters').click();expect(page.locator('.component-card:visible')).to_have_count(65)
   page.locator('#category').select_option('11')
   expect(page.locator('.component-card:visible')).to_have_attribute('data-id','buck-converter')
   page.locator('#query').fill('பக் கன்வெர்டர்')
@@ -234,7 +244,7 @@ with sync_playwright() as p:
   expect(page.get_by_text('The coordinated short-circuit protective device has a separate job.',exact=False)).to_be_visible()
   for width in (320,390,768,1024,1440,2560):
     page.set_viewport_size({'width':width,'height':1180})
-    for route in ('/','/electro/','/components/','/components/rcbo/','/components/zener-diode/','/components/thermal-overload-relay/','/components/buck-converter/','/components/hrc-fuse/','/components/energy-meter/','/components/limit-switch/','/components/operational-amplifier/','/components/comparator/','/components/rtd/'):
+    for route in ('/','/electro/','/components/','/components/rcbo/','/components/zener-diode/','/components/thermal-overload-relay/','/components/buck-converter/','/components/hrc-fuse/','/components/energy-meter/','/components/limit-switch/','/components/operational-amplifier/','/components/comparator/','/components/rtd/','/components/ferrite-bead/'):
       assert page.goto(base+route).status==200
       assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),(width,route)
       assert page.locator('header nav a[href="/components/"]').is_visible()
@@ -272,7 +282,7 @@ with sync_playwright() as p:
   assert not bad,bad
   nojs=b.new_page(java_script_enabled=False)
   nojs.goto(base+'/components/')
-  expect(nojs.locator('.component-card:visible')).to_have_count(64)
+  expect(nojs.locator('.component-card:visible')).to_have_count(65)
   assert nojs.get_by_role('link',name='Resistor',exact=True).is_visible()
   b.close()
-print('Browser QA passed: 6 widths, 13 routes, 64 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')
+print('Browser QA passed: 6 widths, 14 routes, 65 decoded profile photos, catalog discovery, bookmarks, recent, compare, zoom, no JS, no page errors.')

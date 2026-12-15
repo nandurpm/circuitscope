@@ -395,6 +395,67 @@ photo:photo('Cyfrowy_czujnik_zbli%C5%BCeniowy_z_efektem_Halla.jpg','AgataOst','C
  photo:photo('3_wire_PT100_Sensor.jpg','Suyash Dwivedi','CC BY-SA 4.0','A labelled three-wire Pt100 temperature probe', 'Resized and converted to WebP; metadata removed.')
 },
 {
+  "id": "ferrite-bead",
+  "topic": "Ferrite Bead",
+  "name": "Chip ferrite bead",
+  "category": 2,
+  "sub": "EMI filtering",
+  "level": "Intermediate",
+  "aliases": [
+    "ferrite bead",
+    "EMI suppression bead",
+    "power rail filter bead",
+    "BLM18SP601SN1D",
+    "ஃபெரைட் பீட்",
+    "ஃபெரைட் இரைச்சல் வடிகட்டி"
+  ],
+  "detail": "Low DC resistance passes supply current; frequency-dependent impedance can reduce high-frequency noise.",
+  "tamil": "ஃபெரைட் பீட் DC மின்னோட்டத்துக்கு மிகக் குறைந்த மின்தடையைக் கொடுக்கும். அதிக அதிர்வெண்ணில் அதன் மின்மறுப்பு மாறும்; அதனால் குறிப்பிட்ட அதிர்வெண் பகுதிகளில் இரைச்சலைக் குறைக்க உதவும். 100 MHz-ல் தரப்பட்ட மின்மறுப்பு, DC மின்தடை அல்ல.",
+  "use": "Reducing high-frequency interference conducted along some low-voltage supply rails.",
+  "principle": "A chip bead is a series component; its resistive and reactive impedance vary with frequency. In a useful band, losses in the ferrite help dissipate noise energy. The 100 MHz catalogue impedance is not a DC value or a prediction of attenuation in the assembled circuit.",
+  "identify": "The representative filter-board photograph shows L2, L3 and L4 beside capacitors. Small beads may resemble other surface-mount passives. Use the board reference and parts list; the photograph does not identify the Murata example below.",
+  "choose": "Check the impedance curve at the noise frequency and actual DC bias, DC resistance, temperature-dependent current rating and filter response. For Murata BLM18SP601SN1D, the specification lists 1.5 A at 85 °C ambient and 1.0 A at 125 °C ambient; use the exact part specification, not these values for every bead.",
+  "safety": "This is a calculation exercise, not a recommendation to modify an energized board, mains wiring or protective equipment.",
+  "limits": "Supply current can reduce effective impedance, and the bead plus nearby capacitors can produce resonance peaking. The specified impedance alone does not determine decibels of noise reduction.",
+  "related": [
+    "inductor",
+    "capacitor",
+    "digital-multimeter"
+  ],
+  "labExercise": {
+    "title": "Estimate DC drop without using the 100 MHz impedance",
+    "en": "Murata specifies 600 Ω nominal at 100 MHz and 0.140 Ω maximum initial DC resistance for BLM18SP601SN1D. For a hypothetical steady DC current of 100 mA, use the tabulated initial DCR to estimate the voltage drop. Can either number tell you how much noise this board will lose at 5 MHz?",
+    "ta": "Murata BLM18SP601SN1D-க்கு 100 MHz-ல் பெயரளவு மின்மறுப்பு 600 Ω; ஆரம்பநிலை அதிகபட்ச DC மின்தடை 0.140 Ω. எடுத்துக்காட்டில் 100 mA × 0.140 Ω = 14 mV. 5 MHz இரைச்சல் எவ்வளவு குறையும் என்பதை இந்த இரண்டு மதிப்புகளால் மட்டும் அறிய முடியாது.",
+    "extension": "0.100 A × 0.140 Ω = 0.014 V, or 14 mV. The example uses the initial DCR limit, not a measured value or a guarantee under other conditions. For 5 MHz, check the biased impedance curve and the surrounding circuit.",
+    "links": [
+      [
+        "Review the difference between a bead and an inductor",
+        "/components/inductor/"
+      ]
+    ]
+  },
+  "ref": [
+    "Murata: chip ferrite bead specification, page 2, BLM18SP601SN1D",
+    "https://pim.murata.com/asset/pim4/ferriteBeadInductortypefilter/ENFA0003_PDF_FERRITEBEADINDUCTORTYPEFILTER?lastModifiedDatetime=20250707190934#page=2"
+  ],
+  "notes": [
+    [
+      "Analog Devices AN-1368: DC bias, impedance and resonance",
+      "https://www.analog.com/en/resources/app-notes/an-1368.html"
+    ]
+  ],
+  "photo": {
+    "url": "https://commons.wikimedia.org/wiki/File:SMD_Ferrite_beads_and_Capicators_-_Filter_bank.jpg",
+    "credit": "wdwd",
+    "alt": "Three surface-mount ferrite beads labelled L2, L3 and L4 beside capacitors on a filter circuit board",
+    "license": [
+      "CC BY-SA 4.0",
+      "https://creativecommons.org/licenses/by-sa/4.0/"
+    ],
+    "edits": "Converted to WebP and resized for the catalogue card without cropping; metadata removed."
+  }
+},
+{
  id:'thermocouple',topic:'Thermocouple',name:'Thermocouple (Type K)',category:8,sub:'Temperature sensing',level:'Intermediate',
  aliases:['K type thermocouple','cold junction compensation','Seebeck effect','வெப்ப இணை','தெர்மோகப்பிள்','குளிர் இணை ஈடுசெய்தல்'],
  detail:'Two dissimilar metal leads produce a small voltage that depends on the temperatures of the sensing and reference junctions.',

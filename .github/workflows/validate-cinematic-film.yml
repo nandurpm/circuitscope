@@ -1,0 +1,95 @@
+name: Validate Cinematic Film renderer
+
+on:
+  push:
+    paths:
+      - 'skills/cinematic-film/**'
+      - '.github/workflows/validate-cinematic-film.yml'
+  pull_request:
+    paths:
+      - 'skills/cinematic-film/**'
+      - '.github/workflows/validate-cinematic-film.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cinematic-film-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  renderer-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: skills/cinematic-film
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: skills/cinematic-film/requirements.txt
+      - name: Install graphics and media dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-noto-core libfontconfig1 libgl1
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt
+          python -m pip check
+      - name: Run original renderer preflight
+        run: |
+          python scripts/check_setup.py
+          python scripts/premium_check.py preflight
+      - name: Prepare synthetic renderer test project
+        run: |
+          python scripts/new_project.py "$RUNNER_TEMP/cinematic-smoke"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p = Path(os.environ["RUNNER_TEMP"]) / "cinematic-smoke"
+          script = json.loads((p / "script.json").read_text())
+          lines = [line for take in script["takes"] for line in take["lines"]]
+          segments = [
+              {"id": line["id"], "start": 3*i, "end": 3*i+2.8, "vo": line["spoken"]}
+              for i,line in enumerate(lines)
+          ]
+          (p / "audio" / "timing.json").write_text(json.dumps({
+              "total_duration": 3*len(lines), "segments": segments,
+          }))
+          PY
+          python scripts/prep_assets.py --project "$RUNNER_TEMP/cinematic-smoke"
+      - name: Render actual Skia frames and encode short portrait video
+        run: |
+          python scripts/render.py --project "$RUNNER_TEMP/cinematic-smoke" --size 1080x1920 --probe 1.5,4.5,7.5
+          python scripts/render.py --project "$RUNNER_TEMP/cinematic-smoke" --size 1080x1920 --t0 1.5 --t1 2.0 --workers 1 --out out/smoke.mp4
+          ffmpeg -v error -xerror -i "$RUNNER_TEMP/cinematic-smoke/out/smoke.mp4" -f null -
+          python - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image
+          p = Path(os.environ["RUNNER_TEMP"]) / "cinematic-smoke" / "out"
+          stills = sorted((p / "probe").glob("*.png"))
+          assert len(stills) == 3
+          for still in stills:
+              with Image.open(still) as im:
+                  assert im.size == (1080,1920)
+                  assert np.asarray(im.convert("RGB")).std() > 3, str(still)
+          info = json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",str(p/"smoke.mp4")]))
+          v = next(s for s in info["streams"] if s["codec_type"]=="video")
+          assert (v["width"],v["height"],v["codec_name"],v["pix_fmt"]) == (1080,1920,"h264","yuv420p")
+          assert v["avg_frame_rate"] == "30/1"
+          assert int(v["nb_frames"]) == 15
+          print("PASS: original Skia engine produced three portrait stills and 15 decodable video frames")
+          PY
+      - name: Retain synthetic smoke-test outputs
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cinematic-film-renderer-smoke
+          path: |
+            ${{ runner.temp }}/cinematic-smoke/out/probe/*.png
+            ${{ runner.temp }}/cinematic-smoke/out/smoke.mp4
+          retention-days: 7

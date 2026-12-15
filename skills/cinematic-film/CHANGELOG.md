@@ -1,3 +1,8 @@
+## Content governance follow-up (2026-12-15)
+
+- Add live CMS duplicate and production-status gate for both accounts; preserve approved outro routing and original renderer.
+- Strengthen archival provenance and rights review guidance.
+
 ## CircuitScope / NKM customization - 2026-12-15
 
 - Add exact NKM V2 personal Malayalam outro and route Tamil Reels through the existing original CircuitScope generator.

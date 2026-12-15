@@ -2,6 +2,8 @@
 
 Choose ONE primary renderer per video by technical need; add a secondary only for a clear gain. Never run every engine. All renderers follow the central design system (`DESIGN_SYSTEM.md`); specialists' own defaults rank last. Use the selected-lane preflight and a real smoke test before promising a renderer.
 
+Before selecting or directly invoking any specialist renderer, complete the Master's mandatory live content-register gate. For a personal Malayalam documentary or motion-graphics Reel, use the Cinematic Film NKM finishing workflow; never route personal content through a Tamil-branded finalizer. Reuse the parent's Content ID and evidence for delegated work. No rendering lane bypasses the gate.
+
 | Need | Primary | Optional companion |
 |---|---|---|
 | Photoreal 3D engineering, cutaways, exploded views, rotor/stator, gearbox, escalator mechanics | `sources/shorts-3d/.claude/skills/3d-short/SPECIALIST.md` + `engine/make_short.py` (`--theme light` default, `--audio` supplied narration) | `blender-film` / `cinematic-3d` for premium lighting/camera |

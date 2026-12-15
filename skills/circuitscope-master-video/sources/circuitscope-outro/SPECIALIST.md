@@ -9,7 +9,7 @@ Every finished CircuitScope video must end with the logo. Do this as the LAST st
 1. Finish the video + audio mux as usual (1080x1920, 30 fps).
 2. From the installed skill root, run: `python3 sources/circuitscope-outro/outro.py final_without_outro.mp4 final.mp4`
    (defaults: 1.6 s logo, 0.4 s dissolve, soft sting, audio faded out at the end).
-3. The 50 s maximum is permanent in V4: count the outro inside it (main video <= 48.8 s; 1.6 s logo - 0.4 s overlap = +1.2 s).
+3. Master Video has no default maximum. Preserve the complete supplied narration and its 0.4 s lead and 0.6 s tail; append the 1.6 s logo with a 0.4 s overlap (+1.2 s net). Default total is narration +2.2 s (65.0 s -> 67.2 s). Honor only an explicit maximum; report conflicts before rendering. Never trim or accelerate narration.
 4. Use `logo.png` from this folder unless the user uploaded a newer logo. Never redesign, crop, recolour or stretch it (it is fitted to width on white).
 5. Do not add narration over the outro. Record internally that the outro was appended; do not deliver a separate report unless explicitly requested.
 

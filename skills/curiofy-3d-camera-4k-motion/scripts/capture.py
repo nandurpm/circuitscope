@@ -67,8 +67,8 @@ def capture_chunk(html, cache, indices, scale, fps, preview, font_family):
             target=Path(cache)/f"{i:08d}.{suffix}"
             if valid(target): continue
             page.evaluate("""async t=>{
-              await window.seek(t);
               for(const a of document.getAnimations()){a.pause();a.currentTime=t*1000;}
+              await window.seek(t);
               for(const v of document.querySelectorAll('video')){
                 v.pause(); if(v.dataset.start===undefined) continue;
                 const time=Math.max(0,Math.min(Math.max(0,v.duration-.001),t-Number(v.dataset.start)+Number(v.dataset.sourceStart||0)));

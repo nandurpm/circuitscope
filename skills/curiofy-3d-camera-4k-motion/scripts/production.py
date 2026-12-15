@@ -25,7 +25,9 @@ def timeline(lang, seconds, maximum=None):
     return {"language":lang,"body_seconds":body,"final_seconds":total,"lead":.4,"tail":.6,"outro_net":net,"extra_visual_seconds":max(0,body-seconds-1)}
 
 def theme_for(lang,topic,override="auto"):
-    if override and override!="auto": return override
+    if override and override!="auto":
+        if override not in ("circuitscope","curiofy","industrial","electric-cyan","energy","historical"): raise ValueError("unknown theme preset")
+        return override
     if re.search(r"history|historical|invention|1820|1947|1968",topic,re.I): return "historical"
     if re.search(r"laser|night|space|underwater|microscopic|dark",topic,re.I): return "electric-cyan"
     if lang=="ta": return "circuitscope"

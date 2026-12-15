@@ -1,19 +1,8 @@
-/**
- * Curiofy 3D World-Space Camera, Kinetic Text Animation & True 4K UHD (2160x3840, <20MB) Engine
- * ---------------------------------------------------------------------------------------------
- * IMPORTANT:
- *  - Always ask the user for THEME colors before generating scenes.
- *  - Load official fonts (AnekMalayalam + SFPRODISPLAY), BGM, brand logos (white-to-alpha matted),
- *    and any matching motion-graphics clips from the public Curiofy Master Edit Kit:
- *    https://drive.google.com/drive/folders/1Xp7lDrL9muj_qErshNOVvg5EztY47V0R
- *  - Invent 100% bespoke voiceover-matched HTML/SVG/Keyed-Video stations inside `buildBaseShell`.
- *  - NEVER copy or reuse props/layouts from previous demo Reels!
- */
+/** Gifted Curiofy V3 camera shell; V4 multilingual themes and checked preview adapter. See original style guide. */
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
-const http = require('http');
-const WebSocket = require('ws');
+const os = require('os');
 
 const DEFAULT_THEME = {
   bgCenter: '#FFFFFF',
@@ -27,9 +16,36 @@ const DEFAULT_THEME = {
   orbRgba: 'rgba(139,92,246,0.20)',
 };
 
-function buildBaseShell({ theme = DEFAULT_THEME, fontsCss = '', customCss = '', stationsHtml = '', camKeys = [], cornerSweeps = [], seekBodyJs = '' }) {
+
+const THEMES = {
+  curiofy: DEFAULT_THEME,
+  circuitscope: {bgCenter:'#FFFFFF',bgMid:'#F8FAFC',bgEdge:'#E2E8F0',accent:'#2563EB',accentMid:'#059669',accentLight:'#60A5FA',ink:'#0F172A',gridRgba:'rgba(37,99,235,.08)',orbRgba:'rgba(5,150,105,.14)'},
+  industrial: {bgCenter:'#FFFFFF',bgMid:'#F1F5F9',bgEdge:'#CBD5E1',accent:'#334155',accentMid:'#F59E0B',accentLight:'#94A3B8',ink:'#0F172A',gridRgba:'rgba(51,65,85,.1)',orbRgba:'rgba(245,158,11,.14)'},
+  'electric-cyan': {bgCenter:'#102638',bgMid:'#07111F',bgEdge:'#020617',accent:'#06B6D4',accentMid:'#22D3EE',accentLight:'#67E8F9',ink:'#E2E8F0',gridRgba:'rgba(34,211,238,.10)',orbRgba:'rgba(6,182,212,.15)'},
+  energy: {bgCenter:'#FFFFFF',bgMid:'#FFF7ED',bgEdge:'#FED7AA',accent:'#EA580C',accentMid:'#DC2626',accentLight:'#FDBA74',ink:'#431407',gridRgba:'rgba(234,88,12,.08)',orbRgba:'rgba(220,38,38,.13)'},
+  historical: {bgCenter:'#F5EFE3',bgMid:'#EFE5D5',bgEdge:'#C7B299',accent:'#925A25',accentMid:'#B77936',accentLight:'#C7B299',ink:'#292524',gridRgba:'rgba(87,83,78,.09)',orbRgba:'rgba(183,121,54,.15)'}
+};
+function normalizeLanguage(value='ml') {
+  const lang={ta:'ta',tamil:'ta',ml:'ml',malayalam:'ml',en:'en',english:'en'}[String(value).toLowerCase().trim()];
+  if(!lang) throw Error('Unsupported language'); return lang;
+}
+function selectTheme(language,topic='',theme='auto') {
+  if(typeof theme==='object' && theme!==null) return {...THEMES[language==='ta'?'circuitscope':'curiofy'],...theme};
+  if(theme!=='auto'){if(!THEMES[theme])throw Error('Unknown theme');return THEMES[theme];}
+  if(/history|historical|invention|1820|1947|1968/i.test(topic))return THEMES.historical;
+  if(/laser|night|space|underwater|microscopic|dark/i.test(topic))return THEMES['electric-cyan'];
+  if(language==='ta')return THEMES.circuitscope;
+  if(/factory|industrial|plc|motor|vfd/i.test(topic))return THEMES.industrial;
+  if(/power|energy|voltage/i.test(topic))return THEMES.energy;
+  return THEMES.curiofy;
+}
+
+function buildBaseShell({ theme = 'auto', language = 'ml', topic = '', fontsCss = '', customCss = '', stationsHtml = '', camKeys = [], cornerSweeps = [], seekBodyJs = '' }) {
+  language=normalizeLanguage(language); theme=selectTheme(language,topic,theme);
+  const localFont=language==='ta'?'Noto Sans Tamil':language==='ml'?'Noto Sans Malayalam':'Inter';
+  if(camKeys.some((v,i)=>!Array.isArray(v)||v.length<6||v.slice(0,6).some(n=>!Number.isFinite(n))||(i&&v[0]<=camKeys[i-1][0])))throw Error('Camera keys must be finite and strictly increasing');
   return `<!DOCTYPE html>
-<html lang="ml">
+<html lang="${language}">
 <head>
 <meta charset="utf-8" />
 <style>
@@ -38,7 +54,7 @@ function buildBaseShell({ theme = DEFAULT_THEME, fontsCss = '', customCss = '', 
   html, body {
     width: 1080px; height: 1920px; overflow: hidden;
     background: ${theme.bgMid}; color: ${theme.ink};
-    font-family: 'AnekML', 'SFPro', sans-serif;
+    font-family: '${localFont}', 'Inter', sans-serif;
     -webkit-font-smoothing: antialiased;
   }
   #viewport {
@@ -69,19 +85,19 @@ function buildBaseShell({ theme = DEFAULT_THEME, fontsCss = '', customCss = '', 
 
   /* Signature Curiofy Borderless Kinetic Typography Hierarchy */
   .ml-hero {
-    font-family: 'AnekML', sans-serif; font-size: 74px; font-weight: 600;
+    font-family: '${localFont}', sans-serif; font-size: 74px; font-weight: 600;
     line-height: 1.18; color: ${theme.ink}; text-align: center;
   }
   .ml-sub {
-    font-family: 'AnekML', sans-serif; font-size: 46px; font-weight: 500;
+    font-family: '${localFont}', sans-serif; font-size: 46px; font-weight: 500;
     line-height: 1.28; color: ${theme.ink}; opacity: 0.80; text-align: center;
   }
   .en-hero {
-    font-family: 'SFPro', sans-serif; font-size: 96px; font-weight: 800;
+    font-family: 'Inter', sans-serif; font-size: 96px; font-weight: 800;
     letter-spacing: -0.028em; line-height: 1.04; color: ${theme.ink}; text-align: center;
   }
   .en-sub {
-    font-family: 'SFPro', sans-serif; font-size: 44px; font-weight: 600;
+    font-family: 'Inter', sans-serif; font-size: 44px; font-weight: 600;
     letter-spacing: -0.015em; line-height: 1.2; color: ${theme.ink}; opacity: 0.78; text-align: center;
   }
   .hl {
@@ -248,7 +264,7 @@ function updateCorners(t) {
   });
 }
 
-window.seek = function(t) {
+window.seek = async function(t) {
   const [cx, cy, cz, yaw, pitch] = evalCam(t);
   const floatX = Math.sin(t * 1.1) * 10;
   const floatY = Math.cos(t * 0.9) * 8;
@@ -263,57 +279,21 @@ window.seek(0);
 </html>`;
 }
 
-async function renderTrue4K({ htmlContent, audioPath, outputMp4, duration, fps = 30, scaleFactor = 2, port = 9355 }) {
-  const totalFrames = Math.ceil(duration * fps);
-  const chromeBin = fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : '/usr/bin/chromium';
-  const chrome = spawn(chromeBin, [
-    '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
-    `--window-size=${1080 * scaleFactor},${1920 * scaleFactor}`, `--remote-debugging-port=${port}`, 'about:blank'
-  ], { stdio: 'ignore' });
-
-  const getJson = () => new Promise((res, rej) => {
-    http.get(`http://127.0.0.1:${port}/json`, r => { let d=''; r.on('data', c=>d+=c); r.on('end', ()=>res(JSON.parse(d))); }).on('error', rej);
-  });
-  let target;
-  for (let i = 0; i < 40; i++) {
-    try { target = (await getJson()).find(x => x.type === 'page'); if (target) break; } catch {}
-    await new Promise(r => setTimeout(r, 150));
-  }
-  const ws = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise(r => ws.on('open', r));
-  let id = 0; const pending = new Map();
-  ws.on('message', m => {
-    const o = JSON.parse(m);
-    if (o.id && pending.has(o.id)) { const { res, rej } = pending.get(o.id); pending.delete(o.id); o.error ? rej(o.error) : res(o.result); }
-  });
-  const send = (method, params = {}) => new Promise((res, rej) => { const cid = ++id; pending.set(cid, { res, rej }); ws.send(JSON.stringify({ id: cid, method, params })); });
-
-  await send('Page.enable');
-  await send('Emulation.setDeviceMetricsOverride', { width: 1080, height: 1920, deviceScaleFactor: scaleFactor, mobile: false });
-  const ft = await send('Page.getFrameTree');
-  await send('Page.setDocumentContent', { frameId: ft.frameTree.frame.id, html: htmlContent });
-  await send('Runtime.evaluate', { expression: 'document.fonts.ready', awaitPromise: true });
-  await new Promise(r => setTimeout(r, 400));
-
-  const ff = spawn('ffmpeg', [
-    '-y', '-f', 'image2pipe', '-vcodec', 'mjpeg', '-framerate', String(fps), '-i', '-',
-    '-i', audioPath,
-    '-c:v', 'libx264', '-profile:v', 'high', '-level:v', scaleFactor >= 2 ? '5.1' : '4.2',
-    '-preset', 'medium', '-crf', scaleFactor >= 2 ? '21' : '18',
-    '-maxrate', '4500k', '-bufsize', '9000k', '-pix_fmt', 'yuv420p',
-    '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
-    '-c:a', 'copy', '-movflags', '+faststart', '-shortest', outputMp4
-  ], { stdio: ['pipe', 'ignore', 'pipe'] });
-  ff.stderr.on('data', () => {});
-
-  for (let f = 0; f < totalFrames; f++) {
-    await send('Runtime.evaluate', { expression: `window.seek(${(f / fps).toFixed(4)})` });
-    const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 92 });
-    if (!ff.stdin.write(Buffer.from(data, 'base64'))) await new Promise(r => ff.stdin.once('drain', r));
-  }
-  ff.stdin.end();
-  await new Promise(r => ff.on('close', r));
-  ws.close(); chrome.kill();
+// Low-level compatibility entry point; final delivery must use production.py.
+async function renderTrue4K({htmlContent,audioPath,outputMp4,duration,fps=30,scaleFactor=2,workers=0,assets=[],preview=false,language='ml'}) {
+  if(fps!==30)throw Error('30 fps required');
+  if(!preview)throw Error('Use production.py render for final exports, duration, branding and QA');
+  const parent=path.dirname(path.resolve(outputMp4));fs.mkdirSync(parent,{recursive:true});
+  const dir=fs.mkdtempSync(path.join(parent,'.curiofy-'));
+  const file=path.join(dir,'scene.html');fs.writeFileSync(file,htmlContent);
+  try {
+    const args=[path.join(__dirname,'capture.py'),'--html',file,'--out',outputMp4,'--duration',String(duration),'--scale',String(scaleFactor),'--workers',String(workers),'--preview'];
+    if(audioPath)args.push('--audio',audioPath);
+    for(const a of assets)args.push('--asset',a);
+    await new Promise((resolve,reject)=>{
+      const proc=spawn(process.env.PYTHON|| (process.platform==='win32'?'python':'python3'),args,{stdio:'inherit'});
+      proc.on('error',reject);proc.on('close',code=>code===0?resolve():reject(Error('Renderer exited '+code)));
+    });
+  } finally {fs.rmSync(dir,{recursive:true,force:true});}
 }
-
-module.exports = { DEFAULT_THEME, buildBaseShell, renderTrue4K };
+module.exports = { DEFAULT_THEME, THEMES, selectTheme, normalizeLanguage, buildBaseShell, renderTrue4K };

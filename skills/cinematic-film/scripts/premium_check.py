@@ -155,7 +155,7 @@ def main():
                     if profile == 'personal-ml':
                         require(o.get('asset_sha256') == NKM_SHA256, 'Not the approved NKM V2 asset', errors)
                     else:
-                        require(o.get('narration_tail_confirmed') is True and bool(o.get('generator_sha256')) and bool(o.get('asset_sha256')), 'Original CircuitScope branding evidence incomplete', errors)
+                        require(o.get('narration_tail_confirmed') is True and bool(o.get('generator_sha256')) and o.get('asset_sha256') == 'c7c807a046786f2f74342fa672e314edea77587e175c61ac34100f7acc963ba3', 'Approved CircuitScope video branding evidence incomplete', errors)
                     require(abs(float(o.get('actual_duration', -100))-a.duration)<=.12, 'Outro duration differs from requested duration', errors)
             require(abs(float(timing['total_duration'])+extra-a.duration)<=.2,'Narration timeline plus approved outro differs from requested duration',errors)
     for e in errors: print('BLOCKED:',e)

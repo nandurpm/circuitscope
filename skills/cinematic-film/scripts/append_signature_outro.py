@@ -109,11 +109,13 @@ def main():
             base, asset_hash = join_nkm(src, pending, vd, ad)
         else:
             gen = args.cs_generator.resolve()
-            logo = gen.with_name('logo.png')
-            if not gen.is_file() or not logo.is_file():
-                p.error('Original CircuitScope generator/logo unavailable; do not recreate or substitute')
+            asset = gen.with_name('CircuitScope_Outro_3s.mp4')
+            if not gen.is_file() or not asset.is_file():
+                p.error('Approved CircuitScope video outro/helper unavailable; do not recreate or substitute')
             base = source_duration
-            asset_hash = sha256(logo)
+            asset_hash = sha256(asset)
+            if asset_hash != 'c7c807a046786f2f74342fa672e314edea77587e175c61ac34100f7acc963ba3':
+                p.error('Approved CircuitScope outro hash mismatch')
             run([sys.executable, str(gen), str(src), str(pending)])
         _, _, duration, channels = probe(pending)
         expected = base + net

@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "source_commit": "15bfc0f6d8d078174e830c98673f9195c2f45306",
+  "source_commit": "3eb8a2d93efed1ae7701d34e9304fae8755f44d5",
   "hash_algorithm": "git_blob_sha1 (SHA-1 over git blob header and exact bytes)",
-  "notes": "References existing canonical files; no duplicated media. SHA-256 for NKM is the existing pinned value from the appender. Music use requires applicable rights; asset presence is not permission.",
+  "notes": "References canonical existing files; one approved outro video reused by every production lane. The static logo is separate. SHA-256 is pinned for both approved outro MP4s; music use requires applicable rights.",
   "assets": [
     {
       "id": "circuitScope_video_logo",
@@ -11,10 +11,23 @@
       "bytes": 1001417
     },
     {
+      "id": "circuitScope_signature_outro_video",
+      "path": "skills/circuitscope-master-video/sources/circuitscope-outro/CircuitScope_Outro_3s.mp4",
+      "git_blob_sha1": "e113d7e48d9db6a84ee61b7112e69f664f3d769d",
+      "bytes": 253692,
+      "sha256": "c7c807a046786f2f74342fa672e314edea77587e175c61ac34100f7acc963ba3",
+      "duration_seconds": 3,
+      "tagline": "ENGINEERING • TECHNOLOGY • SCIENCE",
+      "approved_on": "2026-12-16",
+      "reel_excerpt_seconds": 1.6,
+      "overlap_seconds": 0.4,
+      "net_seconds": 1.2
+    },
+    {
       "id": "circuitScope_outro_generator",
       "path": "skills/circuitscope-master-video/sources/circuitscope-outro/outro.py",
-      "git_blob_sha1": "88e9debf8ed39204703fd848cae915f48018c659",
-      "bytes": 2457,
+      "git_blob_sha1": "cc4fd01660e44754739bf57d72f22e564c45242c",
+      "bytes": 4893,
       "duration_seconds": 1.6,
       "overlap_seconds": 0.4,
       "net_seconds": 1.2
@@ -40,8 +53,8 @@
     {
       "id": "circuitScope_design",
       "path": "skills/circuitscope-master-video/design/circuitscope_design.json",
-      "git_blob_sha1": "e9fec7c4b7cf9a66595849f4ec434908abdce641",
-      "bytes": 21760
+      "git_blob_sha1": "3b88a9ef14b25fb0b73c00cda7e47760ff47d10e",
+      "bytes": 21847
     },
     {
       "id": "circuitScope_music",
@@ -60,8 +73,8 @@
     {
       "id": "cinematic_signature_appender",
       "path": "skills/cinematic-film/scripts/append_signature_outro.py",
-      "git_blob_sha1": "c828b1aef89496621fdc40e9cdc48fba700debea",
-      "bytes": 8066
+      "git_blob_sha1": "f5d860ae48e9582fbb8a9b9d9b6c26eb2a76d8cc",
+      "bytes": 8256
     }
   ]
 }

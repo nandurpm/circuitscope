@@ -5,9 +5,9 @@ The user approved these rules for all newly produced and re-rendered Reels on 15
 | Profile | Narration | Required outro | Added runtime |
 |---|---|---|---|
 | `personal-ml` | Malayalam, personal Instagram Reels | Exact bundled `assets/outros/NKM_Signature_Outro_V2.mp4`: golden NKM monogram, original personal handle, original sound | 3.00 s, no overlap |
-| `circuitscope-ta` | Tamil Reels | Existing CircuitScope Master Video logo/sting via `sources/circuitscope-outro/outro.py` | 1.20 s net (1.60 s logo, 0.40 s dissolve) |
+| `circuitscope-ta` | Tamil Reels | Approved CircuitScope MP4 (ENGINEERING • TECHNOLOGY • SCIENCE) via `sources/circuitscope-outro/outro.py` | 1.20 s net (1.60 s logo, 0.40 s dissolve) |
 
-Never swap brands, use an older NKM design, recreate or redesign either outro, or append both. Never add narration or subtitles over the outro. Preserve all words and the complete source narration. Finish the original story, credits, English captions and soundtrack before appending. Add appropriate narration-free tail for Tamil (at least 0.60 s, measured); keep the original generator, logo, white background, timing and sting unchanged. For Malayalam, retain the full approved three-second clip; use the story's existing endpoint, not a crossfade that truncates the clip or overlaps narration. The asset is SHA-256 pinned. No fallback if missing or altered.
+Never swap brands, use an older NKM design, recreate or redesign either outro, or append both. Never add narration or subtitles over the outro. Preserve all words and the complete source narration. Finish the original story, credits, English captions and soundtrack before appending. Add appropriate narration-free tail for Tamil (at least 0.60 s, measured); use the approved canonical 3-second clip’s final 1.6-second excerpt, retaining the 0.4-second dissolve and 1.2-second net duration. For Malayalam, retain the full approved three-second clip; use the story's existing endpoint, not a crossfade that truncates the clip or overlaps narration. The asset is SHA-256 pinned. No fallback if missing or altered.
 
 ## Automatic finishing step
 
@@ -18,7 +18,7 @@ python scripts/append_signature_outro.py project/out/master.mp4 project/out/fina
 python scripts/append_signature_outro.py project/out/master.mp4 project/out/final.mp4 --profile circuitscope-ta --project project --confirm-unbranded --confirm-tamil-tail
 ```
 
-The Tamil generator resolves from sibling `../circuitscope-master-video/sources/circuitscope-outro/outro.py` in the repository. For a standalone skill installation, pass the actual trusted installed generator using `--cs-generator`; it must have the original logo next to it. Do not copy the generator/logo into this skill or substitute a reimplementation. If CircuitScope Master Video already applied the original outro, **do not run the appender**. For Cinematic Film premium verification, use the unbranded source to run the appender once and record evidence, rather than claiming a previous render has been verified. Other languages and non-Reel films retain their original behavior unless the user specifies branding.
+The Tamil generator resolves from sibling `../circuitscope-master-video/sources/circuitscope-outro/outro.py` in the repository. For a standalone skill installation, pass the actual trusted installed generator using `--cs-generator`; it must have the hash-pinned CircuitScope_Outro_3s.mp4 next to it. Do not duplicate the canonical asset in this skill or substitute a regenerated end card. If CircuitScope Master Video already applied the approved outro, **do not run the appender**. For Cinematic Film premium verification, use the unbranded source to run the appender once and record evidence, rather than claiming a previous render has been verified. Other languages and non-Reel films retain their original behavior unless the user specifies branding.
 
 ## Verification
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Final export entry point: mandatory duration, language, QA and original outro."""
+from datetime import datetime, timedelta, timezone
 import argparse, json, math, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from capture import render_frames, browser_path, checked
@@ -15,12 +16,14 @@ def language(value):
     if key not in aliases: raise ValueError("choose Tamil, Malayalam or English")
     return aliases[key]
 
-def timeline(lang, seconds, maximum=None):
+def timeline(lang, seconds, maximum=None, account=None):
     lang=language(lang)
     if not math.isfinite(seconds) or seconds<=0: raise ValueError("invalid narration duration")
-    net=1.2 if lang=="ta" else 0
+    net=1.2 if lang=="ta" else 3.0 if lang=="ml" and account=="personal" else 0
     body=math.ceil(max(seconds+1,MIN_DURATION-net)*FPS-1e-7)/FPS
     total=round(body+net,6)
+    if maximum is not None and (not math.isfinite(maximum) or maximum <= 0):
+        raise ValueError("maximum must be positive and finite")
     if maximum is not None and total>maximum+1e-6: raise ValueError("maximum conflicts with narration, padding or outro")
     return {"language":lang,"body_seconds":body,"final_seconds":total,"lead":.4,"tail":.6,"outro_net":net,"extra_visual_seconds":max(0,body-seconds-1)}
 
@@ -38,7 +41,7 @@ def theme_for(lang,topic,override="auto"):
 def probe(path):
     return json.loads(checked(["ffprobe","-v","error","-show_streams","-show_format","-of","json",path]).stdout)
 
-def verify(path, width,height,expected, require_audio=True):
+def verify(path, width,height,expected, minimum=MIN_DURATION):
     data=probe(path); streams=data["streams"]
     video=next((s for s in streams if s["codec_type"]=="video"),None)
     audio=next((s for s in streams if s["codec_type"]=="audio"),None)
@@ -46,8 +49,8 @@ def verify(path, width,height,expected, require_audio=True):
         raise RuntimeError("incorrect final video format")
     if video["avg_frame_rate"]!="30/1": raise RuntimeError("incorrect frame rate")
     actual=float(data["format"]["duration"])
-    if actual<MIN_DURATION-.001 or abs(actual-expected)>.12: raise RuntimeError(f"duration mismatch: {actual} vs {expected}")
-    if require_audio and (not audio or audio["codec_name"]!="aac" or audio["sample_rate"]!="48000"): raise RuntimeError("missing or invalid audio")
+    if actual<minimum-.001 or abs(actual-expected)>.12: raise RuntimeError(f"duration mismatch: {actual} vs {expected}")
+    if (not audio or audio["codec_name"]!="aac" or audio["sample_rate"]!="48000"): raise RuntimeError("missing or invalid audio")
     if audio and abs(float(audio.get("duration",actual))-float(video.get("duration",actual)))>.15: raise RuntimeError("audio/video duration mismatch")
     checked(["ffmpeg","-v","error","-xerror","-i",path,"-f","null","-"])
     # Measure actual output; do not label unmeasured loudness as passing.
@@ -88,12 +91,47 @@ def append_original(body,out,master,scale):
             adapted.write_text(text.replace("scale=1080:-2,pad=1080:1920","scale=2160:-2,pad=2160:3840"),encoding="utf-8")
             checked([sys.executable,adapted,body,out,"--logo",logo])
 
+def validate_cms(path, account, topic, lang):
+    if not path:
+        raise ValueError("final export requires CMS evidence from the live workbook")
+    evidence = json.loads(path.read_text(encoding="utf-8"))
+    prefix = {"circuitscope": "CS", "personal": "PER"}[account]
+    tabs = {"Topic Register", "Personal Reels", "Publishing Log", "Production Tracker",
+            "Idea Bank", "Duplicate Review", "Upcoming Calendar"}
+    if (
+        evidence.get("workbook_id") != "1cznA0HcM_T5KrgXXK5zEuHOlsCKgGrGzTg29CjBMxX8"
+        or evidence.get("account") != account
+        or evidence.get("topic") != topic
+        or evidence.get("language") != lang
+        or not re.fullmatch(prefix + r"-?[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", str(evidence.get("content_id", "")))
+        or evidence.get("disposition") not in {"EXISTING", "ADAPTATION", "NEW"}
+        or not tabs.issubset(evidence.get("tabs_read", []))
+        or evidence.get("coverage_gaps") != []
+        or not evidence.get("reviewer")
+    ):
+        raise ValueError("CMS evidence is incomplete, blocked or for a different project")
+    checked_at = datetime.fromisoformat(evidence["checked_at"])
+    if checked_at.utcoffset() != timedelta(hours=5, minutes=30) or checked_at > datetime.now(timezone.utc):
+        raise ValueError("CMS evidence requires a completed check timestamp in IST")
+    return evidence["content_id"]
+
+
 def render(project,preview=False):
     project=Path(project).resolve(); cfg=json.loads(project.read_text(encoding="utf-8")); folder=project.parent
     def resolve(p): return (folder/p).resolve() if p else None
-    lang=language(cfg["language"]); narration=resolve(cfg["narration"]); html=resolve(cfg["html"])
-    plan=timeline(lang,duration_of(narration),cfg.get("maximum_seconds"))
-    if float(cfg["visual_end"])+1e-6<plan["body_seconds"]: raise ValueError("extend meaningful scene plan to body duration")
+    lang=language(cfg["language"]); narration=resolve(cfg.get("narration")); html=resolve(cfg["html"])
+    account = cfg.get("account")
+    if account is not None and account not in {"circuitscope", "personal"}:
+        raise ValueError("account must be circuitscope or personal")
+    if not preview and (narration is None or not narration.is_file()):
+        raise ValueError("final export requires a narration file")
+    visual_end = float(cfg["visual_end"])
+    if not math.isfinite(visual_end) or visual_end <= 0:
+        raise ValueError("visual_end must be positive and finite")
+    plan = ({"body_seconds": visual_end} if preview else
+            timeline(lang, duration_of(narration), cfg.get("maximum_seconds"), account))
+    if visual_end + 1e-6 < plan["body_seconds"]:
+        raise ValueError("extend meaningful scene plan to body duration")
     theme=theme_for(lang,cfg["topic"],cfg.get("theme","auto"))
     assets={}
     for a in cfg.get("assets",[]):
@@ -112,17 +150,27 @@ def render(project,preview=False):
     master=resolve(cfg["master_root"]) if cfg.get("master_root") else ROOT.parent/"circuitscope-master-video"
     output=folder/"output"; output.mkdir(exist_ok=True)
     if preview:
-        render_frames(html,None,output/"preview.mp4",plan["body_seconds"],.5,workers=cfg.get("workers",0),assets=assets,preview=True)
+        render_frames(html,None,output/"preview.mp4",plan["body_seconds"],.5,workers=cfg.get("workers",0),assets=assets,preview=True,theme=theme)
         return {"preview":"silent unbranded scene preview","plan":plan,"theme":theme}
+    if account is None:
+        raise ValueError("final export requires a destination account")
+    content_id = validate_cms(resolve(cfg.get("cms_evidence")), account, cfg["topic"], lang)
+    personal_ml = lang == "ml" and account == "personal"
+    master_name = "unbranded-4k" if personal_ml else "master-4k"
+    if personal_ml:
+        cinematic = resolve(cfg.get("cinematic_root")) or ROOT.parent / "cinematic-film"
+        helper = cinematic / "scripts/append_signature_outro.py"
+        if not helper.is_file() or not (cinematic / "assets/outros/NKM_Signature_Outro_V2.mp4").is_file():
+            raise FileNotFoundError("approved Cinematic Film NKM V2 asset or helper missing")
     required=("english_cues","english_translation","headline_ta","title_en","cover_hero")
     if lang=="ta" and (any(not cfg.get(k) for k in required) or not (master/"scripts/make_subtitles.py").is_file() or not (master/"sources/circuitscope-outro/logo.png").is_file()):
         raise ValueError("Tamil final requires Master Video, original logo, translation, cues and bilingual cover")
-    final_paths=[output/"master-4k.mp4",output/"social-1080.mp4",output/"cover.png",output/"verification.json"]
+    final_paths=[output/name for name in ("master-4k.mp4", "unbranded-4k.mp4", "social-1080.mp4", "cover.png", "verification.json")]
     if any(f.exists() for f in final_paths): raise FileExistsError("existing final outputs: use a new project or remove them explicitly")
     work=output/".work"; work.mkdir(exist_ok=True)
     audio=work/"mixed.m4a"
     mix_master_audio(narration,audio,plan["body_seconds"],cues,bgm,vo_speed=1.0)
-    raw=render_frames(html,audio,work/"body-4k.mp4",plan["body_seconds"],2,workers=cfg.get("workers",0),assets=assets)
+    raw=render_frames(html,audio,work/"body-4k.mp4",plan["body_seconds"],2,workers=cfg.get("workers",0),assets=assets,theme=theme)
     # Render subtitles with Master on logical 1080 body. For 4K use the same
     # validated ASS layout at PlayRes scaled by libass via the Master script.
     social_body=work/"body-1080.mp4"
@@ -136,26 +184,40 @@ def render(project,preview=False):
         append_original(work/"sub-4k.mp4",work/"master-4k.mp4",master,2)
         checked([sys.executable,master/"scripts/make_cover.py","--headline-ta",cfg["headline_ta"],"--title-en",cfg["title_en"],"--hero",hero,"--out",work/"cover.png"])
     else:
-        shutil.copy2(raw,work/"master-4k.mp4");shutil.copy2(social_body,work/"social-1080.mp4")
+        shutil.copy2(raw, work / f"{master_name}.mp4")
+        social = work / "social-1080.mp4"
+        if personal_ml:
+            with tempfile.TemporaryDirectory(dir=work) as temp:
+                branded = Path(temp) / social.name
+                checked([sys.executable, helper, social_body, branded,
+                         "--profile", "personal-ml", "--confirm-unbranded"])
+                shutil.copy2(branded, social)
+        else:
+            shutil.copy2(social_body, social)
         if hero:
             from PIL import Image, ImageOps
             with Image.open(hero) as im: ImageOps.fit(im.convert("RGB"),(1080,1920)).save(work/"cover.png")
         else: checked(["ffmpeg","-v","error","-ss","2","-i",social_body,"-frames:v","1","-y",work/"cover.png"])
     results={}
-    for name,w,h in [("master-4k",2160,3840),("social-1080",1080,1920)]:
+    for name,w,h in [(master_name,2160,3840),("social-1080",1080,1920)]:
         f=work/(name+".mp4")
-        results[name]=verify(f,w,h,plan["final_seconds"])
+        intermediate = name == "unbranded-4k"
+        expected = plan["body_seconds"] if intermediate else plan["final_seconds"]
+        results[name] = verify(f, w, h, expected, minimum=expected if intermediate else MIN_DURATION)
+        if not intermediate and cfg.get("maximum_seconds") is not None:
+            if results[name]["duration"] > cfg["maximum_seconds"] + 0.001:
+                raise RuntimeError("encoded duration exceeds the requested maximum")
         contact_sheet(f,work/(name+"-qa.png"),results[name]["duration"])
-    report={"plan":plan,"theme":theme,"language":lang,"checks":results,"manual_visual_audio_review":"required before publication","outro":"original Master renderer" if lang=="ta" else "not required"}
+    report={"plan":plan,"theme":theme,"language":lang,"checks":results,"manual_visual_audio_review":"required before publication","account":account,"content_id":content_id,"outro":"original Master renderer" if lang=="ta" else "NKM V2" if personal_ml else "not required"}
     (work/"verification.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
-    for name in ["master-4k.mp4","social-1080.mp4","cover.png","verification.json","master-4k-qa.png","social-1080-qa.png"]:
+    for name in [f"{master_name}.mp4","social-1080.mp4","cover.png","verification.json",f"{master_name}-qa.png","social-1080-qa.png"]:
         shutil.move(work/name,output/name)
     return report
 
 def main():
     p=argparse.ArgumentParser();sub=p.add_subparsers(dest="cmd",required=True)
     sub.add_parser("doctor")
-    a=sub.add_parser("plan");a.add_argument("--language",required=True);a.add_argument("--narration",required=True);a.add_argument("--maximum",type=float)
+    a=sub.add_parser("plan");a.add_argument("--language",required=True);a.add_argument("--narration",required=True);a.add_argument("--maximum",type=float);a.add_argument("--account", choices=("circuitscope", "personal"))
     a=sub.add_parser("render");a.add_argument("project");a.add_argument("--preview",action="store_true")
     a=p.parse_args()
     if a.cmd=="doctor":
@@ -165,6 +227,6 @@ def main():
         info["playwright"]=bool(importlib.util.find_spec("playwright"));info["Pillow"]=bool(importlib.util.find_spec("PIL"))
         print(json.dumps(info,indent=2))
         if not all(info[k] for k in ("ffmpeg","ffprobe","playwright","Pillow")): raise SystemExit(1)
-    elif a.cmd=="plan": print(json.dumps(timeline(a.language,duration_of(a.narration),a.maximum),indent=2))
+    elif a.cmd=="plan": print(json.dumps(timeline(a.language,duration_of(a.narration),a.maximum,a.account),indent=2))
     else: print(json.dumps(render(a.project,a.preview),indent=2))
 if __name__=="__main__": main()

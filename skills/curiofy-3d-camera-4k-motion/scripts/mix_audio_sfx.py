@@ -51,7 +51,8 @@ def mix_master_audio(vo_path, out_m4a, duration, cues=(), bgm_path=None, vo_spee
         src="[mix]"
     else:
         src=labels[0]
-    fc.append(src+f"loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000,apad,atrim=duration={duration}[out]")
+    # Leave headroom for AAC encoding and the unchanged signature audio.
+    fc.append(src+f"loudnorm=I=-14:TP=-2.5:LRA=9,aresample=48000,apad,atrim=duration={duration}[out]")
     run(["ffmpeg","-hide_banner","-loglevel","error","-y",*inputs,"-filter_complex_threads","1","-filter_complex",";".join(fc),"-map","[out]","-c:a","aac","-b:a","192k","-ar","48000","-ac","2",str(out_m4a)])
     if abs(duration_of(out_m4a)-duration)>.08:
         raise RuntimeError("mixed audio duration mismatch")

@@ -21,7 +21,9 @@ def mix_master_audio(vo_path, out_m4a, duration, cues=(), bgm_path=None, vo_spee
     if not 0 <= bgm_vol <= .20:
         raise ValueError("BGM volume exceeds safe policy")
     inputs = ["-i", str(vo_path)]
-    fc = [f"[0:a]atempo={vo_speed},aresample=48000,aformat=channel_layouts=stereo,adelay={round(lead*1000)}:all=1,apad,atrim=duration={duration}[vo]"]
+    # Skip WSOLA at normal speed so silent pauses and cue timing are preserved.
+    speed_filter = f"atempo={vo_speed}," if vo_speed != 1.0 else ""
+    fc = [f"[0:a]{speed_filter}aresample=48000,aformat=channel_layouts=stereo,adelay={round(lead*1000)}:all=1,apad,atrim=duration={duration}[vo]"]
     labels = ["[vo]"]
     if bgm_path:
         if not Path(bgm_path).is_file():

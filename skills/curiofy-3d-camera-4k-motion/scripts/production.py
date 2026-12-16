@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta, timezone
 import argparse, json, math, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
-from capture import render_frames, browser_path, checked
+from capture import render_frames, launch_browser, checked
 from mix_audio_sfx import mix_master_audio, duration_of
 
 ROOT=Path(__file__).resolve().parent.parent
@@ -162,7 +162,13 @@ def render(project,preview=False):
         helper = cinematic / "scripts/append_signature_outro.py"
         if not helper.is_file() or not (cinematic / "assets/outros/NKM_Signature_Outro_V2.mp4").is_file():
             raise FileNotFoundError("approved Cinematic Film NKM V2 asset or helper missing")
-    required=("english_cues","english_translation","headline_ta","title_en","cover_hero")
+    subtitle_cues = resolve(cfg.get("english_cues"))
+    subtitle_translation = resolve(cfg.get("english_translation"))
+    subtitles = master / "scripts/make_subtitles.py"
+    if lang == "ta" or subtitle_cues or subtitle_translation:
+        if not all(path and path.is_file() for path in (subtitle_cues, subtitle_translation, subtitles)):
+            raise ValueError("English subtitles require cues, translation and the Master Video subtitle helper")
+    required=("headline_ta","title_en","cover_hero")
     if lang=="ta" and (any(not cfg.get(k) for k in required) or not (master/"scripts/make_subtitles.py").is_file() or not (master/"sources/circuitscope-outro/logo.png").is_file()):
         raise ValueError("Tamil final requires Master Video, original logo, translation, cues and bilingual cover")
     final_paths=[output/name for name in ("master-4k.mp4", "unbranded-4k.mp4", "social-1080.mp4", "cover.png", "verification.json")]
@@ -175,13 +181,17 @@ def render(project,preview=False):
     # validated ASS layout at PlayRes scaled by libass via the Master script.
     social_body=work/"body-1080.mp4"
     checked(["ffmpeg","-v","error","-y","-i",raw,"-vf","scale=1080:1920:flags=lanczos","-c:v","libx264","-crf","17","-threads","4","-c:a","copy",social_body])
+    if subtitle_cues:
+        subtitle_end = min(plan["body_seconds"] - plan["tail"],
+                           duration_of(narration) + plan["lead"])
+        args = ["--cues", subtitle_cues, "--script", subtitle_translation, "--auto-split",
+                "--duration", str(subtitle_end)]
+        checked([sys.executable, subtitles, social_body, work/"sub-1080.mp4", *args])
+        checked([sys.executable, subtitles, raw, work/"sub-4k.mp4", *args])
+        social_body, raw = work/"sub-1080.mp4", work/"sub-4k.mp4"
     if lang=="ta":
-        subtitles=master/"scripts/make_subtitles.py"
-        args=["--cues",resolve(cfg["english_cues"]),"--script",resolve(cfg["english_translation"]),"--auto-split"]
-        checked([sys.executable,subtitles,social_body,work/"sub-1080.mp4",*args])
-        checked([sys.executable,subtitles,raw,work/"sub-4k.mp4",*args])
-        append_original(work/"sub-1080.mp4",work/"social-1080.mp4",master,1)
-        append_original(work/"sub-4k.mp4",work/"master-4k.mp4",master,2)
+        append_original(social_body,work/"social-1080.mp4",master,1)
+        append_original(raw,work/"master-4k.mp4",master,2)
         checked([sys.executable,master/"scripts/make_cover.py","--headline-ta",cfg["headline_ta"],"--title-en",cfg["title_en"],"--hero",hero,"--out",work/"cover.png"])
     else:
         shutil.copy2(raw, work / f"{master_name}.mp4")
@@ -223,10 +233,24 @@ def main():
     if a.cmd=="doctor":
         import importlib.util
         info={k:shutil.which(k) for k in ("ffmpeg","ffprobe","node")}
-        info["browser"]=browser_path() or "Playwright-managed Chromium (install with python -m playwright install chromium)"
+
         info["playwright"]=bool(importlib.util.find_spec("playwright"));info["Pillow"]=bool(importlib.util.find_spec("PIL"))
+        info["browser"] = None
+        if info["playwright"]:
+            from playwright.sync_api import sync_playwright
+            try:
+                with sync_playwright() as pw:
+                    browser = launch_browser(pw.chromium)
+                    info["browser"] = browser.version
+                    browser.close()
+            except (OSError, RuntimeError) as exc:
+                info["browser_error"] = str(exc)
         print(json.dumps(info,indent=2))
-        if not all(info[k] for k in ("ffmpeg","ffprobe","playwright","Pillow")): raise SystemExit(1)
+        if not all(info[k] for k in ("ffmpeg","ffprobe","playwright","Pillow","browser")): raise SystemExit(1)
     elif a.cmd=="plan": print(json.dumps(timeline(a.language,duration_of(a.narration),a.maximum,a.account),indent=2))
-    else: print(json.dumps(render(a.project,a.preview),indent=2))
+    else:
+        try:
+            print(json.dumps(render(a.project,a.preview),indent=2))
+        except subprocess.CalledProcessError as exc:
+            p.exit(1, (exc.stderr or str(exc)) + "\n")
 if __name__=="__main__": main()

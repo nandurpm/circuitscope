@@ -5,7 +5,7 @@ Install Python 3.10+, FFmpeg/ffprobe, requirements.txt and a Chromium browser. O
 Example project.json:
 ```json
 {
-  "language": "ta", "topic": "Example topic",
+  "language": "ta", "account": "circuitscope", "cms_evidence": "cms-check.json", "topic": "Example topic",
   "narration": "narration.wav", "html": "scene.html",
   "visual_end": 50.0, "theme": "auto",
   "english_cues": "cues.json", "english_translation": "translation.txt",
@@ -15,6 +15,14 @@ Example project.json:
   "sfx": [], "workers": 0
 }
 ```
+Final exports use `account` (`circuitscope` or `personal`) and `cms_evidence` (a local JSON record). Supply `workbook_id`, `content_id`, `account`, `topic`, `language` (`ta`, `ml`, `en`), `checked_at` (ISO 8601 in IST), `tabs_read`, `coverage_gaps`, `reviewer`, and `disposition` (`EXISTING`, `ADAPTATION`, or `NEW`). Create this record from the authenticated lookup and verified CMS readback before rendering. The CLI checks the evidence against the project and does not contact Sheets itself. Keep private evidence out of the repository.
+
+Personal Malayalam uses the bundled approved 3-second NKM V2 outro through the sibling Cinematic Film helper (or set `cinematic_root`). Use `plan --account personal --language ml` for its timing. Only `social-1080.mp4` is the branded final for this profile.
+
 All paths relative to project.json or absolute. Set visual_end to the actual planned body length (at least the duration reported by plan). The scene must remain meaningful until that timestamp. For Tamil use the existing Master Video make_subtitles.py cue JSON format (inspect its script); cues are on the final body timeline including 0.4 s lead-in, and translation is mandatory. The production wrapper validates and burns them via that script. Cover hero and both titles mandatory for Tamil. For other languages supply cover_hero or use an inspected representative frame. Optional bgm must be listed in assets with license; optional sfx entries have path, start, volume, duration, and asset provenance. Volume is amplitude; cap effects at 0.20, background at 0.20. No automatic looping or external downloads.
 Each HTML asset (including CSS/JS/font/video files) must be declared in assets for cache invalidation and license traceability. The local HTML is trusted project code; no remote requests. Implement window.seek(t) as a deterministic function or async function; use time-based CSS animation seeking. For HTML video tags declare data-start and optionally data-source-start; they are paused and explicitly sought before screenshots. Use decoded local files and validate the result.
-workers=0 selects one or two workers based on memory/CPU; override 1 or 2. Frame cache fingerprints HTML and asset bytes, scale and frame count. Resume interrupted captures; remove cache when no longer needed. PNG master, JPEG preview; default 30 fps. Preview is silent, 540x960; no final-branded claims. Final render requires narration. Outputs under project/output; use a new project or explicitly remove stale final outputs before re-running.
+workers=0 selects one or two workers based on memory/CPU; override 1 or 2. Frame cache fingerprints HTML and asset bytes, scale and frame count. Resume interrupted captures; remove cache when no longer needed. PNG master, JPEG preview; default 30 fps. Preview is silent, 540x960 and uses `visual_end` as its duration. It can run without narration, account or CMS evidence. Final render requires narration. Outputs under project/output; use a new project or explicitly remove stale final outputs before re-running.
+
+The `doctor` command launches Chromium. If an automatically detected system installation fails, the renderer tries Playwright-managed Chromium. For a portable installation pass the working executable via `CHROME_BIN` (use PowerShell `$env:CHROME_BIN = 'C:\path\to\chrome.exe'` on Windows). An explicit override surfaces its launch error if unusable.
+
+For Malayalam or English, provide both `english_cues` and `english_translation` to burn English subtitles with the Master Video subtitle helper. The same validated bottom band applies to both export sizes. End cues by the narration endpoint and keep the branding outro caption-free.

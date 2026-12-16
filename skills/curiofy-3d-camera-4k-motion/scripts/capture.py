@@ -15,6 +15,27 @@ def browser_path():
         raise FileNotFoundError("CHROME_BIN does not exist")
     return next((x for x in candidates if x and Path(x).is_file()),None)
 
+def launch_browser(chromium):
+    from playwright.sync_api import Error
+
+    args = ["--disable-dev-shm-usage", "--disable-background-timer-throttling"]
+    if os.environ.get("CURIOFY_GPU") != "1":
+        args.append("--disable-gpu")
+    preferred = browser_path()
+    candidates = (preferred, None) if preferred and not os.environ.get("CHROME_BIN") else (preferred,)
+    failures = []
+    for executable in candidates:
+        try:
+            return chromium.launch(executable_path=executable, headless=True, args=args)
+        except Error as exc:
+            failures.append(f"{executable or 'Playwright Chromium'}: {exc}")
+    raise RuntimeError(
+        "Chromium could not launch. Set CHROME_BIN to a working executable, "
+        "or install Playwright Chromium with python -m playwright install chromium.\n"
+        + "\n".join(failures)
+    )
+
+
 def workers_for(requested):
     if requested in (1,2): return requested
     if requested != 0: raise ValueError("workers must be 0, 1 or 2")
@@ -25,8 +46,8 @@ def workers_for(requested):
         except (AttributeError,ValueError,OSError): limit=0
     return 2 if (os.cpu_count() or 1)>=4 and limit>=6*1024**3 else 1
 
-def fingerprint(html, assets, scale, fps, frames, preview):
-    h=hashlib.sha256(json.dumps([scale,fps,frames,preview],sort_keys=True).encode())
+def fingerprint(html, assets, scale, fps, frames, preview, theme):
+    h=hashlib.sha256(json.dumps([scale,fps,frames,preview,theme],sort_keys=True).encode())
     for p in [html,*assets]:
         p=Path(p).resolve()
         h.update(str(p).encode())
@@ -34,7 +55,7 @@ def fingerprint(html, assets, scale, fps, frames, preview):
             for chunk in iter(lambda:f.read(1024*1024),b""): h.update(chunk)
     return h.hexdigest()
 
-def capture_chunk(html, cache, indices, scale, fps, preview, font_family):
+def capture_chunk(html, cache, indices, scale, fps, preview, font_family, theme):
     from playwright.sync_api import sync_playwright
     from PIL import Image
     suffix="jpg" if preview else "png"
@@ -46,17 +67,18 @@ def capture_chunk(html, cache, indices, scale, fps, preview, font_family):
             return True
         except (OSError,ValueError): return False
     with sync_playwright() as pw:
-        args=["--disable-dev-shm-usage","--disable-background-timer-throttling"]
-        if os.environ.get("CURIOFY_GPU")!="1": args.append("--disable-gpu")
-        exe=browser_path()
-        browser=pw.chromium.launch(executable_path=exe,headless=True,args=args)
+        browser=launch_browser(pw.chromium)
         page=browser.new_page(viewport={"width":1080,"height":1920},device_scale_factor=scale)
         failures=[]
         page.on("pageerror",lambda err: failures.append(str(err)))
         page.on("requestfailed",lambda req: failures.append(req.url+" "+str(req.failure)))
         page.route("http://**/*",lambda route:route.abort())
         page.route("https://**/*",lambda route:route.abort())
+        if theme:
+            page.add_init_script(f"window.curiofyTheme = {json.dumps(theme)};")
         page.goto(Path(html).resolve().as_uri(),wait_until="load",timeout=30000)
+        if theme:
+            page.evaluate("(theme) => { document.documentElement.dataset.curiofyTheme = theme }", theme)
         page.evaluate("""async family=>{await document.fonts.ready;
           if(typeof window.seek!=='function') throw Error('window.seek(t) is required');
           if(family && !document.fonts.check('16px "'+family+'"')) throw Error('Required font is not loaded: '+family);
@@ -85,12 +107,12 @@ def capture_chunk(html, cache, indices, scale, fps, preview, font_family):
             temp.replace(target)
         browser.close()
 
-def render_frames(html,audio,out,duration,scale=2,fps=30,workers=0,assets=(),preview=False,font_family=None):
+def render_frames(html,audio,out,duration,scale=2,fps=30,workers=0,assets=(),preview=False,font_family=None,theme=None):
     if not math.isfinite(duration) or duration<=0 or scale not in (.5,1,2) or fps!=30: raise ValueError("invalid capture spec")
     out=Path(out).resolve()
     out.parent.mkdir(parents=True,exist_ok=True)
     frames=math.ceil(duration*fps-1e-7)
-    key=fingerprint(html,assets,scale,fps,frames,preview)
+    key=fingerprint(html,assets,scale,fps,frames,preview,theme)
     cache=out.parent/".frames"/key
     cache.mkdir(parents=True,exist_ok=True)
     count=workers_for(workers)
@@ -99,7 +121,7 @@ def render_frames(html,audio,out,duration,scale=2,fps=30,workers=0,assets=(),pre
     for attempt in range(2):
         try:
             with concurrent.futures.ThreadPoolExecutor(max_workers=count) as pool:
-                futures=[pool.submit(capture_chunk,html,cache,chunk,scale,fps,preview,font_family) for chunk in chunks if len(chunk)]
+                futures=[pool.submit(capture_chunk,html,cache,chunk,scale,fps,preview,font_family,theme) for chunk in chunks if len(chunk)]
                 for f in futures: f.result()
             break
         except Exception:

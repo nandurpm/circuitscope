@@ -21,7 +21,9 @@ def mix_master_audio(vo_path, out_m4a, duration, cues=(), bgm_path=None, vo_spee
     if not 0 <= bgm_vol <= .20:
         raise ValueError("BGM volume exceeds safe policy")
     inputs = ["-i", str(vo_path)]
-    fc = [f"[0:a]atempo={vo_speed},aresample=48000,aformat=channel_layouts=stereo,adelay={round(lead*1000)}:all=1,apad,atrim=duration={duration}[vo]"]
+    # Skip WSOLA at normal speed so silent pauses and cue timing are preserved.
+    speed_filter = f"atempo={vo_speed}," if vo_speed != 1.0 else ""
+    fc = [f"[0:a]{speed_filter}aresample=48000,aformat=channel_layouts=stereo,adelay={round(lead*1000)}:all=1,apad,atrim=duration={duration}[vo]"]
     labels = ["[vo]"]
     if bgm_path:
         if not Path(bgm_path).is_file():
@@ -49,7 +51,8 @@ def mix_master_audio(vo_path, out_m4a, duration, cues=(), bgm_path=None, vo_spee
         src="[mix]"
     else:
         src=labels[0]
-    fc.append(src+f"loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000,apad,atrim=duration={duration}[out]")
+    # Leave headroom for AAC encoding and the unchanged signature audio.
+    fc.append(src+f"loudnorm=I=-14:TP=-2.5:LRA=9,aresample=48000,apad,atrim=duration={duration}[out]")
     run(["ffmpeg","-hide_banner","-loglevel","error","-y",*inputs,"-filter_complex_threads","1","-filter_complex",";".join(fc),"-map","[out]","-c:a","aac","-b:a","192k","-ar","48000","-ac","2",str(out_m4a)])
     if abs(duration_of(out_m4a)-duration)>.08:
         raise RuntimeError("mixed audio duration mismatch")

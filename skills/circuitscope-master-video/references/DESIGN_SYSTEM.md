@@ -32,4 +32,4 @@ Language: cinematic reveal, smooth orbit (<= 14 deg/s, smoothstep), macro, micro
 1080x1920 PNG; safe box x 80–1000, y 285–1635 (4:5 crop); Tamil headline inside the 1:1 band (y 420–1500); hero render y 540–1075; logo top-centre; emerald+blue accent bar; English title below. `scripts/make_cover.py` verifies Tamil text before export.
 
 ## Outro and export
-Original logo, white background default, 1.6 s with 0.4 s dissolve (+1.2 s net), approved sting. Export: MP4, 1080x1920, 30 fps, H.264 yuv420p (CRF 18), AAC 48 kHz, adaptive duration including the outro; optional user-requested maximum only.
+Use the approved `sources/circuitscope-outro/CircuitScope_Outro_3s.mp4` (3 s, ENGINEERING • TECHNOLOGY • SCIENCE); append its final 1.6 s with 0.4 s dissolve (+1.2 s net), preserving the recorded logo and sound excerpt. Export: MP4, 1080x1920, 30 fps, H.264 yuv420p (CRF 18), AAC 48 kHz, adaptive duration including the outro; optional user-requested maximum only.

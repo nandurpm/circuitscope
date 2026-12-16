@@ -76,20 +76,11 @@ def contact_sheet(video,out,duration):
     if blank: raise RuntimeError(f"blank sampled frames at {blank}; inspect and repair")
 
 def append_original(body,out,master,scale):
-    # Reuse the exact Master renderer and original logo. Adapt only the fixed
-    # raster dimensions for the 4K master; preserve the timing and sting formula.
+    # The same validated canonical MP4 helper handles native 1080p and 4K.
     src=master/"sources/circuitscope-outro/outro.py"
-    logo=src.with_name("logo.png")
-    if not src.is_file() or not logo.is_file(): raise FileNotFoundError("original CircuitScope outro or logo missing")
-    if scale==1:
-        checked([sys.executable,src,body,out,"--logo",logo])
-    else:
-        text=src.read_text(encoding="utf-8")
-        if "scale=1080:-2,pad=1080:1920" not in text: raise RuntimeError("Master outro changed; review 4K adapter")
-        with tempfile.TemporaryDirectory() as tmp:
-            adapted=Path(tmp)/"outro.py"
-            adapted.write_text(text.replace("scale=1080:-2,pad=1080:1920","scale=2160:-2,pad=2160:3840"),encoding="utf-8")
-            checked([sys.executable,adapted,body,out,"--logo",logo])
+    asset=src.with_name("CircuitScope_Outro_3s.mp4")
+    if not src.is_file() or not asset.is_file(): raise FileNotFoundError("approved CircuitScope video outro missing")
+    checked([sys.executable,src,body,out])
 
 def validate_cms(path, account, topic, lang):
     if not path:

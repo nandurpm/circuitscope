@@ -40,7 +40,8 @@ function selectTheme(language,topic='',theme='auto') {
   return THEMES.curiofy;
 }
 
-function buildBaseShell({ theme = 'auto', language = 'ml', topic = '', fontsCss = '', customCss = '', stationsHtml = '', camKeys = [], cornerSweeps = [], seekBodyJs = '' }) {
+function buildBaseShell({ theme = 'auto', language = 'ml', topic = '', fontsCss = '', customCss = '', stationsHtml = '', camKeys = [], cameraFloat = false, cornerSweeps = [], seekBodyJs = '' }) {
+  if (typeof cameraFloat !== 'boolean') throw new TypeError('cameraFloat must be a boolean');
   language=normalizeLanguage(language); theme=selectTheme(language,topic,theme);
   const localFont=language==='ta'?'Noto Sans Tamil':language==='ml'?'Noto Sans Malayalam':'Inter';
   if(camKeys.some((v,i)=>!Array.isArray(v)||v.length<6||v.slice(0,6).some(n=>!Number.isFinite(n))||(i&&v[0]<=camKeys[i-1][0])))throw Error('Camera keys must be finite and strictly increasing');
@@ -266,10 +267,11 @@ function updateCorners(t) {
 
 window.seek = async function(t) {
   const [cx, cy, cz, yaw, pitch] = evalCam(t);
-  const floatX = Math.sin(t * 1.1) * 10;
-  const floatY = Math.cos(t * 0.9) * 8;
+  // Keep authored keyframes and allow legacy drift only when requested.
+  const floatX = ${cameraFloat} ? Math.sin(t * 1.1) * 10 : 0;
+  const floatY = ${cameraFloat} ? Math.cos(t * 0.9) * 8 : 0;
   $('world').style.transform =
-    \`translateZ(\${cz.toFixed(1)}px) rotateY(\${yaw.toFixed(2)}deg) rotateX(\${pitch.toFixed(2)}deg) translate3d(\${(-cx + floatX).toFixed(1)}px, \${(-cy + floatY).toFixed(1)}px, 0px)\`;
+    \`translateZ(\${cz}px) rotateY(\${yaw}deg) rotateX(\${pitch}deg) translate3d(\${-cx + floatX}px, \${-cy + floatY}px, 0px)\`;
   updateCorners(t);
   ${seekBodyJs}
 };

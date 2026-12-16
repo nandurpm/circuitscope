@@ -6,6 +6,8 @@ See the [mandatory visual-first rule](../SKILL.md#visual-first-media--motion-gra
 
 ### Viewport composition
 
+- Use a single eased camera path and keep fractional positions and scale through rendering. For still cutouts, sample position and scale together with one subpixel transform instead of rounding placement and image dimensions for each frame. Inspect a rigid edge during playback at half speed. Use the optional `cameraFloat: true` only for planned cinematic drift.
+
 - Use `#world` for media, camera transforms, depth layers and flipping cards. Use an untransformed overlay directly inside `#viewport` for readable headings, labels and numbers. Reserve the documented safe areas when checking both camera extremes.
 - During each `window.seek(t)`, apply the camera and object transforms, project the callout anchor into logical viewport coordinates, and update the overlay pin and leader line. Place the label independently within the viewport, resolving overlaps and edge clipping before drawing the leader line.
 - Put the fixed HTML English subtitle bar directly inside `#viewport` as a sibling of `#world`. Keep it within the bottom band. For Tamil Master subtitle burn-in, hide the HTML bar before capture and check the encoded 1080p and 4K files for a single visible cue.

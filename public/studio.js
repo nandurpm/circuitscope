@@ -251,10 +251,12 @@ async function loadLatestInstagramPosts() {
 
       const firstImage = Array.isArray(post.children)
         ? post.children.find(child => child?.mediaType === 'IMAGE') : undefined;
-      const covers = [post.sizes?.medium?.mediaUrl, post.thumbnailUrl,
-        !reel && post.mediaType === 'IMAGE' && post.mediaUrl,
-        firstImage?.sizes?.medium?.mediaUrl, firstImage?.mediaUrl];
-      const cover = covers.map(mediaURL).find(Boolean);
+      const covers = [post.sizes?.small, post.thumbnailUrl ? {mediaUrl:post.thumbnailUrl} : null,
+        post.sizes?.medium, !reel && post.mediaType === 'IMAGE' ? {mediaUrl:post.mediaUrl} : null,
+        firstImage?.sizes?.small, firstImage?.sizes?.medium,
+        firstImage?.mediaUrl ? {mediaUrl:firstImage.mediaUrl} : null];
+      const coverSource = covers.find(candidate => mediaURL(candidate?.mediaUrl));
+      const cover = mediaURL(coverSource?.mediaUrl);
       const caption = [post.caption, post.prunedCaption].find(value => typeof value === 'string' && value.trim())?.trim() || '';
       const slides = album && Array.isArray(post.children) ? post.children.map(mediaItem) : [mediaItem(post)];
       const fullSlides = slides.length && slides.every(Boolean) ? slides : [];
@@ -262,6 +264,12 @@ async function loadLatestInstagramPosts() {
         const poster = document.createElement('div');
         poster.className = 'instagram-cover';
         const image = document.createElement('img');
+        const width = Number(coverSource?.width);
+        const height = Number(coverSource?.height);
+        if (Number.isFinite(width) && width > 0 && Number.isFinite(height) && height > 0) {
+          image.width = width;
+          image.height = height;
+        }
         image.src = cover;
         const alt = post.altText || firstImage?.altText;
         image.alt = typeof alt === 'string' ? alt : '';

@@ -32,8 +32,8 @@ const post = (id, day, mediaType, extra = {}) => ({
 const caption = 'Three slides\n\nAll the text, including <script> and #CircuitScope.';
 const posts = [
   post('R1', 27, 'VIDEO', {isReel:true, thumbnailUrl:cover, mediaUrl:video, caption:'Original Reel'}),
-  post('C1', 30, 'CAROUSEL_ALBUM', {children:[image(cover,'Diagram'), {mediaType:'VIDEO',mediaUrl:video}, image(second)], caption, prunedCaption:'Three slides'}),
-  post('P1', 29, 'IMAGE', {mediaUrl:cover, caption:'Photo'}),
+  post('C1', 30, 'CAROUSEL_ALBUM', {sizes:{small:{mediaUrl:cover,width:320,height:400}}, children:[image(cover,'Diagram'), {mediaType:'VIDEO',mediaUrl:video}, image(second)], caption, prunedCaption:'Three slides'}),
+  post('P1', 29, 'IMAGE', {mediaUrl:cover, sizes:{small:{mediaUrl:cover,width:320,height:400}}, caption:'Photo'}),
   post('P1', 28, 'IMAGE', {caption:'Duplicate'}),
   post('V1', 25, 'VIDEO', {isReel:false, caption:'Regular video'}),
   post('R2', 24, 'VIDEO', {isReel:true, mediaUrl:null, caption:'Embed-only Reel'}),
@@ -68,6 +68,10 @@ const bodies = cards.map(card => card.children.at(-1));
 assert.equal(cards[0].children[0].children[0].loading, 'eager');
 assert.equal(cards[1].children[0].children[0].loading, 'eager');
 assert.equal(cards[2].children[0].children[0].loading, 'lazy');
+assert.equal(cards[0].children[0].children[0].width, 320);
+assert.equal(cards[0].children[0].children[0].height, 400);
+assert.equal(cards[1].children[0].children[0].width, 320);
+assert.equal(cards[1].children[0].children[0].height, 400);
 assert.equal(cards[0].children[0].children[0].fetchPriority, 'high');
 assert.equal(cards[2].children[0].children[0].fetchPriority, 'auto');
 assert.deepEqual(bodies.map(body => body.children[1].textContent), [

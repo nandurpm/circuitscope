@@ -109,7 +109,8 @@ function labRows() {
     passages:excerptPairs(en,ta)});
   for(const [id,keywords] of [
     ['solder-inspection','pcb solder inspection cracked joint tombstone jumper defect சால்டர் குறைபாடு ஆய்வு'],
-    ['decoupling-layout','pcb capacitor decoupling loop current grounding layout return path மின்தேக்கி திரும்பும் பாதை']
+    ['decoupling-layout','pcb capacitor decoupling loop current grounding layout return path மின்தேக்கி திரும்பும் பாதை'],
+    ['ferrite-bead-impedance','pcb ferrite bead exercise dc drop 14 mV 100 MHz DCR resonance ஃபெரைட் பீட் மின்னழுத்த வீழ்ச்சி']
   ]) {
     const marker='id="'+id+'"', start=pcb.indexOf(marker);
     assert.ok(start>=0,`Missing PCB lesson anchor ${id}`);

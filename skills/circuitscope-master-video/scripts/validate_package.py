@@ -58,7 +58,7 @@ req = ['SKILL.md', 'VERSION', 'design/circuitscope_design.json', 'references/ROU
        'scripts/make_cover.py', 'scripts/make_subtitles.py', 'scripts/finalize_delivery.py', 'scripts/probe_media.py', 'scripts/new_project.py', 'templates/circuitscope_theme.css',
        'scripts/package_skill.py', 'references/THIRD_PARTY_NOTICES.md', 'references/CHILD_SKILL_INTEGRATION.md', 'references/RELIABILITY.md', 'scripts/intake.py', 'scripts/render_budget.py', 'scripts/prepare_source.py', 'scripts/narration_review.py', 'templates/qa_example.json']
 if 'circuitscope-outro' in selected:
-    req += ['sources/circuitscope-outro/logo.png', 'sources/circuitscope-outro/outro.py']
+    req += ['sources/circuitscope-outro/logo.png', 'sources/circuitscope-outro/outro.py', 'sources/circuitscope-outro/CircuitScope_Outro_3s.mp4']
 for f in req:
     if not (P / f).is_file(): errors.append('missing ' + f)
 # SKILL.md frontmatter + single SKILL.md

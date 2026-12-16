@@ -102,6 +102,7 @@
 </ol>
 <p class="pcb-notice"><strong>Visual learning only.</strong> This is not an instruction to power, test, replace or accept a part or a solder joint.</p>
 <p class="pcb-lesson-links"><a href="/components/resistor/">Resistor profile</a><a href="/components/capacitor/">Capacitor profile</a><a href="#solder-inspection">Continue to solder inspection</a></p>
+<div class="pcb-lesson-links"><a href="#ferrite-bead-impedance">Try the ferrite bead exercise</a></div>
 </section>
 <section id="solder-inspection" aria-labelledby="solder-title">
 <h2 id="solder-title">PCB solder inspection practice</h2>
@@ -205,6 +206,18 @@
 <p lang="ta">விடை B. கருதிய மின்தூண்டல் அதிகம் என்பதால் 20 mV கிடைக்கிறது. IC-க்கு அருகில் ஒரு மின்தேக்கி இருப்பதைப் படம் காட்டலாம்; அதன் இணைப்பையோ மதிப்பையோ படம் மட்டும் உறுதிப்படுத்தாது.</p>
 </details>
 <p>References: <a href="https://www.analog.com/media/en/training-seminars/tutorials/MT-101.pdf#page=6">Analog Devices MT-101, Figure 6: supply and return paths (PDF)</a> · <a href="https://www.analog.com/media/en/technical-documentation/application-notes/an66f.pdf#page=69">Linear Technology AN66: inductive voltage and capacitor droop (PDF)</a> · <a href="/components/capacitor/">Capacitor profile</a>.</p>
+</section>
+<section id="ferrite-bead-impedance" aria-labelledby="ferrite-bead-title">
+<h2 id="ferrite-bead-title">Ferrite bead: DC drop or noise impedance? <span class="pcb-quiz-ta" lang="ta">ஃபெரைட் பீட்: DC மின்னழுத்த வீழ்ச்சியா, இரைச்சல் மின்மறுப்பா?</span></h2>
+<p>A board parts list identifies a Murata BLM18SP601SN1D in series with a low-voltage supply. The specification lists 600 Ω nominal impedance at 100 MHz and 0.140 Ω maximum initial DC resistance. Which number estimates the steady voltage drop at a hypothetical 100 mA load?</p>
+<p lang="ta">குறைந்த மின்னழுத்த மின் வழங்கல் பாதையில் Murata BLM18SP601SN1D என்ற பீட் தொடராக உள்ளது. 100 MHz-ல் அதன் பெயரளவு மின்மறுப்பு 600 Ω; ஆரம்ப DC மின்தடை அதிகபட்சம் 0.140 Ω. மின்னோட்டம் 100 mA என்றால், நிலையான மின்னழுத்த வீழ்ச்சியைக் கணக்கிட எந்த மதிப்பைப் பயன்படுத்த வேண்டும்?</p>
+<details><summary>Reveal ferrite bead answer / <span lang="ta">விடையைப் பார்க்க</span></summary>
+<p>Use the initial DC resistance limit: 0.100 A × 0.140 Ω = 0.014 V (14 mV). This is a calculation, not a board measurement or a guarantee over temperature and aging.</p>
+<p lang="ta">ஆரம்ப DC மின்தடையின் உச்ச மதிப்பைப் பயன்படுத்துங்கள்: 0.100 A × 0.140 Ω = 14 mV. இது ஒரு கணக்கு; பலகையில் அளந்த மதிப்பு அல்ல.</p>
+<p>The 600 Ω figure describes AC behavior at one test frequency, not the amount of noise removed. To evaluate the filter, check the impedance curve under the actual DC bias and account for the source, load, and nearby capacitors. The bead and capacitors can produce resonance peaking.</p>
+<p lang="ta">600 Ω என்பது ஒரு சோதனை அதிர்வெண்ணுக்கான மின்மறுப்பு மட்டுமே; அது இரைச்சல் எவ்வளவு குறையும் என்பதைக் காட்டாது. உண்மையான DC மின்னோட்டத்தில் மின்மறுப்பு எப்படி மாறுகிறது என்பதையும், மூலத்தையும், சுமையையும், மின்தேக்கிகளையும் சரிபார்க்க வேண்டும்.</p>
+</details>
+<p>References: <a href="https://pim.murata.com/asset/pim4/ferriteBeadInductortypefilter/ENFA0003_PDF_FERRITEBEADINDUCTORTYPEFILTER?lastModifiedDatetime=20250707190934#page=2">Murata part specification</a> · <a href="https://www.analog.com/en/resources/app-notes/an-1368.html">Analog Devices AN-1368</a> · <a href="/components/ferrite-bead/">Chip ferrite bead profile</a>.</p>
 </section>
 </main>
 <footer class="shell footer"><a href="/electro/">Back to ELECTRO Lab</a> · <a href="/components/">Component Library</a></footer>

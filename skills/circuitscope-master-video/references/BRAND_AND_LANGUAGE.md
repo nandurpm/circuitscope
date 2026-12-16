@@ -3,7 +3,7 @@
 ## Brand
 - Official logo: `sources/circuitscope-outro/logo.png`. Never redesign, recolour, crop, stretch, distort or recreate it. Use a newer logo only if the user supplies it.
 - Identity: premium, restrained, realistic engineering visuals. **Light mode by default** (see `DESIGN_SYSTEM.md`); other atmospheres only when the prompt/subject needs them, with branding, typography and subtitle style unchanged.
-- Logo appears once, as the approved outro (same animation, position, duration, signature sound). White outro background by default; alternates only on request, logo fully visible.
+- Logo appears once in the approved video outro `sources/circuitscope-outro/CircuitScope_Outro_3s.mp4`, with tagline **ENGINEERING • TECHNOLOGY • SCIENCE**. Use the final 1.6 s excerpt with 0.4 s dissolve for Reels. The static logo is a separate asset; never use it to regenerate the obsolete outro.
 
 ## Language and narration
 - Narration: Tamil, **externally generated and supplied** as MP3/WAV. The skill never synthesises, clones, selects, regenerates or retimes it, and never reads emotion tags as speech. Original voice, pronunciation, accent, emotion, speed and pitch are preserved. It is the master timeline.

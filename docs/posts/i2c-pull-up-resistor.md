@@ -35,6 +35,15 @@ A cleaner-looking rising edge is not proof that the bus meets the LOW-level requ
 
 **தமிழில்:** ஒரே line-ல் பல pull-up resistors இருந்தால், அவை parallel-ஆகச் சேரும். மொத்த மின்தடை குறையும்போது voltage வேகமாக உயரும்; ஆனால் LOW நிலையில் சாதனம் அதிக current-ஐ இழுக்க வேண்டியிருக்கும்.
 
+## Does the nominal pass still hold with tolerances?
+
+Not necessarily. Keep the two 2.2 kΩ pull-ups from the table, now assume **±5%** resistors, a pull-up rail as high as **3.6 V**, and up to **300 pF** per assembled line. Assume the same device guarantee of 3 mA at 0.4 V over the conditions of interest. Two resistors in parallel give **1.045–1.155 kΩ** at the two tolerance extremes.
+
+- **Check LOW with the highest rail and smallest resistance:** (3.6 V − 0.4 V) / 1.045 kΩ ≈ **3.06 mA**. That exceeds the assumed 3 mA guarantee, even though the nominal row passed. It does not prove that a particular device will fail; it means the stated guarantee does not cover this case.
+- **Check rise time with the largest resistance and capacitance:** 0.8473 × 1.155 kΩ × 300 pF ≈ **294 ns**. This is under 300 ns, but leaves only about **6 ns** of calculated margin.
+
+**தமிழில்:** பெயரளவு கணக்கு சரியாக இருந்தாலும், மின்வழங்கல் மின்னழுத்தம் உயர்ந்து மின்தடை குறைந்தால் LOW நிலையில் அதிக மின்னோட்டம் தேவைப்படும். Rise time-ஐ அதிகபட்ச மின்தடை மற்றும் capacitance வைத்து தனியாகச் சரிபார்க்க வேண்டும்.
+
 **Quick check:** If capacitance halves while the resistor stays the same, the calculated rise time halves too.
 
 **Reference:** [Texas Instruments, I2C Bus Pullup Resistor Calculation, §2 and Table 2-1](https://www.ti.com/lit/an/slva689a/slva689a.pdf#page=3).

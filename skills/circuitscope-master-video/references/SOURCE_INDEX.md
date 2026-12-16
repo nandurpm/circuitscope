@@ -14,7 +14,7 @@ Every entry below comes from the user's 11 uploaded archives. `sources/` is rela
 | Reel Craft | `sources/reel-craft/SPECIALIST.md` | `kit/` Remotion starter, `references/`, `tools/` |
 | Cinematic 3D Video | `sources/cinematic-3d/SPECIALIST.md` | `references/`, Three.js/Blender templates/scripts |
 | Remotion Skills | `sources/remotion-skills/skills/remotion-best-practices/SPECIALIST.md` + individual `skills/remotion-*/SPECIALIST.md` | Remotion instructions, editable animations, captions, rendering, maps |
-| CircuitScope Outro | `sources/circuitscope-outro/SPECIALIST.md` | `logo.png`, `outro.py` |
+| CircuitScope Outro | `sources/circuitscope-outro/SPECIALIST.md` | `CircuitScope_Outro_3s.mp4`, `logo.png` (static asset), `outro.py` |
 | CircuitScope Video Studio | `sources/circuitscope-video-studio/SPECIALIST.md` | `scripts/create.py`, `scripts/review.py`, `scripts/blender_motor.py`, project JSON examples |
 | Story Reel Animator | `sources/story-reel-animator/SPECIALIST.md` | `engine/` SVG animated story engine, `tools/render.py`, examples |
 

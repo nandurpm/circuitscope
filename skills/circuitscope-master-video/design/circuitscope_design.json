@@ -704,11 +704,15 @@
   },
   "outro": {
     "script": "sources/circuitscope-outro/outro.py",
+    "asset": "sources/circuitscope-outro/CircuitScope_Outro_3s.mp4",
+    "asset_sha256": "c7c807a046786f2f74342fa672e314edea77587e175c61ac34100f7acc963ba3",
+    "tagline": "ENGINEERING • TECHNOLOGY • SCIENCE",
+    "standalone_clip_s": 3.0,
     "logo_clip_s": 1.6,
     "overlap_s": 0.4,
     "net_added_s": 1.2,
     "background": "#FFFFFF",
-    "alternate_backgrounds": "Allowed only on request or to match the atmosphere (lead-in tint), provided the official logo stays fully visible and the animation/sting are unchanged. The shipped logo.png is an RGB raster with a white field, so the default and safest outro is white.",
+    "alternate_backgrounds": "The approved clip retains its fixed original white background; do not regenerate or recolor it.",
     "signature_sound": "keep"
   },
   "export": {

@@ -1,0 +1,13 @@
+# Design and motion
+Default Tamil design: white #FFFFFF, secondary #F8FAFC, technical surface #E2E8F0, ink #0F172A, technical blue #2563EB, brand green #059669. Preserve natural engineering component colours and original logo. Curiofy original: #FFFFFF/#DCCBFF/#6D28D9/#A78BFA/#14111F.
+Adaptive presets: industrial titanium (light #F1F5F9, steel #334155, amber #F59E0B), electric cyan (dark #07111F, #102638, #06B6D4, #E2E8F0), energy/power (#FFF7ED, #FED7AA, #EA580C, #431407), historical (#F5EFE3, #C7B299, #B77936, #292524). Prefer light for Tamil unless the subject demands realistic darkness or an explicit override. Maintain contrast; avoid decorative glow on scientific diagrams.
+Use 1080x1920 logical layout; x=95..985, y=270..1510 for hero text. Tamil English subtitles follow the existing Master approved bottom band y=1720..1840, with a UI-occlusion warning. Reserve that space and inspect actual frames. Use Inter and Noto Sans Tamil/Malayalam, sourced legally; check fonts before capture. Use up to two subtitle lines.
+See the [mandatory visual-first rule](../SKILL.md#visual-first-media--motion-graphics-rule-mandatory) for the per-beat media and motion requirements. Use restrained depth and camera-matched transitions. Prefer real 3D assets where CSS would misrepresent the geometry. Chroma-key clips offline with alpha and despill to preserve subject edges. Avoid unlicensed assets, fake UI, inaccurate circuit flow and repetitive props. Keep brand elements consistent.
+
+### Viewport composition
+
+- Use `#world` for media, camera transforms, depth layers and flipping cards. Use an untransformed overlay directly inside `#viewport` for readable headings, labels and numbers. Reserve the documented safe areas when checking both camera extremes.
+- During each `window.seek(t)`, apply the camera and object transforms, project the callout anchor into logical viewport coordinates, and update the overlay pin and leader line. Place the label independently within the viewport, resolving overlaps and edge clipping before drawing the leader line.
+- Put the fixed HTML English subtitle bar directly inside `#viewport` as a sibling of `#world`. Keep it within the bottom band. For Tamil Master subtitle burn-in, hide the HTML bar before capture and check the encoded 1080p and 4K files for a single visible cue.
+
+The capture process exposes the selected preset as `window.curiofyTheme` before scene scripts run and as `html[data-curiofy-theme]` before frame capture. Bind scene colours to this value. Existing scenes with fixed colours retain their authored palette. Inspect the rendered preview after a theme change. Check the bottom English subtitles under the actual Reels/Shorts playback controls before approving the cover and final export.

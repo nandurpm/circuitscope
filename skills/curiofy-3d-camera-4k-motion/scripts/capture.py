@@ -15,6 +15,27 @@ def browser_path():
         raise FileNotFoundError("CHROME_BIN does not exist")
     return next((x for x in candidates if x and Path(x).is_file()),None)
 
+def launch_browser(chromium):
+    from playwright.sync_api import Error
+
+    args = ["--disable-dev-shm-usage", "--disable-background-timer-throttling"]
+    if os.environ.get("CURIOFY_GPU") != "1":
+        args.append("--disable-gpu")
+    preferred = browser_path()
+    candidates = (preferred, None) if preferred and not os.environ.get("CHROME_BIN") else (preferred,)
+    failures = []
+    for executable in candidates:
+        try:
+            return chromium.launch(executable_path=executable, headless=True, args=args)
+        except Error as exc:
+            failures.append(f"{executable or 'Playwright Chromium'}: {exc}")
+    raise RuntimeError(
+        "Chromium could not launch. Set CHROME_BIN to a working executable, "
+        "or install Playwright Chromium with python -m playwright install chromium.\n"
+        + "\n".join(failures)
+    )
+
+
 def workers_for(requested):
     if requested in (1,2): return requested
     if requested != 0: raise ValueError("workers must be 0, 1 or 2")
@@ -46,10 +67,7 @@ def capture_chunk(html, cache, indices, scale, fps, preview, font_family, theme)
             return True
         except (OSError,ValueError): return False
     with sync_playwright() as pw:
-        args=["--disable-dev-shm-usage","--disable-background-timer-throttling"]
-        if os.environ.get("CURIOFY_GPU")!="1": args.append("--disable-gpu")
-        exe=browser_path()
-        browser=pw.chromium.launch(executable_path=exe,headless=True,args=args)
+        browser=launch_browser(pw.chromium)
         page=browser.new_page(viewport={"width":1080,"height":1920},device_scale_factor=scale)
         failures=[]
         page.on("pageerror",lambda err: failures.append(str(err)))

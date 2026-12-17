@@ -46,12 +46,15 @@ class ExportTests(unittest.TestCase):
     def test_cache(self):
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / "input"
+            asset = Path(tmp) / "image"
+            asset.write_text("red")
             def key(version):
-                return capture.fingerprint(f, [], 1, 30, 1, False, None, version, None)
+                return capture.fingerprint(f, [asset], 1, 30, 1, False, None, version, None)
             f.write_text("red")
             a = key("1")
             self.assertNotEqual(a, key("2"))
-            f.write_text("blue")
+            asset.write_text("blue")
             self.assertNotEqual(a, key("1"))
+            asset.write_text("red")
             with patch.object(capture, "__file__", str(f)):
                 self.assertNotEqual(key("1"), a)

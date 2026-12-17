@@ -28,6 +28,12 @@ These are calculated, not measured. The amplitude ratio is `(2πfRC) / √(1 + (
 
 At the −3 dB corner, **70.7% of the voltage amplitude remains**, not 50%. If you need an amplitude reading close to the original, a useful benchmark for this ideal first-order filter is **10× the corner frequency**: about 159 Hz here, where a 200 mV peak input gives 199 mV peak (0.5% low). That benchmark applies to a sine wave; it does not guarantee that a pulse or other mixed-frequency waveform keeps its shape. See [Analog Devices’ first-order RC filter explanation](https://www.analog.com/en/resources/technical-articles/analog-filter-design-demystified.html).
 
+### Why a flat pulse can look tilted
+
+In the same ideal circuit, start at steady state and apply a single **200 mV step** that stays high for **10 ms**. The output initially jumps 200 mV above Vref, then the excess decays as `200 mV × exp(−t / 10 ms)`. Just before the input falls, the output is only **73.6 mV above Vref**, even though the input stayed flat. The falling edge drops the output another 200 mV, to **126.4 mV below Vref**, before it returns to Vref. That tilt and undershoot are created by the coupling circuit, not by the input pulse. [Tektronix shows the same type of distortion in an AC-coupled square-wave measurement (Figure 3–2)](https://download.tek.com/manual/070876605.pdf#page=75).
+
+**தமிழில்:** உள்ளீட்டு pulse சமமாக இருந்தாலும், AC coupling காரணமாக அதன் மேற்பகுதி சாய்ந்தது போலவும், முடிவில் எதிர்த் திசையில் ஒரு தாழ்வு வந்தது போலவும் தெரியும்.
+
 ### A lower corner doesn't guarantee a larger signal
 
 If the source has a series resistance `Rs`, and the output has an effective resistance `RL` to a steady reference, the capacitor sees `Rs + RL`. Here `RL` includes the bias resistor in parallel with any resistive input load. The corner becomes `1 / [2πC(Rs + RL)]`, but the high-frequency gain is only `RL / (Rs + RL)`. The −3 dB point is measured relative to **that gain**, not to the original input amplitude.

@@ -51,7 +51,11 @@ function add({type,url,title,keywords,passages}) {
   assert.ok(isCircuitScopeUrl(url),`Unexpected route ${url}`);
   assert.ok(!used.has(url),`Duplicate route ${url}`);
   assert.ok(title&&title.length<=180,`Missing or oversized title at ${url}`);
-  const content=passages.slice(0,8).map(p=>({en:shorten(p.en),ta:shorten(p.ta)})).filter(p=>p.en||p.ta);
+  // Omit empty locale fields to keep the static download within budget.
+  const content=passages.slice(0,8).map(p=>{
+    const en=shorten(p.en), ta=shorten(p.ta);
+    return {...(en?{en}:{}),...(ta?{ta}:{})};
+  }).filter(p=>p.en||p.ta);
   assert.ok(content.length,`No excerpts for ${url}`);
   used.add(url);
   entries.push({type,url,title,keywords:shorten(keywords,1200),passages:content});

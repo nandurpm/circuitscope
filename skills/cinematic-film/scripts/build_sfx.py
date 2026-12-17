@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""Synthesise the sound-effects track from the film's cue list. No samples: every sound is built from
-noise and partials with numpy, so there is nothing to license.
-
+"""Build the film effects track with native, catalog and optional private cues.
   python3 render.py --project my-film --cues      # writes sfx_cues.json (items cue themselves)
   python3 build_sfx.py --project my-film          # writes audio/sfx.wav (full level; mix_soundtrack.py sets levels)
 
@@ -23,6 +21,9 @@ from __future__ import annotations
 
 import argparse
 import inspect
+import hashlib
+import os
+import zipfile
 import json
 import pathlib
 import subprocess
@@ -291,22 +292,102 @@ def room_tone(total, spans):
     return band_noise(n, 70, 420, np.ones(n), seed=77) * .3 * gate
 
 
+def variation(base, speed, repeats):
+    """Render a deterministic pitch/tempo treatment and optional timed taps."""
+    def synth(seed):
+        src = SOUNDS[base](seed=seed)
+        dry = np.interp(np.arange(0, len(src), speed), np.arange(len(src)), src)
+        gap = n_of(.085 if repeats == 1 else .145)
+        out = np.zeros(len(dry) + repeats * gap)
+        for i in range(repeats + 1):
+            out[i*gap:i*gap+len(dry)] += dry * (.48 ** i)
+        return out / max(1., np.abs(out).max())
+    return synth
+
+
+def library(pack=None):
+    """Select one catalog, keeping the original synthesized cue IDs."""
+    sounds = SOUNDS.copy()
+    bank = pathlib.Path(__file__).resolve().parents[2] / "curiofy-3d-camera-4k-motion" / "sfx"
+    if pack:
+        with zipfile.ZipFile(pack) as z:
+            catalogs = [n for n in z.namelist() if n.endswith("/sfx/catalog.json")]
+            if len(catalogs) != 1:
+                raise ValueError("Expected one Curiofy catalog")
+            prefix = catalogs[0][:-len("catalog.json")]
+            entries = json.loads(z.read(catalogs[0]))
+        if len(entries) != 216:
+            raise ValueError("Expected the private 216-file pack")
+    elif (bank / "catalog.json").is_file():
+        entries = json.loads((bank / "catalog.json").read_text(encoding="utf-8"))
+    else:
+        return sounds
+
+    def loader(name, digest):
+        def sample(seed=0, dur=1.5):
+            if not np.isfinite(dur) or dur <= 0:
+                raise ValueError("Invalid duration")
+            if pack:
+                with zipfile.ZipFile(pack) as z:
+                    data = z.read(prefix + name)
+            else:
+                path = (bank / name).resolve()
+                if path.parent != bank.resolve():
+                    raise ValueError("Invalid asset path")
+                data = path.read_bytes()
+            if hashlib.sha256(data).hexdigest() != digest:
+                raise ValueError("SFX checksum mismatch: " + name)
+            raw = subprocess.check_output(["ffmpeg", "-v", "error", "-xerror", "-i", "pipe:0",
+                "-ar", str(SR), "-ac", "1", "-f", "f32le", "-"], input=data)
+            if not raw:
+                raise ValueError("Empty effect: " + name)
+            samples = np.frombuffer(raw, dtype="<f4")
+            active = np.flatnonzero(np.abs(samples) > .001)
+            if not active.size:
+                raise ValueError("Silent effect: " + name)
+            start = max(0, int(active[0]) - n_of(.015))
+            return samples[start:start+max(1, n_of(dur))].astype(float)
+        return sample
+
+    for item in entries:
+        name = item["file"]
+        key = "bank_" + item.get("cue", pathlib.Path(name).stem.lower())
+        if (key in sounds or pathlib.Path(name).name != name or
+                str(item.get("license") or "").strip().lower() in ("", "unknown", "unverified", "public")):
+            raise ValueError("Duplicate or unapproved effect: " + name)
+        sounds[key] = loader(name, item["sha256"])
+    if len(entries) == 60:
+        for base in "whoosh pop slide marker pencil snip click stamp impact boom shimmer drop riser".split():
+            for pitch, speed in (("deep", .65), ("low", .84), ("bright", 1.19), ("high", 1.48)):
+                for taps, style in enumerate(("dry", "double", "echo")):
+                    sounds[f"var_{base}_{pitch}_{style}"] = variation(base, speed, taps)
+    return sounds
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--project", required=True)
+    ap.add_argument("--project")
+    ap.add_argument("--sfx-pack", default=os.getenv("CINEMATIC_SFX_PACK"))
+    ap.add_argument("--list-sfx", action="store_true")
     a = ap.parse_args()
+    sounds = library(a.sfx_pack)
+    if a.list_sfx:
+        print("\n".join(sorted(sounds)))
+        return
+    if not a.project:
+        ap.error("--project is required for rendering")
     proj = pathlib.Path(a.project)
     cp = proj / "sfx_cues.json"
     if not cp.exists():
         sys.exit(f"{cp} not found: run render.py --project {proj} --cues first")
     cues = json.loads(cp.read_text())
     total = cues["duration"]
-    unknown = sorted({c["type"] for c in cues["cues"]} - SOUNDS.keys())
+    unknown = sorted({c["type"] for c in cues["cues"]} - sounds.keys())
     if unknown:
-        sys.exit(f"unknown cue kinds: {unknown} (have {sorted(SOUNDS)})")
+        sys.exit(f"unknown cue kinds: {unknown} (have {sorted(sounds)})")
     bed = Bed(total)
     for i, c in enumerate(cues["cues"]):
-        fn = SOUNDS[c["type"]]
+        fn = sounds[c["type"]]
         kw = {"dur": c["dur"]} if "dur" in c and "dur" in inspect.signature(fn).parameters else {}
         bed.add(fn(seed=100 + i, **kw), max(c["t"], 0), gain=c.get("gain", 1.0), pan=((i * 37) % 11 - 5) / 20)
     if cues.get("room_tone"):

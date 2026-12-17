@@ -1,6 +1,6 @@
 # Sound
 
-Three layers: the narration, synthesised effects, and an optional score. Effects should be felt, not noticed; the voice always wins.
+Three layers: the narration, synthesised or licensed catalog effects, and an optional score. Effects should be felt, not noticed; the voice always wins.
 
 ## Effects
 
@@ -55,3 +55,17 @@ python3 scripts/mix_soundtrack.py --project my-film --music audio/score.mp3 \
 - Two-pass loudness: -15 LUFS integrated, -1.5 dBTP. That suits X, YouTube and Instagram; YouTube turns louder files down anyway.
 - Check the result by listening on phone speakers and on headphones. If you can follow the score's melody, it is too loud.
 - `--stems` writes the ducked music alone, to measure it. Under -30 LUFS in a -15 mix reads as "felt, not followed".
+
+## Two 233-cue profiles
+
+- Public checkout includes 17 native generators, 60 shared Curiofy files and 156 generated variations. These are 13 effect families × four pitch/speed settings × three tap patterns. Example: `film.cue("var_whoosh_low_double", 1.2, gain=.08)`.
+- Private profile uses the same 17 native generators plus all 216 Curiofy files, replacing the generated variations. Set CINEMATIC_SFX_PACK to the full path of Curiofy-V4.3.1-Private-216-SFX.zip outside your repository, or pass --sfx-pack to both commands. The ZIP is read directly. Never commit private audio. Example: `film.cue("bank_pack_boom_01", 3.2, gain=.08, dur=.65)`.
+- Without the sibling catalog or a private pack, only the native 17 are available. Select a profile before authoring. Missing IDs fail explicitly. File cues default to 1.5 seconds. Use dur to limit them to the visible action.
+
+```sh
+python scripts/build_sfx.py --list-sfx
+python scripts/build_sfx.py --project my-film
+python scripts/test_sound_bank.py
+```
+
+Pass the private ZIP as a positional argument to test_sound_bank.py to verify both profiles. Use only audio authorized for the intended project. The code license does not grant rights to third-party recordings.

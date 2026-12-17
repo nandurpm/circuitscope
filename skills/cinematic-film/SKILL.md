@@ -40,7 +40,7 @@ For every newly produced or re-rendered personal Malayalam Instagram Reel, autom
 | `scripts/prep_assets.py` | Grades every image into one look (black and white, sepia or natural colour); generates the board textures |
 | `scripts/engine.py` | The film engine: camera, spotlight, items, maps, looks, film finish |
 | `scripts/render.py` | Stills, contact strips, the cue list, and the parallel MP4 render |
-| `scripts/build_sfx.py` | Synthesises every sound effect from the cue list (no samples, nothing to license) |
+| `scripts/build_sfx.py` | Renders native and shared effects. See references/sound.md for the two 233-cue profiles. |
 | `scripts/mix_soundtrack.py` | Voice, effects and optional music, ducked and loudness-normalised |
 | `scripts/burn_captions.py` | Burns one of four caption styles into the finished film and writes an SRT |
 
@@ -114,3 +114,6 @@ python3 scripts/render.py --project wright --size 1280x720 --out out/draft.mp4 -
 ## Related skills
 
 From [Open 3D Skills](https://github.com/Moh4696/open-3d-skills): `motion-assets` plans and prices AI stills when a film needs illustration, and `frame-capture` records web pages instead of code-drawn films.
+
+### Shared sound effects
+Run `python scripts/build_sfx.py --list-sfx` with the intended profile before writing cues. Prefer the authorized private pack when available. Each profile has 233 cues in a complete checkout. Private recordings stay outside Git. Select only relevant effects, audition the timing and preserve narration and the signature outro. Never describe illustrative audio as historical evidence.

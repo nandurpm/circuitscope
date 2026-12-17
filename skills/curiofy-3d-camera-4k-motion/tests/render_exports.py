@@ -67,6 +67,10 @@ class RenderTests(unittest.TestCase):
 
     def export(self, account, lang):
         root = self.root
+        if lang == "ml":
+            path = subprocess.check_output(["fc-match", "-f", "%{file}", "Noto Sans Malayalam"], text=True)
+            self.font.write_bytes(Path(path).read_bytes())
+            self.html.write_text(self.html.read_text().replace("Noto Sans Tamil","Noto Sans Malayalam").replace("தமிழ்","മലയാളം"))
         subprocess.run(["ffmpeg","-loglevel","error","-f","lavfi","-i",
                         "sine=frequency=440:duration=2.2:sample_rate=48000", root/"voice.wav"], check=True)
         text = "A motor turns."
@@ -77,22 +81,29 @@ class RenderTests(unittest.TestCase):
                    html="index.html", visual_end=4, cover_hero="hero.png",
                    assets=[dict(path="font.ttf", source="Noto", license="OFL"),
                            dict(path="hero.png", source="test", license="owned")])
+        if account is None:
+            cfg.pop("account")
+            cfg.pop("cms_evidence")
+            cfg["profile"] = "generic"
         if lang == "ta":
             cfg.update(english_cues="cues.json", english_translation="translation.txt",
                        headline_ta="மின்சாரம்", title_en="Electricity")
         manifest = root/"project.json"
         manifest.write_text(json.dumps(cfg))
         try:
-            with patch.object(prod, "MIN_DURATION", 4):
+            with patch.object(prod, "EXPECTED_WORKBOOK_HASH", prod.hashlib.sha256(b"test-sheet").hexdigest()), patch.object(prod, "MIN_DURATION", 4):
                 report = prod.render(manifest)
         except subprocess.CalledProcessError as exc:
             print(exc.stderr)
             raise
         out = root/"output"
-        self.assertFalse(list((out/".work/.frames").rglob("*.png")))
+        self.assertFalse((out/".work").exists())
         self.assertEqual(report["checks"]["social-1080"]["decode"], "pass")
         if lang == "ml":
             self.assertTrue(json.loads((out/"social-1080.outro.json").read_text()))
+
+    def test_generic(self):
+        self.export(None, "en")
 
     def test_tamil(self):
         self.export("circuitscope", "ta")

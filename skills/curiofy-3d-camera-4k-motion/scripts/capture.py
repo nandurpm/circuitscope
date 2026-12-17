@@ -109,7 +109,7 @@ def capture_chunk(html, cache, indices, scale, fps, preview, font_family, theme,
               u.search = u.hash = '';
               return u.href;
             });
-            const faces = await document.fonts.load('16px '+JSON.stringify(family), 'தமிழ்');
+            const faces = await document.fonts.load('16px '+JSON.stringify(family), family === 'Noto Sans Malayalam' ? 'മലയാളം' : 'தமிழ்');
             if (!sources.length || !faces.some(f => clean(f.family) === clean(family) && f.status === 'loaded'))
               throw Error('Missing loaded @font-face for '+family);
             fontURL = sources;
@@ -144,6 +144,12 @@ def capture_chunk(html, cache, indices, scale, fps, preview, font_family, theme,
             temp.replace(target)
         browser.close()
 
+def disk_budget(sizes, frames, preview=False):
+    # Allow peaks above the mean plus concurrent frame and lossless video data.
+    typical = max(sum(sizes) / len(sizes), max(sizes) * .75)
+    return int(typical * frames * (1.6 if preview else 3.5)) + (128 if preview else 512)*1024**2
+
+
 def render_frames(html,audio,out,duration,scale=2,fps=30,workers=0,assets=(),preview=False,font_family=None,theme=None,intermediate=False):
     if not math.isfinite(duration) or duration<=0 or scale not in (.5,1,2) or fps!=30: raise ValueError("invalid capture spec")
     out=Path(out).resolve()
@@ -158,21 +164,28 @@ def render_frames(html,audio,out,duration,scale=2,fps=30,workers=0,assets=(),pre
     key=fingerprint(html,assets,scale,fps,frames,preview,theme,version,font_family)
     cache=out.parent/".frames"/key
     cache.mkdir(parents=True,exist_ok=True)
-    # Reserve for RGB frames and a simultaneous intermediate. Credit resumed frames.
-    existing = sum(f.stat().st_size for f in cache.glob("*.jpg" if preview else "*.png"))
-    required = frames * int(1080*1920*scale*scale) * (3 if preview else 5)
-    if shutil.disk_usage(cache).free < max(0, required-existing) + 128*1024**2:
-        raise OSError("Insufficient free space for frame cache and encode")
+    suffix = "jpg" if preview else "png"
+    def check_space(required):
+        if shutil.disk_usage(cache).free < required:
+            raise OSError(f"Insufficient free space for frames and intermediates ({required} bytes needed)")
+    check_space(128*1024**2)
+    samples = sorted({round(i*(frames-1)/4) for i in range(5)})
+    capture_chunk(html, cache, samples, scale, fps, preview, font_family, theme, assets)
+    sizes = [(cache/f"{i:08d}.{suffix}").stat().st_size for i in samples]
+    existing = sum(f.stat().st_size for f in cache.glob("*."+suffix))
+    budget = disk_budget(sizes, frames, preview)
+    check_space(max(budget-existing, budget//3))
     count=workers_for(workers)
     # At most two browsers; separate processes/ports handled by Playwright.
     chunks=[range(i*frames//count,(i+1)*frames//count) for i in range(count)]
+    from playwright.sync_api import TimeoutError as BrowserTimeout
     for attempt in range(2):
         try:
             with concurrent.futures.ThreadPoolExecutor(max_workers=count) as pool:
                 futures=[pool.submit(capture_chunk,html,cache,chunk,scale,fps,preview,font_family,theme,assets) for chunk in chunks if len(chunk)]
                 for f in futures: f.result()
             break
-        except Exception:
+        except (BrowserTimeout, TimeoutError):
             if attempt: raise
     suffix="jpg" if preview else "png"
     temp=out.with_name(out.stem+".part.mp4")

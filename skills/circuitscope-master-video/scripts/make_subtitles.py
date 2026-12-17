@@ -245,6 +245,7 @@ def verify_rendered_bounds(ass, font, design):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--lossless-intermediate", action="store_true", help="Use lossless H.264 before a subsequent final encode")
     ap.add_argument("inp"); ap.add_argument("out"); ap.add_argument("--cues", required=True)
     ap.add_argument("--theme", default=None); ap.add_argument("--auto-split", action="store_true"); ap.add_argument("--check-only", action="store_true")
     ap.add_argument("--script", help="English script/translation text file: cleaned words must match the cues in timeline order")
@@ -282,7 +283,7 @@ def main():
         fontsdir = str(Path(font["path"]).parent)
         esc = lambda s: s.replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
         vf = f"ass='{esc(str(ass_path))}':fontsdir='{esc(fontsdir)}'"
-        cmd = ["ffmpeg", "-y", "-v", "error", "-i", a.inp, "-vf", vf, "-c:v", "libx264", "-crf", str(ex["x264"]["crf"]), "-preset", ex["x264"]["preset"],
+        cmd = ["ffmpeg", "-y", "-v", "error", "-i", a.inp, "-vf", vf, "-c:v", "libx264", "-crf", "0" if a.lossless_intermediate else str(ex["x264"]["crf"]), "-preset", ex["x264"]["preset"],
                "-pix_fmt", ex["pix_fmt"], "-r", str(ex["fps"]), "-c:a", "copy", "-movflags", "+faststart", a.out]
         subprocess.run(cmd, check=True)
     print(f"burned {len(cues)} subtitle cues -> {a.out}  (temporary ASS removed; no SRT delivered)")

@@ -3,7 +3,6 @@
 import json, math, os, subprocess
 from pathlib import Path
 
-SKILL_SFX_DIR = Path(__file__).resolve().parent.parent / "sfx"
 
 def run(args):
     return subprocess.run([str(a) for a in args], check=True, capture_output=True, text=True)
@@ -36,7 +35,7 @@ def mix_master_audio(vo_path, out_m4a, duration, cues=(), bgm_path=None, vo_spee
             raise ValueError("invalid SFX cue")
         source = Path(name)
         if not source.is_absolute():
-            source = SKILL_SFX_DIR / source
+            raise ValueError("SFX must use resolved project paths")
         if not source.is_file():
             raise FileNotFoundError(source)
         idx = len(inputs)//2

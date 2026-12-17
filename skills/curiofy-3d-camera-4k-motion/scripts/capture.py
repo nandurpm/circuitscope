@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Deterministic Chromium capture with resumable frame cache and checked FFmpeg."""
+from urllib.parse import urlsplit, urlunsplit
 import argparse, concurrent.futures, hashlib, json, math, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
@@ -46,16 +47,16 @@ def workers_for(requested):
         except (AttributeError,ValueError,OSError): limit=0
     return 2 if (os.cpu_count() or 1)>=4 and limit>=6*1024**3 else 1
 
-def fingerprint(html, assets, scale, fps, frames, preview, theme):
-    h=hashlib.sha256(json.dumps([scale,fps,frames,preview,theme],sort_keys=True).encode())
-    for p in [html,*assets]:
+def fingerprint(html, assets, scale, fps, frames, preview, theme, browser_version, font_family):
+    h=hashlib.sha256(json.dumps([scale,fps,frames,preview,theme,browser_version,font_family,os.getenv("CURIOFY_GPU")],sort_keys=True).encode())
+    for p in [Path(__file__),html,*sorted(assets)]:
         p=Path(p).resolve()
         h.update(str(p).encode())
         with p.open("rb") as f:
             for chunk in iter(lambda:f.read(1024*1024),b""): h.update(chunk)
     return h.hexdigest()
 
-def capture_chunk(html, cache, indices, scale, fps, preview, font_family, theme):
+def capture_chunk(html, cache, indices, scale, fps, preview, font_family, theme, assets):
     from playwright.sync_api import sync_playwright
     from PIL import Image
     suffix="jpg" if preview else "png"
@@ -72,19 +73,54 @@ def capture_chunk(html, cache, indices, scale, fps, preview, font_family, theme)
         failures=[]
         page.on("pageerror",lambda err: failures.append(str(err)))
         page.on("requestfailed",lambda req: failures.append(req.url+" "+str(req.failure)))
-        page.route("http://**/*",lambda route:route.abort())
-        page.route("https://**/*",lambda route:route.abort())
+        allowed = {Path(p).resolve().as_uri() for p in (html, *assets)}
+        fonts = set()
+
+        def restrict(route):
+            req = route.request
+            parsed = urlsplit(req.url)
+            uri = urlunsplit(parsed._replace(query="", fragment=""))
+            if uri not in allowed:
+                failures.append("undeclared asset: " + req.url)
+                return route.abort()
+            if req.resource_type == "font" and uri != Path(html).resolve().as_uri():
+                fonts.add(uri)
+            route.continue_()
+
+        page.context.route("**/*", restrict)
         if theme:
             page.add_init_script(f"window.curiofyTheme = {json.dumps(theme)};")
         page.goto(Path(html).resolve().as_uri(),wait_until="load",timeout=30000)
+        if failures: raise RuntimeError("; ".join(failures))
         if theme:
             page.evaluate("(theme) => { document.documentElement.dataset.curiofyTheme = theme }", theme)
-        page.evaluate("""async family=>{await document.fonts.ready;
+        font_url = page.evaluate(r"""async family=>{await document.fonts.ready;
           if(typeof window.seek!=='function') throw Error('window.seek(t) is required');
-          if(family && !document.fonts.check('16px "'+family+'"')) throw Error('Required font is not loaded: '+family);
+          let fontURL = null;
+          if (family) {
+            const clean = value => value.trim().replace(/^['"]|['"]$/g,'').toLowerCase();
+            const rules = [...document.styleSheets].flatMap(sheet => [...sheet.cssRules])
+              .filter(r => r instanceof CSSFontFaceRule && clean(r.style.fontFamily) === clean(family));
+            const sources = rules.map(r => {
+              const src = r.style.getPropertyValue('src');
+              const match = /^url\(["']?([^"')]+)["']?\)(?:\s+format\([^)]+\))?$/.exec(src);
+              if (!match) throw Error('Require a single local URL per font face');
+              const u = new URL(match[1], r.parentStyleSheet.href || document.baseURI);
+              u.search = u.hash = '';
+              return u.href;
+            });
+            const faces = await document.fonts.load('16px '+JSON.stringify(family), 'தமிழ்');
+            if (!sources.length || !faces.some(f => clean(f.family) === clean(family) && f.status === 'loaded'))
+              throw Error('Missing loaded @font-face for '+family);
+            fontURL = sources;
+          }
           await Promise.all([...document.images].map(x=>x.decode()));
           for(const v of document.querySelectorAll('video')) {v.pause(); if(v.readyState<1) await new Promise((ok,bad)=>{const timer=setTimeout(()=>bad(Error('video metadata timeout')),10000);v.addEventListener('loadedmetadata',()=>{clearTimeout(timer);ok()},{once:true});v.addEventListener('error',()=>{clearTimeout(timer);bad(Error('video load failed'))},{once:true});});}
+          return fontURL;
         }""",font_family)
+        if failures: raise RuntimeError("; ".join(failures))
+        if font_family and not fonts.intersection(font_url):
+            raise RuntimeError("Required font must load from a declared local file")
         for i in indices:
             target=Path(cache)/f"{i:08d}.{suffix}"
             if valid(target): continue
@@ -104,24 +140,36 @@ def capture_chunk(html, cache, indices, scale, fps, preview, font_family, theme)
             opts={"type":"jpeg","quality":90} if preview else {"type":"png"}
             page.screenshot(path=str(temp),**opts)
             if not valid(temp): raise RuntimeError("invalid screenshot")
+            if failures: raise RuntimeError("; ".join(failures))
             temp.replace(target)
         browser.close()
 
-def render_frames(html,audio,out,duration,scale=2,fps=30,workers=0,assets=(),preview=False,font_family=None,theme=None):
+def render_frames(html,audio,out,duration,scale=2,fps=30,workers=0,assets=(),preview=False,font_family=None,theme=None,intermediate=False):
     if not math.isfinite(duration) or duration<=0 or scale not in (.5,1,2) or fps!=30: raise ValueError("invalid capture spec")
     out=Path(out).resolve()
     out.parent.mkdir(parents=True,exist_ok=True)
     frames=math.ceil(duration*fps-1e-7)
-    key=fingerprint(html,assets,scale,fps,frames,preview,theme)
+    from playwright.sync_api import sync_playwright
+    assets = tuple(assets)
+    with sync_playwright() as pw:
+        browser = launch_browser(pw.chromium)
+        version = browser.version
+        browser.close()
+    key=fingerprint(html,assets,scale,fps,frames,preview,theme,version,font_family)
     cache=out.parent/".frames"/key
     cache.mkdir(parents=True,exist_ok=True)
+    # Reserve for RGB frames and a simultaneous intermediate. Credit resumed frames.
+    existing = sum(f.stat().st_size for f in cache.glob("*.jpg" if preview else "*.png"))
+    required = frames * int(1080*1920*scale*scale) * (3 if preview else 5)
+    if shutil.disk_usage(cache).free < max(0, required-existing) + 128*1024**2:
+        raise OSError("Insufficient free space for frame cache and encode")
     count=workers_for(workers)
     # At most two browsers; separate processes/ports handled by Playwright.
     chunks=[range(i*frames//count,(i+1)*frames//count) for i in range(count)]
     for attempt in range(2):
         try:
             with concurrent.futures.ThreadPoolExecutor(max_workers=count) as pool:
-                futures=[pool.submit(capture_chunk,html,cache,chunk,scale,fps,preview,font_family,theme) for chunk in chunks if len(chunk)]
+                futures=[pool.submit(capture_chunk,html,cache,chunk,scale,fps,preview,font_family,theme,assets) for chunk in chunks if len(chunk)]
                 for f in futures: f.result()
             break
         except Exception:
@@ -131,9 +179,11 @@ def render_frames(html,audio,out,duration,scale=2,fps=30,workers=0,assets=(),pre
     args=["ffmpeg","-hide_banner","-loglevel","error","-y","-framerate",fps,"-i",cache/f"%08d.{suffix}"]
     if audio: args+=["-i",audio,"-map","0:v:0","-map","1:a:0","-af",f"apad,atrim=duration={frames/fps}","-c:a","aac","-b:a","192k","-ar","48000"]
     else: args+=["-an"]
-    args+=["-frames:v",frames,"-t",f"{frames/fps:.9f}","-c:v","libx264","-preset","veryfast" if preview else "medium","-crf",23 if preview else 17,"-threads","4","-pix_fmt","yuv420p","-color_primaries","bt709","-color_trc","bt709","-colorspace","bt709","-movflags","+faststart",temp]
+    args+=["-frames:v",frames,"-t",f"{frames/fps:.9f}","-c:v","libx264","-preset","veryfast" if preview else "medium","-crf",23 if preview else (0 if intermediate else 17),"-threads","4","-pix_fmt","yuv420p","-color_primaries","bt709","-color_trc","bt709","-colorspace","bt709","-movflags","+faststart",temp]
     checked(args)
     temp.replace(out)
+    if not preview:
+        shutil.rmtree(cache)
     return out
 
 if __name__=="__main__":

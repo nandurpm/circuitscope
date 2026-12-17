@@ -1,0 +1,530 @@
+[
+  {
+    "file": "01_GuluGulu_Cascade_2.mp3",
+    "duration": 6.0,
+    "volume": 0.06,
+    "source": "Curiofy original collection",
+    "license": "Owner-confirmed video use and redistribution, see sfx/README.md",
+    "sha256": "17d3e8cc320470e0b65632fe203f93dbf7aefd8976eaa31662b87437e270d79d"
+  },
+  {
+    "file": "02_GuluGulu_Cascade_4.wav",
+    "duration": 6.0,
+    "volume": 0.06,
+    "source": "Curiofy original collection",
+    "license": "Owner-confirmed video use and redistribution, see sfx/README.md",
+    "sha256": "68d1355d2d1a690e561586ec27da8437c4913804c789787abec25a3611d52162"
+  },
+  {
+    "file": "03_GuluGulu_Digital_3.wav",
+    "duration": 1.0,
+    "volume": 0.06,
+    "source": "Curiofy original collection",
+    "license": "Owner-confirmed video use and redistribution, see sfx/README.md",
+    "sha256": "87467718e0b8a09354437164021a22e02459f447739e54f7df92b4d51603d386"
+  },
+  {
+    "file": "04_GuluGulu_Digital_4.wav",
+    "duration": 1.0,
+    "volume": 0.06,
+    "source": "Curiofy original collection",
+    "license": "Owner-confirmed video use and redistribution, see sfx/README.md",
+    "sha256": "6fcec4f5347705d70235a70ee5338899782f86c797eec6227f347162c7f80a31"
+  },
+  {
+    "file": "05_GuluGulu_Cyber_Hit_2.wav",
+    "duration": 2.0,
+    "volume": 0.06,
+    "source": "Curiofy original collection",
+    "license": "Owner-confirmed video use and redistribution, see sfx/README.md",
+    "sha256": "7adc0a6833351242c161464ddd0080b6b990e0c74769d80c6ad74f5528a7ed5f"
+  },
+  {
+    "file": "Bass_Dive.wav",
+    "duration": 1.8,
+    "volume": 0.06,
+    "source": "Curiofy original collection",
+    "license": "Owner-confirmed video use and redistribution, see sfx/README.md",
+    "sha256": "34db807d8ba6380cf19fb776b9045d5d9942f10fcec7435bce0f2d39c8d1bae6"
+  },
+  {
+    "file": "CS_Breaker_Trip.wav",
+    "duration": 0.32,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "aac10a9ad704f30ba802b877a349a6496fe6a6e7d9a879e37e8df0b674366fcf",
+    "preview_seconds": 0.0
+  },
+  {
+    "file": "CS_Button_Press.wav",
+    "duration": 0.17,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "10a609dd8738b81e92c4f522e38d9d1ddff8785c0568bbff61bdebdb0a83ea03",
+    "preview_seconds": 0.72
+  },
+  {
+    "file": "CS_Chapter_Chime.wav",
+    "duration": 1.34,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "faf8367e5557cdceefd6a611c42e053e61a92cc0be611b9e2d8358533983257a",
+    "preview_seconds": 1.29
+  },
+  {
+    "file": "CS_Charge.wav",
+    "duration": 1.09,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "4ca3b1b7bf0d2becccd3c97e8d2035d2791a5c1f3b22128c9abca2f6559fb7fc",
+    "preview_seconds": 3.03
+  },
+  {
+    "file": "CS_Confirm.wav",
+    "duration": 0.82,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "ed5cfeb997e7d38b732bda63458cabbba1a8e5e17f78da684bd443acebcab6d9",
+    "preview_seconds": 4.52
+  },
+  {
+    "file": "CS_Contactor_Clunk.wav",
+    "duration": 0.42,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "1e6eae08a4c2962b49144bf931202d85fea15969633d5b64fc3fbccd757deea2",
+    "preview_seconds": 5.74
+  },
+  {
+    "file": "CS_Continuity.wav",
+    "duration": 0.52,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "be06fbcc45d6b623bcdcca666a317062715f856ea11bd13ba25ad3d88a63d8a8",
+    "preview_seconds": 6.56
+  },
+  {
+    "file": "CS_Data_Burst.wav",
+    "duration": 0.48,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "3ada221ebecd60d35da31600760dac6772e3d08b8cbd2651c2c35cbde40f0761",
+    "preview_seconds": 7.48
+  },
+  {
+    "file": "CS_Deep_Whoosh.wav",
+    "duration": 0.96,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "20f0cc0076af14d5a549ce4fecef2f38e7989281c7e5e42ca1cffffea5427460",
+    "preview_seconds": 8.36
+  },
+  {
+    "file": "CS_Discharge.wav",
+    "duration": 0.42,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "f6388c61be19aa2938eaccdf4caf88ec7a39a44ed53192aca473961a29378bfa",
+    "preview_seconds": 9.72
+  },
+  {
+    "file": "CS_Electric_Buzz.wav",
+    "duration": 0.82,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "a74aca66c48ec47362bf8414e0993b69b2479de8df750ed560618724394cc695",
+    "preview_seconds": 10.54
+  },
+  {
+    "file": "CS_End_Resolve.wav",
+    "duration": 1.4,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "ec341708e818164b7afc5847147f8b0c400f525b6ed8b1db91059c6e971f742e",
+    "preview_seconds": 11.76
+  },
+  {
+    "file": "CS_Fan_Spinup.wav",
+    "duration": 1.6,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "a51e57f9b21374221a7279493e8c9de1e4546ffc558a8cde02d41f2757a9d183",
+    "preview_seconds": 13.56
+  },
+  {
+    "file": "CS_Gear_Mesh.wav",
+    "duration": 0.85,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "449e8b6402b66f5ead6d403cff38074767b331a94ce0044f1b1be507d387400b",
+    "preview_seconds": 15.56
+  },
+  {
+    "file": "CS_Glass_Tick.wav",
+    "duration": 0.43,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "2bed84a1c16e32cc25dcc971685be1278536775ba008247079f7069771f6b976",
+    "preview_seconds": 16.81
+  },
+  {
+    "file": "CS_Keypad.wav",
+    "duration": 0.28,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "bae40ed858f826939ec5138273165dcdc071ba9096ac72be98834733c8a68e65",
+    "preview_seconds": 17.64
+  },
+  {
+    "file": "CS_Latch_Lock.wav",
+    "duration": 0.42,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "12ab0ac3db75b9130d69e7c4a82064e5a6518502203a6148bb2761d9f0f1d9e0",
+    "preview_seconds": 18.32
+  },
+  {
+    "file": "CS_Low_Impact.wav",
+    "duration": 0.78,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "71c330eb1fe05c2b556f1ce9f796f0a8a12cd90dfc2b85035072dbdffc812194",
+    "preview_seconds": 19.14
+  },
+  {
+    "file": "CS_Motor_Ramp.wav",
+    "duration": 1.35,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "0ea906d977d6e171dd64a44614a8c02903d71e2d6d6e7c637bec5da7d8922005",
+    "preview_seconds": 20.32
+  },
+  {
+    "file": "CS_Oscilloscope.wav",
+    "duration": 0.54,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "1f71af744e352e49bf37b07d9a55fbdf4d4a9a3fc9f89235f4e83134c67074f0",
+    "preview_seconds": 22.07
+  },
+  {
+    "file": "CS_PLC_Fault.wav",
+    "duration": 0.72,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "d5e5c09865d50bf7508115d844708ec8693a55890f6ea854da21c92f7aff3ee1",
+    "preview_seconds": 23.01
+  },
+  {
+    "file": "CS_PLC_Run.wav",
+    "duration": 0.54,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "14879669db685b9d5582e0a9275279102697486acc77b7218266d532267504ce",
+    "preview_seconds": 24.13
+  },
+  {
+    "file": "CS_Paper_Flip.wav",
+    "duration": 0.52,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "72fdbeae928816a22607850049edb7fd3a9a954bb69ea0891b1b5c452c1731d4",
+    "preview_seconds": 25.07
+  },
+  {
+    "file": "CS_Pneumatic_Release.wav",
+    "duration": 0.64,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "dbaa6d4cdcd1514fb70f3f92732982c7de38aebda8d33bc17d1b06ac143e397c",
+    "preview_seconds": 25.99
+  },
+  {
+    "file": "CS_Power_Down.wav",
+    "duration": 0.85,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "ce5644d9a098659001f439dc5accd7579fbc69fed7a54d2c7fa848446fe4cf65",
+    "preview_seconds": 27.03
+  },
+  {
+    "file": "CS_Proximity.wav",
+    "duration": 0.8,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "3d4b1c71052d311a458fe5ea318c046f6db2a6a686a74c363695e3e226f7a7dd",
+    "preview_seconds": 28.28
+  },
+  {
+    "file": "CS_Ratchet.wav",
+    "duration": 0.73,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "d954dfebba4b092d3e5f977810f4a2965eef02856113252a4a8a861def3cf7a5",
+    "preview_seconds": 29.48
+  },
+  {
+    "file": "CS_Relay_Close.wav",
+    "duration": 0.19,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "cf43a774d585e8f3d47be6cc8537e6beba5bcdbed58a7658303e6533285e8778",
+    "preview_seconds": 30.61
+  },
+  {
+    "file": "CS_Relay_Release.wav",
+    "duration": 0.22,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "a33eb9b1d0ade4f1fa38d7cbc35277b2629e038ed3eb7c62a05447011d48026f",
+    "preview_seconds": 31.2
+  },
+  {
+    "file": "CS_Reveal.wav",
+    "duration": 0.94,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "be570405eb5992bf10eb0988545ef7dc9d3fff5edaa5ae23321dfa76589b4e4e",
+    "preview_seconds": 31.82
+  },
+  {
+    "file": "CS_Reverse_Swell.wav",
+    "duration": 1.2,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "e8fbb707a2ee36eaab66459c7c4ac36b45739c899ea5add312406fa4509ead61",
+    "preview_seconds": 33.16
+  },
+  {
+    "file": "CS_Scan.wav",
+    "duration": 0.4,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "abe1cf73d464c7d015140106790c3a5c8ac434c69b3e9ee6b145794cf7c1e45b",
+    "preview_seconds": 34.76
+  },
+  {
+    "file": "CS_Sensor_Trigger.wav",
+    "duration": 0.43,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "63176e1d84382e8ffbcc4c8a95691ca8d23cec707fb07b89816c84218cb64094",
+    "preview_seconds": 35.56
+  },
+  {
+    "file": "CS_Servo_Move.wav",
+    "duration": 0.62,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "efb34e47b19cbb0018d385b20cc2763116c66ea60833acdf7346dd7e9a2ffb0c",
+    "preview_seconds": 36.39
+  },
+  {
+    "file": "CS_Signal_Pulse.wav",
+    "duration": 0.24,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "344633145640ffdfdf1bdf48aaaa2a6bb982079bb92b37b4d4e6d1801ed37fb9",
+    "preview_seconds": 37.41
+  },
+  {
+    "file": "CS_Soft_Pop.wav",
+    "duration": 0.27,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "94ebddf4d31784ac9152bdfb7cb4a86856dc32eefeab66f840bee3f7ce7d4b99",
+    "preview_seconds": 38.05
+  },
+  {
+    "file": "CS_Soft_Swipe.wav",
+    "duration": 0.55,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "8c15b418b8daaceae5353e315772a93beb78e5618cf476db7942e27948ee0740",
+    "preview_seconds": 38.72
+  },
+  {
+    "file": "CS_Solenoid_Plunger.wav",
+    "duration": 0.35,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "753571c973a0053f8fa7cd5c15a0dc5c1608bcd659540a9375390b1894de6c14",
+    "preview_seconds": 39.67
+  },
+  {
+    "file": "CS_Static_Snap.wav",
+    "duration": 0.24,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "4076b96cba0d1e399a214166a1e3e9d1b79e74d16ef2ada88e0df6b66c2a4211",
+    "preview_seconds": 40.42
+  },
+  {
+    "file": "CS_Stepper_Accelerate.wav",
+    "duration": 0.88,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "fe3d328bfd0c1dbd9f77af83cfc3de4433a26fff6113ed0918d7a1d4a477d8f4",
+    "preview_seconds": 41.06
+  },
+  {
+    "file": "CS_Stepper_Index.wav",
+    "duration": 0.72,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "ca4f7595d6a8f38c6cd9443492deb032c6cd1c55f79d35e64f156a7d172e8439",
+    "preview_seconds": 42.34
+  },
+  {
+    "file": "CS_Time_Tick.wav",
+    "duration": 0.22,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "183d6ab78e6bfa4f31d6ab26eb024c6bddafeee052cc6e8b7922e9b26095784e",
+    "preview_seconds": 43.46
+  },
+  {
+    "file": "CS_Toggle_Switch.wav",
+    "duration": 0.27,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "6b6120589c3d8982fd3e5d14f568dd39a92460a80fc5e3fb2762ddb81875a63a",
+    "preview_seconds": 44.08
+  },
+  {
+    "file": "CS_Transformer_Hum.wav",
+    "duration": 1.51,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "9f454307d0f684ac32d1e35ff8c9b4db3761dd6e973bd9c8c4ccec12b69c6150",
+    "preview_seconds": 44.75
+  },
+  {
+    "file": "CS_VFD_Start.wav",
+    "duration": 1.48,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "8d8efdbeda502322be6351d8fc9f08e87d04939fd9c0d93792892d0769d6f04a",
+    "preview_seconds": 46.66
+  },
+  {
+    "file": "CS_VFD_Stop.wav",
+    "duration": 1.26,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "3b5d2de0bf00406a8763371ff60a260691f373bed3066f890b07c40d10073302",
+    "preview_seconds": 48.54
+  },
+  {
+    "file": "CS_Valve_Shift.wav",
+    "duration": 0.49,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "461ed1f0b833d6acbc357308934648922ef2eb2de1b9eebc5c18d9ed7f6066ba",
+    "preview_seconds": 50.2
+  },
+  {
+    "file": "CS_Zoom_In.wav",
+    "duration": 0.72,
+    "volume": 0.08,
+    "source": "CircuitScope procedural synthesis",
+    "license": "Original synthetic audio for CircuitScope",
+    "sha256": "af769a1d5b600be6211f8be4d8ebe58170fd2c82728521e78768876f33bfe8bc",
+    "preview_seconds": 51.09
+  },
+  {
+    "file": "Granular.wav",
+    "duration": 1.35,
+    "volume": 0.06,
+    "source": "Curiofy original collection",
+    "license": "Owner-confirmed video use and redistribution, see sfx/README.md",
+    "sha256": "28d6e4b1225cea9610c3399ad78b961c311d8f4aff50f0590e1bc103a791c2cd"
+  },
+  {
+    "file": "Hit.wav",
+    "duration": 1.65,
+    "volume": 0.06,
+    "source": "Curiofy original collection",
+    "license": "Owner-confirmed video use and redistribution, see sfx/README.md",
+    "sha256": "7286f5962f9e27fcf3faee09d5c6ac350760081c94e0726b7a15ecbdd497e6fe"
+  },
+  {
+    "file": "Impact_Bass.wav",
+    "duration": 1.7167,
+    "volume": 0.06,
+    "source": "Curiofy original collection",
+    "license": "Owner-confirmed video use and redistribution, see sfx/README.md",
+    "sha256": "86cf5d0c61953ab4283f638914a186b723bff479af59fa195195e9242e3eab2d"
+  },
+  {
+    "file": "Ripple_Textures.wav",
+    "duration": 1.0333,
+    "volume": 0.06,
+    "source": "Curiofy original collection",
+    "license": "Owner-confirmed video use and redistribution, see sfx/README.md",
+    "sha256": "5dcdfbe82fe27e644f49ca5fd06e733e9d945e5f8c4b963c37686fe66476dfad"
+  },
+  {
+    "file": "Swoosh_woosh.wav",
+    "duration": 1.3833,
+    "volume": 0.06,
+    "source": "Curiofy original collection",
+    "license": "Owner-confirmed video use and redistribution, see sfx/README.md",
+    "sha256": "c64783abb3861b8dfbb71e1c436c32cfaa8507509b9aa14b718031c3883953e8"
+  },
+  {
+    "file": "Warps.wav",
+    "duration": 1.2167,
+    "volume": 0.06,
+    "source": "Curiofy original collection",
+    "license": "Owner-confirmed video use and redistribution, see sfx/README.md",
+    "sha256": "3eb455bc710464c7c72596cf1048e8f400e13c985c98e59da987c6d6752e0d16"
+  }
+]

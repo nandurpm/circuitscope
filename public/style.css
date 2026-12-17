@@ -187,6 +187,9 @@ body:has(#player[open]) { overflow: hidden; }
 @media (max-width: 650px) {
  .viewer-layout { grid-template-columns: minmax(0,1fr); }
  #embed .viewer-content { max-height: min(54dvh,32rem); }
+ /* Full photos sit above their captions on narrow screens, without a viewport-height cap. */
+ .instagram-card--photo { grid-template-columns: minmax(0,1fr); }
+ .instagram-card--photo .instagram-cover--photo img { width: 100%; height: auto; max-height: none; }
 }
 @media (max-width: 480px) {
  .instagram-card { grid-template-columns: minmax(0,1fr); }

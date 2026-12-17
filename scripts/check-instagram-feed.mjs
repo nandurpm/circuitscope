@@ -23,6 +23,7 @@ class Element {
 const source = await readFile(new URL('../public/studio.js', import.meta.url), 'utf8');
 const cover = 'https://cdn.behold.pictures/image.webp';
 const second = 'https://scontent.cdninstagram.com/2.webp';
+const fullPhoto = 'https://cdninstagram.com/full-image.webp';
 const video = 'https://video.fbcdn.net/clip.mp4';
 const proxy = url => '/api/instagram-image?url=' + encodeURIComponent(url);
 const image = (url, altText) => ({mediaType:'IMAGE', mediaUrl:url, altText});
@@ -34,7 +35,7 @@ const caption = 'Three slides\n\nAll the text, including <script> and #CircuitSc
 const posts = [
   post('R1', 27, 'VIDEO', {isReel:true, thumbnailUrl:cover, mediaUrl:video, caption:'Original Reel'}),
   post('C1', 30, 'CAROUSEL_ALBUM', {sizes:{small:{mediaUrl:cover,width:320,height:400}}, children:[image(cover,'Diagram'), {mediaType:'VIDEO',mediaUrl:video}, image(second)], caption, prunedCaption:'Three slides'}),
-  post('P1', 29, 'IMAGE', {mediaUrl:cover, sizes:{small:{mediaUrl:cover,width:320,height:400}}, caption:'Photo'}),
+  post('P1', 29, 'IMAGE', {mediaUrl:fullPhoto, sizes:{small:{mediaUrl:cover,width:320,height:400}}, caption:'Photo'}),
   post('P1', 28, 'IMAGE', {caption:'Duplicate'}),
   post('V1', 25, 'VIDEO', {isReel:false, caption:'Regular video'}),
   post('R2', 24, 'VIDEO', {isReel:true, mediaUrl:null, caption:'Embed-only Reel'}),
@@ -73,18 +74,23 @@ assert.equal(cards[1].children[0].children[0].loading, 'eager');
 assert.equal(cards[2].children[0].children[0].loading, 'lazy');
 assert.equal(cards[0].children[0].children[0].width, 320);
 assert.equal(cards[0].children[0].children[0].height, 400);
-assert.equal(cards[1].children[0].children[0].width, 320);
-assert.equal(cards[1].children[0].children[0].height, 400);
 const firstCoverImage = cards[0].children[0].children[0];
+const photoCoverImage = cards[1].children[0].children[0];
 assert.equal(firstCoverImage.src, proxy(cover));
 assert.equal(firstCoverImage.alt, 'Diagram');
-assert.equal(cards[1].children[0].children[0].src, proxy(cover));
+assert.equal(photoCoverImage.src, proxy(fullPhoto));
+assert.equal(photoCoverImage.width, undefined);
 assert.equal(firstCoverImage.fetchPriority, 'high');
 assert.equal(cards[2].children[0].children[0].fetchPriority, 'auto');
 firstCoverImage.listeners.error();
 assert.match(cards[0].children[0].className, /instagram-cover-error/);
-assert.equal(cards[0].children[0].children[0].textContent, 'Photo preview unavailable');
+assert.equal(cards[0].children[0].children[0].textContent, 'Media preview unavailable');
 assert.equal(cards[0].children[0].children[0].attrs.role, 'status');
+photoCoverImage.listeners.error();
+assert.equal(photoCoverImage.src, proxy(cover));
+assert.equal(photoCoverImage.width, 320);
+photoCoverImage.listeners.error();
+assert.match(cards[1].children[0].className, /instagram-cover-error/);
 assert.deepEqual(bodies.map(body => body.children[1].textContent), [
   'Three slides','Photo','Original Reel','Regular video','Embed-only Reel','Incomplete carousel'
 ]);
@@ -117,7 +123,7 @@ assert(els['official-embed'].hidden);
 assert.equal(els.original.href,'https://www.instagram.com/p/C1/');
 els.player.listeners.close();
 assert(link.focused && !current() && els['player-caption'].hidden);
-open(1); assert.equal(current().src,proxy(cover)); assert(els['slide-controls'].hidden);
+open(1); assert.equal(current().src,proxy(fullPhoto)); assert(els['slide-controls'].hidden);
 open(2); assert.equal(current().src,video); assert.equal(current().tag,'video');
 els['official-embed'].listeners.click();
 assert.equal(current().src,'https://www.instagram.com/reel/R1/embed/');

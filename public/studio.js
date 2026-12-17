@@ -237,6 +237,24 @@ function instagramGalleryEntries(feedPosts) {
   return entries;
 }
 
+// Photos need a readable rendition in the feed itself, not just in the full viewer.
+function instagramCoverCandidates(post, firstImage, isPhoto) {
+  const thumb = post.thumbnailUrl ? {mediaUrl:post.thumbnailUrl} : null;
+  const originalPhoto = isPhoto ? {mediaUrl:post.mediaUrl} : null;
+  const childOriginal = firstImage?.mediaUrl ? {mediaUrl:firstImage.mediaUrl} : null;
+  const sources = isPhoto
+    ? [post.sizes?.large, post.sizes?.full, post.sizes?.medium, originalPhoto, post.sizes?.small, thumb]
+    : [post.sizes?.small, thumb, post.sizes?.medium,
+      firstImage?.sizes?.small, firstImage?.sizes?.medium, childOriginal];
+  const seen = new Set();
+  return sources.flatMap(source => {
+    const src = mediaURL(source?.mediaUrl);
+    if (!src || seen.has(src)) return [];
+    seen.add(src);
+    return [{src, width:Number(source.width), height:Number(source.height)}];
+  });
+}
+
 async function loadLatestInstagramPosts() {
   const library = document.getElementById('explore');
   if (!library) return;
@@ -271,30 +289,19 @@ async function loadLatestInstagramPosts() {
       const album = !reel && post.mediaType === 'CAROUSEL_ALBUM';
       const type = reel ? 'Reel' : album ? 'Carousel' : post.mediaType === 'VIDEO' ? 'Video' : 'Photo';
       const card = document.createElement('article');
-      card.className = 'reel instagram-card';
+      card.className = type === 'Photo' ? 'reel instagram-card instagram-card--photo' : 'reel instagram-card';
 
       const firstImage = Array.isArray(post.children)
         ? post.children.find(child => child?.mediaType === 'IMAGE') : undefined;
-      const covers = [post.sizes?.small, post.thumbnailUrl ? {mediaUrl:post.thumbnailUrl} : null,
-        post.sizes?.medium, !reel && post.mediaType === 'IMAGE' ? {mediaUrl:post.mediaUrl} : null,
-        firstImage?.sizes?.small, firstImage?.sizes?.medium,
-        firstImage?.mediaUrl ? {mediaUrl:firstImage.mediaUrl} : null];
-      const coverSource = covers.find(candidate => mediaURL(candidate?.mediaUrl));
-      const cover = mediaURL(coverSource?.mediaUrl);
+      const isPhoto = type === 'Photo' && post.mediaType === 'IMAGE';
+      const covers = instagramCoverCandidates(post, firstImage, isPhoto);
       const caption = [post.caption, post.prunedCaption].find(value => typeof value === 'string' && value.trim())?.trim() || '';
       const slides = album && Array.isArray(post.children) ? post.children.map(mediaItem) : [mediaItem(post)];
       const fullSlides = slides.length && slides.every(Boolean) ? slides : [];
-      if (cover) {
+      if (covers.length) {
         const poster = document.createElement('div');
-        poster.className = 'instagram-cover';
+        poster.className = isPhoto ? 'instagram-cover instagram-cover--photo' : 'instagram-cover';
         const image = document.createElement('img');
-        const width = Number(coverSource?.width);
-        const height = Number(coverSource?.height);
-        if (Number.isFinite(width) && width > 0 && Number.isFinite(height) && height > 0) {
-          image.width = width;
-          image.height = height;
-        }
-        image.src = proxiedImageURL(cover) || cover;
         const alt = post.altText || firstImage?.altText;
         image.alt = typeof alt === 'string' ? alt : '';
         // Load the first visible feed covers immediately in embedded mobile WebViews;
@@ -303,15 +310,31 @@ async function loadLatestInstagramPosts() {
         image.fetchPriority = index < 2 ? 'high' : 'auto';
         image.decoding = 'async';
         image.referrerPolicy = 'no-referrer';
-        image.addEventListener('error', () => {
-          const message = document.createElement('span');
-          message.textContent = 'Photo preview unavailable';
-          message.setAttribute('role', 'status');
-          poster.className += ' instagram-cover-error';
-          poster.replaceChildren(message);
-        }, {once: true});
+        let candidate = 0;
+        function loadCover() {
+          const rendition = covers[candidate++];
+          if (!rendition) {
+            const message = document.createElement('span');
+            message.textContent = isPhoto ? 'Photo preview unavailable' : 'Media preview unavailable';
+            message.setAttribute('role', 'status');
+            poster.className += ' instagram-cover-error';
+            poster.replaceChildren(message);
+            return;
+          }
+          const {src, width, height} = rendition;
+          if (Number.isFinite(width) && width > 0 && Number.isFinite(height) && height > 0) {
+            image.width = width;
+            image.height = height;
+          } else {
+            image.removeAttribute('width');
+            image.removeAttribute('height');
+          }
+          image.src = proxiedImageURL(src) || src;
+        }
+        image.addEventListener('error', loadCover);
         poster.append(image);
         card.append(poster);
+        loadCover();
       }
 
       const body = document.createElement('div');

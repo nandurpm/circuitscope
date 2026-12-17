@@ -1,53 +1,4 @@
----
-name: curiofy-3d-camera-4k-motion
-description: Create True Native 4K UHD (2160x3840, 30fps, under 20 MB) Alight Motion-style Continuous 3D World-Space Camera Motion-Graphics Reels dynamically adapted to any Malayalam or English voiceover. Mixes dual alternating studio backgrounds (Crisp White + Extreme-Corner Soft-Blurred Rotating Starbursts & Luminous Diagonal Accent Glow + Centered White Circular Grid), dynamic bottom/side motion bars and diverse visual elements (never repeating the same props across Reels), real Red/Green-screen keyed videos and keyed transitions from the public Curiofy Master Edit Kit, smooth luminance-alpha iOS notification cascades (single-take zero-stutter + ultra-quiet ping), bespoke 3D CSS animated props, exact Curiofy kinetic text animations, prominent Gulu-Gulu SFX + Bass Dive 3D zoom-outs, and -14 LUFS mastering.
----
-
-# Curiofy 3D Camera 4K Motion-Graphics Reel Skill (V3 Flagship)
-
-## MANDATORY STEP 0 — ASK FOR COLOR THEME FIRST!
-**Before writing a single line of scene code or rendering any video**, you MUST ask the user which **Color Theme** they want for this Reel (unless they already specified exact colors in their prompt). Offer clean presets plus custom hex:
-1. **Curiofy Pearl & Violet** (`bg: #FFFFFF`, `glowStart: #DCCBFF`, `accent: #6D28D9`, `accentLight: #A78BFA`, `ink: #14111F`)
-2. **Apple Crisp White & Blue** (`bg: #FFFFFF`, `glowStart: #DBEAFE`, `accent: #0071E3`, `accentLight: #60A5FA`, `ink: #0F172A`)
-3. **Editorial Emerald & Ivory** (`bg: #FFFFFF`, `glowStart: #D1FAE5`, `accent: #059669`, `accentLight: #34D399`, `ink: #0B1914`)
-4. **Studio Crimson & Pearl** (`bg: #FFFFFF`, `glowStart: #FEE2E2`, `accent: #DC2626`, `accentLight: #F87171`, `ink: #181113`)
-5. **Obsidian Dark & Neon Accent** (`bg: #0B0A10`, `glowStart: #2E1065`, `accent: #8B5CF6`, `accentLight: #C4B5FD`, `ink: #F8FAFC`)
-6. **Custom Brand Colors** (user-provided primary + background hex)
-
----
-
-## CURIOFY MASTER EDIT KIT (PUBLIC ANYONE-WITH-THE-LINK ASSETS)
-Always pull official fonts, background music, brand logos, keyed transitions, and motion-graphics video elements from the **Curiofy Master Edit Kit** (shared publicly as **Anyone with the link — Viewer**):
-
-- **Curiofy Master Edit Kit (Root Folder — Public Link)**:
-  `https://drive.google.com/drive/folders/1Xp7lDrL9muj_qErshNOVvg5EztY47V0R`
-- **`05_Fonts` (Mandatory Typography)**:
-  `https://drive.google.com/drive/folders/1UXdzkXj5fB4JfvmxXQrDE8wyapwmiIIW`
-  - **Malayalam**: `AnekMalayalam-Medium.ttf` (primary display/kinetic text) & `AnekMalayalam-Regular.ttf` (secondary/sub-lines).
-  - **English & Numbers**: `SFPRODISPLAYBOLD.OTF` (hero English keywords, stats, prices) & `SFPRODISPLAYMEDIUM.OTF` (clean UI/labels).
-  - **Rule**: Embed fonts via Base64 `@font-face` (`font-family: 'AnekML'` and `'SFPro'`) inside HTML and wait for `await document.fonts.ready`. NEVER fall back to generic system fonts!
-- **`01_Background_Music` (Default BGM)**:
-  `https://drive.google.com/drive/folders/1ZBWySo1c8vqulUa1OEtp3D-s2JxGsg9l`
-  - Default signature track: `Playboi_Carti_feat._the_Weekend_-_Timeless_instrumental_(mp3.pm) (1).mp3` (softly ducked to `volume=0.14` with clean fade-in/out). Browse other tracks in this folder whenever the mood calls for variety.
-- **`06_Overlays_Transitions` (Keyed Real Transitions)**:
-  - Pull real green-screen transitions (e.g., `02_GreenScreen_Diagonal_Liquid_Brush_Wipe.mp4`, `04_GreenScreen_Liquid_Splash_Bubble_Wipe.mp4`), chroma-key out the green background, tint to the active theme accent (e.g., Curiofy Violet `#7C3AED`), and trigger across major station cuts!
-- **`07_Brand_Logos_Elements` (Official Brand Logos & Icons)**:
-  `https://drive.google.com/drive/folders/1QiA9r4sZiFIGtB9fAi7Tywz1onsqYEYZ`
-  - Contains official logos (`Chatgpt.png`, `Logo_Google_Gemini_Star_Color.jpg`, `Logo_Google_Drive.jpg`, `Logo_Claude_*`, `Logo_ElevenLabs_*`, `Logo_Alight_Motion.jpg`, etc.).
-  - **Clean White-to-Alpha Matting Rule**: Convert any `.jpg` logo with a white background to a transparent `.png` via border flood-fill or soft white-to-alpha matting before embedding. **NEVER display ugly white square boxes around logos!**
-- **`08_Motion_Graphics_Video_Elements` (Red-Screen & Green-Screen Motion Clips)**:
-  `https://drive.google.com/drive/folders/13ys9ByhRKvL6_hpkRUNf7dt75CEPDrmD`
-  - **Open Selection & Variety Rule**: Browse and pick **fresh, voiceover-matched motion-graphics video elements** from this folder for every new Reel (`Multitasking.mp4`, `Pointing.mp4`, `Working.mp4`, `Holding bag of money.mp4`, `75_White_Robot_GreenScreen.mp4`, `69_Light_Bulb_GreenScreen.mp4`, `70_Golden_Trophy_GreenScreen.mp4`, etc.).
-  - **Large File (>10 MB) Download Pattern**: If a Drive tool hits a 10 MB limit on a publicly shared file (like `Multitasking.mp4`), download it directly via `curl -L "https://drive.usercontent.google.com/download?id=<TARGET_FILE_ID>&export=download&confirm=t"`.
-  - **Red-Screen & Green-Screen Chroma-Keying**:
-    - **Red-Screen clips** (like `Multitasking.mp4`): Compute `r_dom = r - max(g, b)`, smooth alpha `clip(1 - (r_dom - 18) / 48, 0, 1)`, and despill `r_out = min(r, max(g, b) + 6)` where `r_dom > 12`. Keep full horizontal width so hands/fingertips are never clipped!
-    - **Green-Screen clips**: Compute `g_dom = g - max(r, b)`, smooth alpha `clip(1 - (g_dom - 12) / 36, 0, 1)`, and despill `g_out = min(g, max(r, b) + 6)` where `g_dom > 6`.
-- **`02_SFX` & `Gulu_Gulu_Modern_Motion_SFX` (Extended SFX Libraries)**:
-  - `02_SFX`: `https://drive.google.com/drive/folders/1xLRXU6ONaAjzerRKNwsdaOFzht9undPH`
-  - `Gulu_Gulu_Modern_Motion_SFX`: `https://drive.google.com/drive/folders/1_5183XqytKQbXEvKRgr18JuC0GXv7QGE`
-  - *(The 12 core Pro + Gulu-Gulu SFX are already bundled in this skill's local `sfx/` folder for instant rendering.)*
-
----
+# Gifted Curiofy V3 visual style
 
 ## DUAL-STYLE BLENDED VISUAL ARCHITECTURE (MIX BOTH — NEVER MONOTONOUS!)
 
@@ -81,7 +32,6 @@ Whenever a Reel features cascading iOS/Instagram notification overlays (from a b
 - **Smooth Luminance-to-Alpha Matte (Zero Black Box, Zero Jagged Bites)**:
   - Map `mx = max(R, G, B)` continuously via `alpha = power(clip((mx - 7) / 19, 0, 1), 0.85) * 255` + `GaussianBlur(3, 3)`. Solid dark notification cards (`#1E1E22`) stay 100% crisp & opaque while receding dim cards feather smoothly into pure white!
   - Apply a **4-sided soft CSS edge fade mask** (`linear-gradient` top/bottom `14%..86%` intersected with left/right `10%..90%`).
-- **Ultra-Quiet Notification Audio**: Mix real notification ping SFX **very softly (`volume=0.055`)** — far quieter than normal Gulu-Gulu SFX so it feels crisp and subtle, never harsh!
 
 ### 5. STRICT VISUAL PROHIBITIONS
 - **NEVER use personal/uploaded user photos** unless explicitly requested.
@@ -130,11 +80,3 @@ const winOp = (t, a, b, fade=0.18) => {
 
 ---
 
-## 3D CAMERA RIG, SAFE ZONES & 4K UHD EXPORT SPEC
-- **Viewport**: `1080×1920` logical CSS pixels (`perspective: 1150px`), captured via Chrome CDP at **`deviceScaleFactor: 2`** for **True Native 4K UHD (`2160×3840`, 30 fps)**.
-- **Safe Zones**: Keep all text and focal visuals strictly inside **`x: 95px..985px`**, **`y: 270px..1510px`**.
-- **2-Worker Parallel Fast Rendering**: Split frames across 2 parallel Chromium instances (`renderChunk`), wait for image decode (`Promise.race([decode, 80ms])`), pipe MJPEG to FFmpeg (`-c:v libx264 -profile:v high -level:v 5.1 -preset medium -crf 21 -maxrate 4500k -bufsize 9000k -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart`), targeting **`8–14 MB` (< 20 MB)**.
-- **Audio Mastering (`-14 LUFS`)**:
-  - Speed raw voiceover to **`1.12x`** once (`atempo=1.12`, `highpass=f=85`).
-  - Prominently feature **`Gulu_Gulu_Modern_Motion_SFX`** (`01..05`, `volume=0.46..0.52`) across kinetic pops and transitions, **`Bass_Dive.wav`** (`0.54..0.60`) on 3D camera zoom-outs, **`Swoosh_woosh.wav`** / **`Warps.wav`** on keyed wipes, and **`Timeless` BGM** ducked cleanly at `volume=0.14`, mastered to **`loudnorm=I=-14:TP=-1.5:LRA=9`**.
-- **Mandatory Visual QA**: Always render and visually inspect a 12-frame QA contact sheet before delivering the final MP4!

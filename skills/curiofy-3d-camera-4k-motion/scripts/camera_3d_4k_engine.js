@@ -32,15 +32,15 @@ function normalizeLanguage(value='ml') {
 function selectTheme(language,topic='',theme='auto') {
   if(typeof theme==='object' && theme!==null) return {...THEMES[language==='ta'?'circuitscope':'curiofy'],...theme};
   if(theme!=='auto'){if(!THEMES[theme])throw Error('Unknown theme');return THEMES[theme];}
-  if(/history|historical|invention|1820|1947|1968/i.test(topic))return THEMES.historical;
-  if(/laser|night|space|underwater|microscopic|dark/i.test(topic))return THEMES['electric-cyan'];
+  if(/\b(?:history|historical|invention|1820|1947|1968)\b/i.test(topic))return THEMES.historical;
+  if(/\b(?:laser|night|space|underwater|microscopic|dark)\b/i.test(topic))return THEMES['electric-cyan'];
   if(language==='ta')return THEMES.circuitscope;
-  if(/factory|industrial|plc|motor|vfd/i.test(topic))return THEMES.industrial;
-  if(/power|energy|voltage/i.test(topic))return THEMES.energy;
+  if(/\b(?:factory|industrial|plc|motor|vfd)\b/i.test(topic))return THEMES.industrial;
+  if(/\b(?:power|energy|voltage)\b/i.test(topic))return THEMES.energy;
   return THEMES.curiofy;
 }
 
-function buildBaseShell({ theme = 'auto', language = 'ml', topic = '', fontsCss = '', customCss = '', stationsHtml = '', camKeys = [], cameraFloat = false, cornerSweeps = [], seekBodyJs = '' }) {
+function buildBaseShell({ theme = 'auto', language = 'ml', topic = '', fontsCss = '', customCss = '', overlayHtml = '', stationsHtml = '', camKeys = [], cameraFloat = false, cornerSweeps = [], seekBodyJs = '' }) {
   if (typeof cameraFloat !== 'boolean') throw new TypeError('cameraFloat must be a boolean');
   language=normalizeLanguage(language); theme=selectTheme(language,topic,theme);
   const localFont=language==='ta'?'Noto Sans Tamil':language==='ml'?'Noto Sans Malayalam':'Inter';
@@ -107,6 +107,7 @@ function buildBaseShell({ theme = 'auto', language = 'ml', topic = '', fontsCss 
   }
 
   #corner-lines-svg { position: absolute; inset: 0; width: 1080px; height: 1920px; z-index: 38; pointer-events: none; }
+  #overlay { position:absolute; inset:0; z-index:46; pointer-events:none; }
   #edge-fade {
     position: absolute; inset: 0; z-index: 45; pointer-events: none;
     background:
@@ -144,6 +145,7 @@ function buildBaseShell({ theme = 'auto', language = 'ml', topic = '', fontsCss 
     <circle id="cr-br" cx="946" cy="1748" r="26" stroke="${theme.accentMid}" stroke-width="3.5" stroke-dasharray="12 10" opacity="0"/>
   </svg>
   <div id="edge-fade"></div>
+  <div id="overlay">${overlayHtml}</div>
 </div>
 <script>
 const $ = id => document.getElementById(id);
@@ -265,6 +267,14 @@ function updateCorners(t) {
   });
 }
 
+// Project a zero-sized world marker into the upright overlay plane.
+function pinCallout(labelId, pointId, dx=0, dy=0) {
+  const label=$(labelId), point=$(pointId), layer=$('overlay');
+  if (!layer.contains(label) || !$('world').contains(point)) throw Error('Invalid callout anchors');
+  const r=point.getBoundingClientRect(), origin=layer.getBoundingClientRect();
+  Object.assign(label.style, {position:'absolute', transform:'translate(-50%,-50%)',
+    left:(r.left+r.width/2-origin.left+dx)+'px', top:(r.top+r.height/2-origin.top+dy)+'px'});
+}
 window.seek = async function(t) {
   const [cx, cy, cz, yaw, pitch] = evalCam(t);
   // Keep authored keyframes and allow legacy drift only when requested.
@@ -299,3 +309,11 @@ async function renderTrue4K({htmlContent,audioPath,outputMp4,duration,fps=30,sca
   } finally {fs.rmSync(dir,{recursive:true,force:true});}
 }
 module.exports = { DEFAULT_THEME, THEMES, selectTheme, normalizeLanguage, buildBaseShell, renderTrue4K };
+
+
+// Python planning and shell generation share this selector.
+if (require.main === module) {
+  const [language, topic, preset] = process.argv.slice(2);
+  const selected = selectTheme(normalizeLanguage(language), topic, preset);
+  process.stdout.write(Object.keys(THEMES).find(key => THEMES[key] === selected));
+}

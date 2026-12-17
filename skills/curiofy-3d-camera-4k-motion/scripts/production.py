@@ -28,15 +28,11 @@ def timeline(lang, seconds, maximum=None, account=None):
     return {"language":lang,"body_seconds":body,"final_seconds":total,"lead":.4,"tail":.6,"outro_net":net,"extra_visual_seconds":max(0,body-seconds-1)}
 
 def theme_for(lang,topic,override="auto"):
-    if override and override!="auto":
-        if override not in ("circuitscope","curiofy","industrial","electric-cyan","energy","historical"): raise ValueError("unknown theme preset")
-        return override
-    if re.search(r"history|historical|invention|1820|1947|1968",topic,re.I): return "historical"
-    if re.search(r"laser|night|space|underwater|microscopic|dark",topic,re.I): return "electric-cyan"
-    if lang=="ta": return "circuitscope"
-    if re.search(r"factory|industrial|plc|motor|vfd",topic,re.I): return "industrial"
-    if re.search(r"power|energy|voltage",topic,re.I): return "energy"
-    return "curiofy"
+    engine = ROOT / "scripts/camera_3d_4k_engine.js"
+    try:
+        return checked(["node", engine, lang, topic, override or "auto"]).stdout.strip()
+    except subprocess.CalledProcessError as exc:
+        raise ValueError("invalid theme or language") from exc
 
 def probe(path):
     return json.loads(checked(["ffprobe","-v","error","-show_streams","-show_format","-of","json",path]).stdout)
@@ -84,7 +80,7 @@ def append_original(body,out,master,scale):
 
 def validate_cms(path, account, topic, lang):
     if not path:
-        raise ValueError("final export requires CMS evidence from the live workbook")
+        raise ValueError("final export requires CMS attestation from the live workbook")
     evidence = json.loads(path.read_text(encoding="utf-8"))
     prefix = {"circuitscope": "CS", "personal": "PER"}[account]
     tabs = {"Topic Register", "Personal Reels", "Publishing Log", "Production Tracker",
@@ -94,16 +90,17 @@ def validate_cms(path, account, topic, lang):
         or evidence.get("account") != account
         or evidence.get("topic") != topic
         or evidence.get("language") != lang
-        or not re.fullmatch(prefix + r"-?[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", str(evidence.get("content_id", "")))
+        or not re.fullmatch(prefix + r"-(?!0000)[0-9]{4}", str(evidence.get("content_id", "")))
         or evidence.get("disposition") not in {"EXISTING", "ADAPTATION", "NEW"}
         or not tabs.issubset(evidence.get("tabs_read", []))
         or evidence.get("coverage_gaps") != []
         or not evidence.get("reviewer")
     ):
-        raise ValueError("CMS evidence is incomplete, blocked or for a different project")
-    checked_at = datetime.fromisoformat(evidence["checked_at"])
-    if checked_at.utcoffset() != timedelta(hours=5, minutes=30) or checked_at > datetime.now(timezone.utc):
-        raise ValueError("CMS evidence requires a completed check timestamp in IST")
+        raise ValueError("CMS attestation is incomplete, blocked or for a different project")
+    checked_at = datetime.fromisoformat(str(evidence.get("checked_at")))
+    now = datetime.now(timezone.utc)
+    if checked_at.utcoffset() != timedelta(hours=5, minutes=30) or not now - timedelta(hours=24) <= checked_at <= now:
+        raise ValueError("CMS attestation requires a check in IST within the last 24 hours")
     return evidence["content_id"]
 
 
@@ -135,13 +132,16 @@ def render(project,preview=False):
         f=resolve(p)
         if f and f not in assets: raise ValueError(f"undeclared asset: {f}")
         return f
+    font = cfg.get("font_family", "Noto Sans Tamil" if lang == "ta" else None)
+    if lang == "ta" and (not isinstance(font, str) or not font.strip()):
+        raise ValueError("Tamil requires font_family")
     bgm=licensed(cfg.get("bgm"))
     cues=[(c["start"],str(licensed(c["path"])),c["volume"],c["duration"]) for c in cfg.get("sfx",[])]
     hero=licensed(cfg.get("cover_hero"))
     master=resolve(cfg["master_root"]) if cfg.get("master_root") else ROOT.parent/"circuitscope-master-video"
     output=folder/"output"; output.mkdir(exist_ok=True)
     if preview:
-        render_frames(html,None,output/"preview.mp4",plan["body_seconds"],.5,workers=cfg.get("workers",0),assets=assets,preview=True,theme=theme)
+        render_frames(html,None,output/"preview.mp4",plan["body_seconds"],.5,workers=cfg.get("workers",0),assets=assets,font_family=font,preview=True,theme=theme)
         return {"preview":"silent unbranded scene preview","plan":plan,"theme":theme}
     if account is None:
         raise ValueError("final export requires a destination account")
@@ -162,21 +162,23 @@ def render(project,preview=False):
     required=("headline_ta","title_en","cover_hero")
     if lang=="ta" and (any(not cfg.get(k) for k in required) or not (master/"scripts/make_subtitles.py").is_file() or not (master/"sources/circuitscope-outro/logo.png").is_file()):
         raise ValueError("Tamil final requires Master Video, original logo, translation, cues and bilingual cover")
-    final_paths=[output/name for name in ("master-4k.mp4", "unbranded-4k.mp4", "social-1080.mp4", "cover.png", "verification.json")]
+    final_paths=[output/name for name in ("master-4k.mp4", "unbranded-4k.mp4", "social-1080.mp4", "cover.png", "verification.json", "social-1080.outro.json")]
     if any(f.exists() for f in final_paths): raise FileExistsError("existing final outputs: use a new project or remove them explicitly")
     work=output/".work"; work.mkdir(exist_ok=True)
     audio=work/"mixed.m4a"
     mix_master_audio(narration,audio,plan["body_seconds"],cues,bgm,vo_speed=1.0)
-    raw=render_frames(html,audio,work/"body-4k.mp4",plan["body_seconds"],2,workers=cfg.get("workers",0),assets=assets,theme=theme)
+    raw=render_frames(html,audio,work/"body-4k.mp4",plan["body_seconds"],2,workers=cfg.get("workers",0),assets=assets,theme=theme,font_family=font,intermediate=bool(subtitle_cues))
     # Render subtitles with Master on logical 1080 body. For 4K use the same
     # validated ASS layout at PlayRes scaled by libass via the Master script.
     social_body=work/"body-1080.mp4"
-    checked(["ffmpeg","-v","error","-y","-i",raw,"-vf","scale=1080:1920:flags=lanczos","-c:v","libx264","-crf","17","-threads","4","-c:a","copy",social_body])
+    checked(["ffmpeg","-v","error","-y","-i",raw,"-vf","scale=1080:1920:flags=lanczos","-c:v","libx264","-crf","0" if subtitle_cues or personal_ml else "17","-threads","4","-c:a","copy",social_body])
     if subtitle_cues:
         subtitle_end = min(plan["body_seconds"] - plan["tail"],
                            duration_of(narration) + plan["lead"])
         args = ["--cues", subtitle_cues, "--script", subtitle_translation, "--auto-split",
                 "--duration", str(subtitle_end)]
+        if lang == "ta" or personal_ml:
+            args.append("--lossless-intermediate")
         checked([sys.executable, subtitles, social_body, work/"sub-1080.mp4", *args])
         checked([sys.executable, subtitles, raw, work/"sub-4k.mp4", *args])
         social_body, raw = work/"sub-1080.mp4", work/"sub-4k.mp4"
@@ -193,6 +195,7 @@ def render(project,preview=False):
                 checked([sys.executable, helper, social_body, branded,
                          "--profile", "personal-ml", "--confirm-unbranded"])
                 shutil.copy2(branded, social)
+                shutil.copy2(branded.with_suffix(".outro.json"), social.with_suffix(".outro.json"))
         else:
             shutil.copy2(social_body, social)
         if hero:
@@ -213,6 +216,8 @@ def render(project,preview=False):
     (work/"verification.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
     for name in [f"{master_name}.mp4","social-1080.mp4","cover.png","verification.json",f"{master_name}-qa.png","social-1080-qa.png"]:
         shutil.move(work/name,output/name)
+    if personal_ml:
+        shutil.move(work/"social-1080.outro.json", output/"social-1080.outro.json")
     return report
 
 def main():

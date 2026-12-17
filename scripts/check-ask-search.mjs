@@ -26,7 +26,10 @@ for (const entry of index.entries) {
     if(target.hash)assert.ok(location.includes('id="'+target.hash.slice(1)+'"'),entry.url);
     assert.ok(declaredSitemap.includes(staticBase+target.pathname),entry.url);
   }
-  for(const p of entry.passages)assert.ok(Math.max(p.en.length,p.ta.length)<=360);
+  for(const p of entry.passages) {
+    assert.ok(p.en || p.ta);
+    for(const excerpt of Object.values(p))assert.ok(typeof excerpt==='string' && excerpt.length>0 && excerpt.length<=360);
+  }
 }
 for(const candidate of [
   'javascript:alert(1)','https://circuitscope.pages.dev/components/led/','//other.com/components/led/','/electro/../other/',
@@ -42,6 +45,9 @@ assert.equal(urls('loaded voltage divider simulation')[0],'/electro/#tools/simul
 assert.equal(urls('Switch bounce and debounce')[0],'/electro/#tools/simulations/switch-debounce');
 for (const q of ['PCB part identification','PCB markings and bill of materials','கூறு அடையாளம் பாகப் பட்டியல்'])
   assert.equal(urls(q)[0],'/electro/pcb/#part-identification');
+for(const query of ['panel selector switch','XB5AD33','நிலைத் தேர்வு சுவிட்ச்'])
+  assert.equal(urls(query)[0],'/components/selector-switch/');
+assert.match(hits('நிலைத் தேர்வு சுவிட்ச்')[0].excerpt,/\p{Script=Tamil}/u);
 assert.equal(urls('type k thermocouple')[0],'/components/thermocouple/');
 assert.equal(urls('PCB solder inspection')[0],'/electro/pcb/#solder-inspection');
 assert.equal(urls('PCB decoupling return path')[0],'/electro/pcb/#decoupling-layout');

@@ -753,5 +753,27 @@ photo:photo('Cyfrowy_czujnik_zbli%C5%BCeniowy_z_efektem_Halla.jpg','AgataOst','C
  ref:['XLSEMI XL4015 datasheet (Rev 2.0, PDF)','https://www.xlsemi.com/datasheet/XL4015-EN.pdf'],
  notes:[['Try the ideal buck converter exercise','/electro/#tools/simulations/buck-converter'],['TI: Understanding buck power stages (PDF)','https://www.ti.com/lit/an/slva057/slva057.pdf']],
  photo:photo('XL4015-based_CC-CV_buck_converter_modules_01.jpg','Retired electrician','CC0 1.0','Two XL4015-based buck converter boards showing toroidal inductors, electrolytic capacitors and trim potentiometers')
+},
+{
+ id:'selector-switch',topic:'Selector Switch',name:'Panel selector switch',category:1,sub:'Switching and control',level:'Beginner',
+ aliases:['mode selector','HAND OFF AUTO','maintained selector','XB5AD33','நிலைத் தேர்வு சுவிட்ச்','தேர்வு சுவிட்ச்'],
+ detail:'Selects a control mode by changing the states of one or more contacts.',
+ tamil:'கட்டுப்பாட்டுப் பலகையில் உள்ள தேர்வு சுவிட்சின் கைப்பிடியைத் திருப்பும்போது, அதன் மின் தொடர்புகளின் நிலை மாறும். நிலைத்திருக்கும் வகை தேர்ந்தெடுத்த நிலையிலேயே இருக்கும். ஸ்பிரிங் பொருத்தப்பட்ட வகையில், குறிப்பிட்ட நிலையிலிருந்து கையை விட்டதும் கைப்பிடி மீளும். கைப்பிடியின் நிலைகளை மட்டும் பார்த்து எந்தத் தொடர்பு மூடப்படும் என்று தீர்மானிக்க முடியாது.',
+ use:'Selecting a panel mode, for example HAND / OFF / AUTO. These are example panel labels, not a universal contact sequence.',
+ principle:'The knob moves a mechanism that operates one or more contacts. Detents define selectable positions. A maintained operator stays in the chosen position; a spring-return operator returns from specified positions when released.',
+ identify:'The representative photo shows a rotary handle above a stack of switching sections on an unmounted device. It is not the Schneider model in the reference. Count and identify contacts from the exact device diagram, not the handle positions or the number of visible sections alone.',
+ choose:'Check mounting size, positions, return action, the position-to-contact diagram and the exact electrical ratings. In the separate Schneider Harmony XB5AD33 example, the operator is 22 mm, stays in each of its three positions and is supplied with two normally open (NO) contacts.',
+ safety:'Use only a disconnected training sample for visual identification. Selecting OFF does not prove electrical isolation. A mode selector is not an emergency stop or a safety isolator.',
+ limits:'Three handle positions do not imply three poles or three throws. Two NO contacts and three positions alone do not tell you which contacts close in each position.',
+ related:['toggle-switch','push-button','contactor'],
+ labExercise:{
+  title:'Can three positions tell you which contacts close?',
+  en:'Two catalogue entries both say “three positions,” but one is maintained and the other returns from an end position. What else must you check before predicting the contact state at each position? Read the position-to-contact diagram for each assembled device.',
+  ta:'இரண்டு தேர்வு சுவிட்சுகளுக்கும் மூன்று நிலைகள் உள்ளன. ஒன்று தேர்ந்தெடுத்த நிலையிலேயே நிற்கும்; மற்றொன்று ஓர் இறுதி நிலையிலிருந்து தானாக மீளும். ஒவ்வொரு நிலையிலும் எந்தத் தொடர்பு மூடும் என்பதை அறிய, அந்தந்த மாடலின் தொடர்பு வரைபடத்தைப் பாருங்கள்.',
+  extension:'Paper exercise only. Compare manufacturer diagrams, not an energized panel.',
+  links:[['Schneider Electric: Harmony XB5 selector-switch contact arrangements','https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17719_MAIN%20%28bookmap%29_0000052086.xml/%24/_17719042_51082']]
+ },
+ ref:['Schneider Electric: Harmony XB5AD33 (separate model example)','https://www.se.com/in/en/product/XB5AD33/selector-switch-plastic-black-%C3%B822-3-positions-stay-put-2-no/'],
+ photo:photo('Selector_switch_3_pole_3_throw.jpg','Mithilrkadam','CC BY-SA 4.0','Black selector handle above a stack of blue switching sections on a workbench')
 }
 ];

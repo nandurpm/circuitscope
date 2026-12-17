@@ -40,6 +40,17 @@ class RenderTests(unittest.TestCase):
             with self.assertRaisesRegex(OSError, 'Insufficient'):
                 capture.render_frames(self.html, None, self.root/'test.mp4', 1)
 
+    def test_replaced_image_changes_preview(self):
+        self.html.write_text('<body style="margin:0"><img src="hero.png"><script>window.seek=()=>{}</script>')
+        for color, channel in [("red", 0), ("blue", 2)]:
+            Image.new("RGB", (720, 1280), color).save(self.hero)
+            video = capture.render_frames(self.html, None, self.root/"preview.mp4",
+                                          1/30, .5, workers=1, preview=True, assets=[self.hero])
+            pixel = subprocess.check_output(["ffmpeg", "-v", "error", "-i", video,
+                "-vf", "crop=8:8:32:32", "-frames:v", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"])
+            self.assertGreater(pixel[channel], 220)
+            self.assertLess(pixel[2-channel], 30)
+
     def test_overlay(self):
         with sync_playwright() as pw:
             browser = capture.launch_browser(pw.chromium)

@@ -123,7 +123,9 @@ def render(project,preview=False):
     theme=theme_for(lang,cfg["topic"],cfg.get("theme","auto"))
     assets={}
     for a in cfg.get("assets",[]):
-        if not str(a.get("source","")).strip() or str(a.get("license","")).strip().lower() in ("","unknown","unverified","public"):
+        if (not isinstance(a.get("source"), str) or not a["source"].strip()
+                or not isinstance(a.get("license"), str)
+                or a["license"].strip().lower() in ("","unknown","unverified","public")):
             raise ValueError("asset source and verified license required")
         f=resolve(a["path"])
         if not f.is_file(): raise FileNotFoundError(f)

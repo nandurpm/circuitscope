@@ -67,6 +67,10 @@ function mediaURL(value) {
     if (allowed && u.protocol === 'https:' && !u.username && !u.password && !u.port) return u.href;
   } catch { /* Invalid media URL: use the official embed instead. */ }
 }
+function proxiedImageURL(value) {
+  const source = mediaURL(value);
+  return source ? '/api/instagram-image?url=' + encodeURIComponent(source) : undefined;
+}
 function mediaItem(item) {
   if (!item) return;
   if (item.mediaType === 'VIDEO' || item.isReel === true) {
@@ -102,7 +106,7 @@ function showSlide() {
     item.controls = true;
     item.playsInline = true;
     item.preload = 'metadata';
-    if (slide.poster) item.poster = slide.poster;
+    if (slide.poster) item.poster = proxiedImageURL(slide.poster) || slide.poster;
     item.setAttribute('aria-label', title.textContent);
   } else {
     item.alt = slide.alt || (slides.length > 1 ? 'Slide ' + (index + 1) + ': ' : '') + title.textContent;
@@ -110,9 +114,15 @@ function showSlide() {
   item.referrerPolicy = 'no-referrer';
   const current = active;
   item.addEventListener('error', () => {
-    if (active === current && embed.firstElementChild === item) showFrame();
+    if (active !== current || embed.firstElementChild !== item) return;
+    const message = document.createElement('p');
+    message.className = 'instagram-media-error';
+    message.textContent = 'This media could not be loaded. Use “Open original” to view the Instagram post.';
+    controls.hidden = true;
+    official.hidden = true;
+    embed.replaceChildren(message);
   }, {once:true});
-  item.src = slide.src;
+  item.src = slide.kind === 'image' ? proxiedImageURL(slide.src) || slide.src : slide.src;
   embed.replaceChildren(item);
   controls.hidden = slides.length < 2;
   official.hidden = false;
@@ -156,7 +166,7 @@ for (const link of document.querySelectorAll('[data-reel-slot]')) {
     // A malformed catalog entry never replaces the working profile link.
   }
 }
-if (typeof player?.showModal === 'function') {
+if (player) {
   previous?.addEventListener('click', () => moveSlide(-1));
   next?.addEventListener('click', () => moveSlide(1));
   official?.addEventListener('click', () => { showFrame(); original.focus(); });
@@ -184,9 +194,14 @@ if (typeof player?.showModal === 'function') {
     }
     active = {src, slides:post?.slides || [], index:0};
     showSlide();
-    player.showModal();
+    if (typeof player.showModal === 'function') player.showModal();
+    else {
+      player.setAttribute('open', '');
+      player.setAttribute('data-fallback-open', '');
+      document.body.style.overflow = 'hidden';
+    }
   });
-  player.addEventListener('close', () => {
+  function resetViewer() {
     active = undefined;
     embed.replaceChildren();
     for (const element of [controls, official, original, captionPanel, captionTitle]) if (element) element.hidden = true;
@@ -194,6 +209,15 @@ if (typeof player?.showModal === 'function') {
     original.removeAttribute('href');
     title.textContent = 'Post viewer';
     trigger?.focus({preventScroll:true});
+  }
+  player.addEventListener('close', resetViewer);
+  player.addEventListener('click', event => {
+    if (typeof player.showModal === 'function' || !event.target.closest?.('#player form[method="dialog"] button')) return;
+    event.preventDefault();
+    player.removeAttribute('open');
+    player.removeAttribute('data-fallback-open');
+    document.body.style.overflow = '';
+    resetViewer();
   });
 }
 
@@ -289,7 +313,14 @@ async function loadLatestInstagramPosts() {
         let candidate = 0;
         function loadCover() {
           const rendition = covers[candidate++];
-          if (!rendition) { poster.remove(); return; }
+          if (!rendition) {
+            const message = document.createElement('span');
+            message.textContent = isPhoto ? 'Photo preview unavailable' : 'Media preview unavailable';
+            message.setAttribute('role', 'status');
+            poster.className += ' instagram-cover-error';
+            poster.replaceChildren(message);
+            return;
+          }
           const {src, width, height} = rendition;
           if (Number.isFinite(width) && width > 0 && Number.isFinite(height) && height > 0) {
             image.width = width;
@@ -298,9 +329,9 @@ async function loadLatestInstagramPosts() {
             image.removeAttribute('width');
             image.removeAttribute('height');
           }
-          image.src = src;
+          image.src = proxiedImageURL(src) || src;
         }
-        image.addEventListener('error', isPhoto ? loadCover : () => poster.remove());
+        image.addEventListener('error', loadCover);
         poster.append(image);
         card.append(poster);
         loadCover();

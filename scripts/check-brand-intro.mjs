@@ -5,7 +5,7 @@ const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 const [html, css, motion] = await Promise.all([
   read('../public/index.html'), read('../public/style.css'), read('../public/motion.js')
 ]);
-assert.match(html, /<header class="shell top"><div class="header-signature">\s*<h1 class="signature-wordmark"><a href="\/" aria-label="CircuitScope"><img[^>]+circuitscope-logo\.webp[^>]+width="560" height="149" alt="CircuitScope"/);
+assert.match(html, /<header class="shell top"><div class="header-signature">\s*<h1 class="signature-wordmark"><a href="\/" aria-label="CircuitScope"><img src="\/media\/brand\/circuitscope-web-lockup\.svg" width="560" height="149" alt="CircuitScope">/);
 assert.match(html, /<svg class="signature-circuit"[^>]+aria-hidden="true" focusable="false"/);
 assert.doesNotMatch(html, /brand-opening|Skip intro|data-theme-clock/);
 assert.doesNotMatch(motion, /showModal|sessionStorage|brand-opening/);
@@ -13,7 +13,7 @@ assert.match(css, /@media screen and \(prefers-reduced-motion: no-preference\) \
 assert.doesNotMatch(css, /brand-opening|opening-exit/);
 console.log('Original in-flow logo, decorative circuit, reduced-motion gate, no splash and no visible clock passed.');
 
-const logoImages = page => page.match(/<img\b[^>]*src="\/media\/brand\/circuitscope-(?:logo\.webp|symbol\.png)"[^>]*>/g) ?? [];
+const logoImages = page => page.match(/<img\b[^>]*src="\/media\/brand\/circuitscope-(?:logo\.webp|web-lockup\.svg|symbol\.png)"[^>]*>/g) ?? [];
 assert.equal(logoImages(html).length, 1, 'one visible logo image on home');
 assert.match(html, /<h1 class="signature-wordmark"><a href="\/" aria-label="CircuitScope">/);
 for (const note of ['dram-memory','flyback-diode','fan-capacitor','escalator-safety-switches']) {

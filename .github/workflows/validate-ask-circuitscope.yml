@@ -6,6 +6,7 @@ on:
       - '.github/workflows/validate-ask-circuitscope.yml'
       - 'data/**'
       - 'functions/api/ask.js'
+      - 'functions/api/instagram-image.js'
       - 'public/**'
       - 'scripts/**'
       - 'tests/ask-*.test.mjs'
@@ -25,6 +26,7 @@ jobs:
         with:
           node-version: '24'
       - run: node scripts/check-ask-search.mjs
+      - run: node scripts/check-instagram-image-proxy.mjs
       - run: node --test tests/ask-*.test.mjs
       - run: |
           node scripts/check-sitemap.mjs

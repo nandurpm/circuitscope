@@ -24,6 +24,7 @@ const source = await readFile(new URL('../public/studio.js', import.meta.url), '
 const cover = 'https://cdn.behold.pictures/image.webp';
 const second = 'https://scontent.cdninstagram.com/2.webp';
 const video = 'https://video.fbcdn.net/clip.mp4';
+const proxy = url => '/api/instagram-image?url=' + encodeURIComponent(url);
 const image = (url, altText) => ({mediaType:'IMAGE', mediaUrl:url, altText});
 const post = (id, day, mediaType, extra = {}) => ({
   permalink: 'https://www.instagram.com/' + (extra.isReel ? 'reel/' : 'p/') + id + '/?test=1',
@@ -42,16 +43,18 @@ const posts = [
   post('YT',30,'IMAGE',{permalink:'https://www.youtube.com/watch?v=abcdefghijk'}),
   post('OTHER',30,'STORY'), null
 ];
-async function render(feed) {
+async function render(feed, supportsModal = true) {
   const ids = ['explore','feed-status','player','embed','player-title','original','player-caption',
     'caption-title','official-embed','slide-controls','slide-prev','slide-next','slide-count'];
   const els = Object.fromEntries(ids.map(id => [id, new Element()]));
   const document = new Element();
+  document.body = {style:{}};
   els['feed-status'].textContent = 'Each note includes a diagram, a Tamil explanation, and a quick check.';
   document.querySelectorAll = () => [];
   document.querySelector = selector => els[selector.slice(1)] ?? null;
   document.getElementById = id => els[id] ?? null;
   document.createElement = tag => Object.assign(new Element(), {tag});
+  if (!supportsModal) els.player.showModal = undefined;
   await runInNewContext(source.replace('\nloadLatestInstagramPosts();','') + '\nloadLatestInstagramPosts()', {
     document, URL, console:{warn(){}}, AbortController, setTimeout, clearTimeout,
     fetch:async () => ({ok:true,json:async () => feed})
@@ -72,13 +75,20 @@ assert.equal(cards[0].children[0].children[0].width, 320);
 assert.equal(cards[0].children[0].children[0].height, 400);
 assert.equal(cards[1].children[0].children[0].width, 320);
 assert.equal(cards[1].children[0].children[0].height, 400);
-assert.equal(cards[0].children[0].children[0].fetchPriority, 'high');
+const firstCoverImage = cards[0].children[0].children[0];
+assert.equal(firstCoverImage.src, proxy(cover));
+assert.equal(firstCoverImage.alt, 'Diagram');
+assert.equal(cards[1].children[0].children[0].src, proxy(cover));
+assert.equal(firstCoverImage.fetchPriority, 'high');
 assert.equal(cards[2].children[0].children[0].fetchPriority, 'auto');
+firstCoverImage.listeners.error();
+assert.match(cards[0].children[0].className, /instagram-cover-error/);
+assert.equal(cards[0].children[0].children[0].textContent, 'Photo preview unavailable');
+assert.equal(cards[0].children[0].children[0].attrs.role, 'status');
 assert.deepEqual(bodies.map(body => body.children[1].textContent), [
   'Three slides','Photo','Original Reel','Regular video','Embed-only Reel','Incomplete carousel'
 ]);
 assert.match(bodies[0].children[2].textContent, /#CircuitScope/);
-assert.equal(cards[0].children[0].children[0].alt, 'Diagram');
 function open(i) {
   const link = bodies[i].children.at(-1);
   let prevented = false;
@@ -89,23 +99,25 @@ function open(i) {
 const current = () => els.embed.firstElementChild;
 const link = open(0);
 assert.equal(els['player-caption'].textContent, caption);
-assert.equal(current().src, cover);
+assert.equal(current().src, proxy(cover));
 assert.equal(els['slide-count'].textContent,'1 / 3');
 els['slide-next'].listeners.click();
 assert.equal(current().src,video);
 assert(current().controls && current().playsInline);
 els['slide-controls'].listeners.keydown({key:'ArrowRight',preventDefault(){}});
-assert.equal(current().src,second);
+assert.equal(current().src,proxy(second));
 els['slide-next'].listeners.click();
 assert.equal(els['slide-count'].textContent,'3 / 3');
 els['slide-prev'].listeners.click();
 assert.equal(els['slide-count'].textContent,'2 / 3');
 current().listeners.error();
-assert.equal(current().src,'https://www.instagram.com/p/C1/embed/');
+assert.equal(current().tag,'p');
+assert.match(current().textContent,/could not be loaded/);
+assert(els['official-embed'].hidden);
 assert.equal(els.original.href,'https://www.instagram.com/p/C1/');
 els.player.listeners.close();
 assert(link.focused && !current() && els['player-caption'].hidden);
-open(1); assert.equal(current().src,cover); assert(els['slide-controls'].hidden);
+open(1); assert.equal(current().src,proxy(cover)); assert(els['slide-controls'].hidden);
 open(2); assert.equal(current().src,video); assert.equal(current().tag,'video');
 els['official-embed'].listeners.click();
 assert.equal(current().src,'https://www.instagram.com/reel/R1/embed/');
@@ -118,4 +130,16 @@ for (const feed of [{username:'circuitscope.tech',posts:[]},{username:'other',po
   assert.equal(els.explore.previousSection,undefined);
   assert.match(els['feed-status'].textContent,/Each note includes/);
 }
-console.log('Eager initial covers, lazy later covers, full caption, photo, mixed carousel, video, Reel, controls, sorting, media validation, embed fallback and focus passed.');
+const fallback = await render({username:'circuitscope.tech',posts}, false);
+const fallbackLink = fallback.els.explore.previousSection.children[1].children[0].children.at(-1).children.at(-1);
+let fallbackPrevented = false;
+fallback.document.listeners.click({target:{closest:() => fallbackLink},preventDefault:() => { fallbackPrevented = true; }});
+assert(fallbackPrevented);
+assert.equal(fallback.els.player.attrs.open, '');
+assert.equal(fallback.els.player.attrs['data-fallback-open'], '');
+assert.equal(fallback.document.body.style.overflow, 'hidden');
+assert.equal(fallback.els.embed.firstElementChild.src, proxy(cover));
+fallback.els.player.listeners.click({target:{closest:selector => selector === '#player form[method="dialog"] button' ? {} : null},preventDefault(){}});
+assert.equal(fallback.els.player.attrs.open, undefined);
+assert.equal(fallback.document.body.style.overflow, '');
+console.log('Eager small previews, first-party image URLs, lazy later covers, full caption, photo, mixed carousel, video, Reel, controls, sorting, validation, error messaging and no-modal WebView fallback passed.');

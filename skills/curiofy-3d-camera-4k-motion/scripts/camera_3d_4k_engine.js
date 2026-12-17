@@ -33,9 +33,9 @@ function selectTheme(language,topic='',theme='auto') {
   if(typeof theme==='object' && theme!==null) return {...THEMES[language==='ta'?'circuitscope':'curiofy'],...theme};
   if(theme!=='auto'){if(!THEMES[theme])throw Error('Unknown theme');return THEMES[theme];}
   if(/\b(?:history|historical|invention|1820|1947|1968)\b/i.test(topic))return THEMES.historical;
-  if(/\b(?:laser|night|space|underwater|microscopic|dark)\b/i.test(topic))return THEMES['electric-cyan'];
+  if(/\b(?:lasers?|night|space|underwater|microscopic|dark)\b/i.test(topic))return THEMES['electric-cyan'];
   if(language==='ta')return THEMES.circuitscope;
-  if(/\b(?:factory|industrial|plc|motor|vfd)\b/i.test(topic))return THEMES.industrial;
+  if(/\b(?:factor(?:y|ies)|industrial|plcs?|motors?|vfds?)\b/i.test(topic))return THEMES.industrial;
   if(/\b(?:power|energy|voltage)\b/i.test(topic))return THEMES.energy;
   return THEMES.curiofy;
 }

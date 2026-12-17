@@ -13,7 +13,7 @@ import capture
 
 
 def attest(folder, account, lang):
-    record = dict(workbook_id="1cznA0HcM_T5KrgXXK5zEuHOlsCKgGrGzTg29CjBMxX8",
+    record = dict(workbook_id="test-sheet",
                   checked_at=datetime.now(timezone(timedelta(hours=5, minutes=30))).isoformat(),
                   account=account, topic="Test", language=lang, coverage_gaps=[],
                   reviewer="synthetic fixture", disposition="EXISTING",
@@ -25,7 +25,14 @@ def attest(folder, account, lang):
     return path
 
 
+@patch.object(prod, "EXPECTED_WORKBOOK_HASH", prod.hashlib.sha256(b"test-sheet").hexdigest())
 class ExportTests(unittest.TestCase):
+    def test_long_disk_estimates(self):
+        for seconds in (50, 65):
+            estimate = capture.disk_budget([250000,400000,600000,300000,350000], seconds*30)
+            self.assertTrue(1e9 < estimate < 6e9)
+        self.assertEqual(prod.theme_for("en","motors"), "industrial")
+
     def test_attestation(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = attest(Path(tmp), "circuitscope", "ta")

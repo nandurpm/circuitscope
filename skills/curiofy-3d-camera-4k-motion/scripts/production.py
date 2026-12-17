@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Final export entry point: mandatory duration, language, QA and original outro."""
 from datetime import datetime, timedelta, timezone
+import hashlib
 import argparse, json, math, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from capture import render_frames, launch_browser, checked
@@ -78,6 +79,9 @@ def append_original(body,out,master,scale):
     if not src.is_file() or not asset.is_file(): raise FileNotFoundError("approved CircuitScope video outro missing")
     checked([sys.executable,src,body,out])
 
+# Preserve the default workbook binding without embedding a live link.
+EXPECTED_WORKBOOK_HASH = "bfe0e835f79f0c141f4cf1feffbe9c2ffe5d5257a2ebbe303da6ff4cf4d5bd43"
+
 def validate_cms(path, account, topic, lang):
     if not path:
         raise ValueError("final export requires CMS attestation from the live workbook")
@@ -86,7 +90,7 @@ def validate_cms(path, account, topic, lang):
     tabs = {"Topic Register", "Personal Reels", "Publishing Log", "Production Tracker",
             "Idea Bank", "Duplicate Review", "Upcoming Calendar"}
     if (
-        evidence.get("workbook_id") != "1cznA0HcM_T5KrgXXK5zEuHOlsCKgGrGzTg29CjBMxX8"
+        hashlib.sha256(str(evidence.get("workbook_id")).encode()).hexdigest() != EXPECTED_WORKBOOK_HASH
         or evidence.get("account") != account
         or evidence.get("topic") != topic
         or evidence.get("language") != lang
@@ -109,6 +113,11 @@ def render(project,preview=False):
     def resolve(p): return (folder/p).resolve() if p else None
     lang=language(cfg["language"]); narration=resolve(cfg.get("narration")); html=resolve(cfg["html"])
     account = cfg.get("account")
+    profile = cfg.get("profile", "managed")
+    if profile not in ("managed", "generic"):
+        raise ValueError("Unknown profile")
+    if profile == "generic" and (account is not None or lang == "ta" or cfg.get("cms_evidence")):
+        raise ValueError("Generic requires unbranded English or Malayalam without account or CMS")
     if account is not None and account not in {"circuitscope", "personal"}:
         raise ValueError("account must be circuitscope or personal")
     if not preview and (narration is None or not narration.is_file()):
@@ -135,6 +144,10 @@ def render(project,preview=False):
         if f and f not in assets: raise ValueError(f"undeclared asset: {f}")
         return f
     font = cfg.get("font_family", "Noto Sans Tamil" if lang == "ta" else None)
+    if lang == "ml":
+        font = cfg.get("font_family", "Noto Sans Malayalam")
+        if font != "Noto Sans Malayalam":
+            raise ValueError("Malayalam requires Noto Sans Malayalam")
     if lang == "ta" and (not isinstance(font, str) or not font.strip()):
         raise ValueError("Tamil requires font_family")
     bgm=licensed(cfg.get("bgm"))
@@ -144,10 +157,10 @@ def render(project,preview=False):
     output=folder/"output"; output.mkdir(exist_ok=True)
     if preview:
         render_frames(html,None,output/"preview.mp4",plan["body_seconds"],.5,workers=cfg.get("workers",0),assets=assets,font_family=font,preview=True,theme=theme)
-        return {"preview":"silent unbranded scene preview","plan":plan,"theme":theme}
-    if account is None:
+        return {"preview":"silent unbranded scene preview","plan":plan,"profile":profile,"requested_theme":theme,"theme_application":"unverified"}
+    if profile == "managed" and account is None:
         raise ValueError("final export requires a destination account")
-    content_id = validate_cms(resolve(cfg.get("cms_evidence")), account, cfg["topic"], lang)
+    content_id = None if profile == "generic" else validate_cms(resolve(cfg.get("cms_evidence")), account, cfg["topic"], lang)
     personal_ml = lang == "ml" and account == "personal"
     master_name = "unbranded-4k" if personal_ml else "master-4k"
     if personal_ml:
@@ -166,7 +179,12 @@ def render(project,preview=False):
         raise ValueError("Tamil final requires Master Video, original logo, translation, cues and bilingual cover")
     final_paths=[output/name for name in ("master-4k.mp4", "unbranded-4k.mp4", "social-1080.mp4", "cover.png", "verification.json", "social-1080.outro.json")]
     if any(f.exists() for f in final_paths): raise FileExistsError("existing final outputs: use a new project or remove them explicitly")
-    work=output/".work"; work.mkdir(exist_ok=True)
+    workspace = output/".work"
+    workspace.mkdir(exist_ok=True)
+    work = workspace/"curiofy-render"
+    if work.is_symlink():
+        raise ValueError("Invalid work directory")
+    work.mkdir(exist_ok=True)
     audio=work/"mixed.m4a"
     mix_master_audio(narration,audio,plan["body_seconds"],cues,bgm,vo_speed=1.0)
     raw=render_frames(html,audio,work/"body-4k.mp4",plan["body_seconds"],2,workers=cfg.get("workers",0),assets=assets,theme=theme,font_family=font,intermediate=bool(subtitle_cues))
@@ -214,12 +232,15 @@ def render(project,preview=False):
             if results[name]["duration"] > cfg["maximum_seconds"] + 0.001:
                 raise RuntimeError("encoded duration exceeds the requested maximum")
         contact_sheet(f,work/(name+"-qa.png"),results[name]["duration"])
-    report={"plan":plan,"theme":theme,"language":lang,"checks":results,"manual_visual_audio_review":"required before publication","account":account,"content_id":content_id,"outro":"original Master renderer" if lang=="ta" else "NKM V2" if personal_ml else "not required"}
+    report={"plan":plan,"profile":profile,"requested_theme":theme,"theme_application":"unverified","language":lang,"checks":results,"manual_visual_audio_review":"required before publication","account":account,"content_id":content_id,"outro":"original Master renderer" if lang=="ta" else "NKM V2" if personal_ml else "not required"}
     (work/"verification.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
     for name in [f"{master_name}.mp4","social-1080.mp4","cover.png","verification.json",f"{master_name}-qa.png","social-1080-qa.png"]:
         shutil.move(work/name,output/name)
     if personal_ml:
         shutil.move(work/"social-1080.outro.json", output/"social-1080.outro.json")
+    shutil.rmtree(work)
+    if not any(workspace.iterdir()):
+        workspace.rmdir()
     return report
 
 def main():

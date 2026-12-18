@@ -17,6 +17,12 @@ The half-wave circuit makes one pulse every **20 ms** because it blocks the nega
 
 These are model values, not measurements or mains-wiring instructions. A real diode’s forward drop depends on the part, current, and temperature.
 
+## The bridge also needs enough input voltage
+
+The pulse rate describes how often a conducting pulse repeats, not how long the diodes conduct. In the fixed-drop model, the bridge output is `max(|V_in| − 1.4 V, 0 V)`. With the same 50 Hz input reduced to **1.0 V peak**, the half-wave circuit peaks at **0.30 V** across the load, but the bridge gives **0 V in this model** because two diode drops exceed the input even at its peak. The 1.4 V is not a universal turn-on threshold: a real diode’s current changes gradually with forward voltage. [Analog Devices’ diode lab](https://ez.analog.com/adiacademy/university-program/a/studentzone-articles/c/diodes-rectifiers/SA1003/adalm2000-diodes-and-diode-circuits) explains why basic diode rectifiers respond poorly to small signals.
+
+**தமிழில்:** இந்தக் கணக்கு மாதிரியில், 1 V உச்ச உள்ளீட்டில் ஒற்றை டையோடு கொண்ட திருத்தி 0.30 V வரை தரும். பிரிட்ஜில் இரண்டு டையோடுகளின் மொத்த மின்னழுத்த வீழ்ச்சி 1.4 V என்பதால், இந்த மாதிரியில் வெளியீடு 0 V.
+
 **Quick check:** If the input changes to 60 Hz, the unfiltered bridge pulses repeat at **120 Hz**, or about every **8.33 ms**.
 
 **Try it:** [Half-wave rectifier](https://circuitscope.pages.dev/electro/#tools/simulations/half-wave-rectifier) · [Full-wave bridge rectifier](https://circuitscope.pages.dev/electro/#tools/simulations/bridge-rectifier)

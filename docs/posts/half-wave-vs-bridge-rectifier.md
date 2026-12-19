@@ -23,7 +23,11 @@ The pulse rate describes how often a conducting pulse repeats, not how long the 
 
 **தமிழில்:** இந்தக் கணக்கு மாதிரியில், 1 V உச்ச உள்ளீட்டில் ஒற்றை டையோடு கொண்ட திருத்தி 0.30 V வரை தரும். பிரிட்ஜில் இரண்டு டையோடுகளின் மொத்த மின்னழுத்த வீழ்ச்சி 1.4 V என்பதால், இந்த மாதிரியில் வெளியீடு 0 V.
 
-**Quick check:** If the input changes to 60 Hz, the unfiltered bridge pulses repeat at **120 Hz**, or about every **8.33 ms**.
+For the original **5 V peak, 50 Hz** sine, the model conducts only after the input magnitude exceeds **1.4 V**. The first pulse therefore starts about **0.90 ms** after the zero crossing and ends about **9.10 ms** after it: a width of about **8.19 ms** (before rounding the endpoints). The next pulse starts **10 ms** after the first one starts. The width and the repetition interval are different.
+
+**தமிழில்:** 5 V உச்ச உள்ளீட்டில் ஒரு துடிப்பு சுமார் **8.19 ms** நீடிக்கும்; அடுத்த துடிப்பு தொடங்கும் இடைவெளி **10 ms**. துடிப்பின் அகலமும், துடிப்புகளுக்கு இடையேயான தொடக்க இடைவெளியும் ஒன்றல்ல.
+
+**Quick check:** At 60 Hz, provided the input peak still exceeds 1.4 V in this model, the unfiltered bridge pulses repeat at **120 Hz**, or about every **8.33 ms**.
 
 **Try it:** [Half-wave rectifier](https://circuitscope.pages.dev/electro/#tools/simulations/half-wave-rectifier) · [Full-wave bridge rectifier](https://circuitscope.pages.dev/electro/#tools/simulations/bridge-rectifier)
 

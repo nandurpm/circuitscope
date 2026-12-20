@@ -21,6 +21,12 @@ Assume each line has **200 pF** of total capacitance and every device that can p
 
 These are calculations, not measurements. On a real board, check the weakest device’s datasheet, supply and resistor tolerances, actual capacitance, and any onboard pull-ups already connected in parallel.
 
+## Why might a scope report 659 ns for the same edge?
+
+On the ideal **1.5 kΩ, 200 pF** edge above, `RC = 300 ns`. A 10%–90% measurement spans `RC × ln(9)` ≈ **659 ns**. The I²C Fast-mode check instead uses **30%–70%** of the bus supply: on this 3.3 V example, measure from **0.99 V** to **2.31 V**, giving `RC × ln(7/3)` ≈ **254 ns**. Comparing the 659 ns reading directly with the 300 ns I²C limit would give a false fail for this modeled edge. Check the scope’s measurement thresholds, or use voltage cursors if needed. The shortcut ratio applies only to an ideal exponential edge; on a real trace, use the specified thresholds directly.
+
+**தமிழில்:** அதே உயரும் அலைவடிவத்தை 10% முதல் 90% வரை அளந்தால் சுமார் **659 ns**. I²C Fast-mode வரம்போடு ஒப்பிட, 3.3 V பஸ்ஸில் **0.99 V முதல் 2.31 V** வரை அளக்க வேண்டும்; இந்தக் கணக்கு மாதிரியில் அது **254 ns**.
+
 ## What if several boards already have pull-ups?
 
 Pull-ups on the **same line and same 3.3 V rail** are in parallel. With identical resistors, divide one resistor's value by the number fitted. Keep the example's 200 pF fixed to isolate the resistor effect.

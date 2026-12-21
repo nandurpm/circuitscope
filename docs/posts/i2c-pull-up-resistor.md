@@ -50,6 +50,12 @@ Not necessarily. Keep the two 2.2 kΩ pull-ups from the table, now assume **±5%
 
 **தமிழில்:** பெயரளவு கணக்கு சரியாக இருந்தாலும், மின்வழங்கல் மின்னழுத்தம் உயர்ந்து மின்தடை குறைந்தால் LOW நிலையில் அதிக மின்னோட்டம் தேவைப்படும். Rise time-ஐ அதிகபட்ச மின்தடை மற்றும் capacitance வைத்து தனியாகச் சரிபார்க்க வேண்டும்.
 
+## Can the scope probe use up that margin?
+
+Yes. With the same **1.155 kΩ** pull-up and **300 pF** unprobed bus, the model gives **294 ns**. If the probe adds **10 pF** at the tip, the total becomes **310 pF**, giving `ln(7/3) × 1.155 kΩ × 310 pF` ≈ **303 ns** over the same 30%–70% interval. In this model, the probe alone moves the edge past the 300 ns limit. That does not establish that the unprobed circuit fails. Check the probe’s specified tip capacitance before drawing a conclusion near the limit. The 10 pF value is an assumption, not a universal probe rating. [Tektronix explains how probe capacitance slows measured edges](https://www.tek.com/en/documents/application-note/how-oscilloscope-probes-affect-your-measurement).
+
+**தமிழில்:** 300 pF பஸ்ஸில் probe மேலும் 10 pF சேர்த்தால், இந்தக் கணக்கு மாதிரியில் rise time **294 ns-லிருந்து 303 ns** ஆக அதிகரிக்கும். Probe இணைக்காமல் இருந்த பஸ் வரம்பை மீறுகிறது என்று இதை மட்டும் வைத்து முடிவு செய்ய முடியாது.
+
 **Quick check:** If capacitance halves while the resistor stays the same, the calculated rise time halves too.
 
 **Reference:** [Texas Instruments, I2C Bus Pullup Resistor Calculation, §2 and Table 2-1](https://www.ti.com/lit/an/slva689a/slva689a.pdf#page=3).

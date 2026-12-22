@@ -48,6 +48,8 @@ Not necessarily. Keep the two 2.2 kΩ pull-ups from the table, now assume **±5%
 - **Check LOW with the highest rail and smallest resistance:** (3.6 V − 0.4 V) / 1.045 kΩ ≈ **3.06 mA**. That exceeds the assumed 3 mA guarantee, even though the nominal row passed. It does not prove that a particular device will fail; it means the stated guarantee does not cover this case.
 - **Check rise time with the largest resistance and capacitance:** 0.8473 × 1.155 kΩ × 300 pF ≈ **294 ns**. This is under 300 ns, but leaves only about **6 ns** of calculated margin.
 
+For a **single equivalent pull-up rated ±5%**, the LOW check requires a nominal value of at least `[(3.6 V − 0.4 V) / 3 mA] / 0.95`, or **1,122.8 Ω**. The rise-time check caps the nominal value at `[300 ns / (ln(7/3) × 300 pF)] / 1.05`, or **1,124.0 Ω**. That window is only about **1.2 Ω** wide. For comparison, a **1.12 kΩ ±1%** pull-up would need **2.89 mA** at the LOW corner and give about **288 ns** at the rise-time corner. It passes these two modeled checks, but still needs validation on the assembled bus.
+
 **தமிழில்:** பெயரளவு கணக்கு சரியாக இருந்தாலும், மின்வழங்கல் மின்னழுத்தம் உயர்ந்து மின்தடை குறைந்தால் LOW நிலையில் அதிக மின்னோட்டம் தேவைப்படும். Rise time-ஐ அதிகபட்ச மின்தடை மற்றும் capacitance வைத்து தனியாகச் சரிபார்க்க வேண்டும்.
 
 ## Can the scope probe use up that margin?

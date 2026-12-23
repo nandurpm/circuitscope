@@ -69,6 +69,16 @@ assert.equal(section.id, 'latest-instagram');
 assert.equal(section.children[0].textContent, 'Latest on Instagram');
 const cards = section.children[1].children;
 const bodies = cards.map(card => card.children.at(-1));
+// The narrow-screen CSS must target single photos, not carousels or videos.
+for (const [i, card] of cards.entries()) {
+  assert.equal(card.className.includes('instagram-card--photo'), i === 1);
+  if (card.children[0].className) {
+    assert.equal(card.children[0].className.includes('instagram-cover--photo'), i === 1);
+  }
+}
+const css = await readFile(new URL('../public/style.css', import.meta.url), 'utf8');
+assert.match(css, /@media\s*\(max-width:\s*650px\)\s*\{\s*\.home \.instagram-card--photo \.instagram-cover--photo img\s*\{\s*width:\s*100%;\s*height:\s*auto;\s*max-height:\s*none;\s*\}\s*\}/);
+
 assert.equal(cards[0].children[0].children[0].loading, 'eager');
 assert.equal(cards[1].children[0].children[0].loading, 'eager');
 assert.equal(cards[2].children[0].children[0].loading, 'lazy');

@@ -27,6 +27,7 @@ jobs:
           node-version: '24'
       - run: node scripts/check-ask-search.mjs
       - run: node scripts/check-instagram-image-proxy.mjs
+      - run: node scripts/check-instagram-feed.mjs
       - run: node --test tests/ask-*.test.mjs
       - run: |
           node scripts/check-sitemap.mjs

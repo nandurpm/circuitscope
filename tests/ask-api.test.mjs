@@ -85,7 +85,7 @@ test('Gemini quota failure falls to bound Workers AI and limits completion', asy
   assert.equal(data.provider, 'workers-ai');
   assert.deepEqual(calls.map(c => c[0]), ['admit', 'gemini', 'workers']);
   assert.equal(calls[2][1], ASK_MODELS['workers-ai']);
-  assert.equal(calls[2][2].max_tokens, 72);
+  assert.equal(calls[2][2].max_tokens, 160);
   assert.deepEqual(logs.filter(([, , code]) => code !== 'not-configured-or-plan-unverified'), [['[ask]', 'gemini', 'quota']]);
 });
 
@@ -144,12 +144,12 @@ test('three free providers preserve Workers AI reserve after consecutive stalls'
   };
   const workers = env.AI.run;
   env.AI.run = async (...args) => {
-    await delay(1250);
+    await delay(3400);
     return workers(...args);
   };
   const start = Date.now();
   const data = await (await run({ request: request(), env })).json();
-  assert.equal(ASK_LIMITS.totalMs, 4100);
+  assert.equal(ASK_LIMITS.totalMs, 11000);
   assert.equal(data.mode, 'ai');
   assert.equal(data.provider, 'workers-ai');
   assert.deepEqual(calls.map(c => c[0]), ['admit', 'router', 'gemini', 'workers']);
@@ -399,7 +399,7 @@ for (const [label, workers, expected] of [
   const {run,env,calls} = harness({workers,overrides:{GEMINI_API_KEY:undefined,OpenRouter_API_Key:undefined}});
   const data=await (await run({request:request({question:'மின்தடையின் வேலை என்ன?'}),env})).json();
   assert.equal(data.mode,expected);
-  assert.equal(calls.find(c=>c[0]==='workers')[2].max_tokens,128);
+  assert.equal(calls.find(c=>c[0]==='workers')[2].max_tokens,160);
   assert(data.results.some(r=>r.url==='/components/resistor/'));
 });
 

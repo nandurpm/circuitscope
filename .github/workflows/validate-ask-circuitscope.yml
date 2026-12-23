@@ -35,3 +35,8 @@ jobs:
           node scripts/check-field-guide-search.mjs
           node scripts/check-component-library.mjs
           node scripts/check-electro-lab.mjs
+          node scripts/check-circuit-models.mjs
+          node scripts/check-contactor-model.mjs
+          node scripts/check-virtual-meter.mjs
+          node scripts/check-time-themes.mjs
+          node scripts/check-reels.mjs --offline

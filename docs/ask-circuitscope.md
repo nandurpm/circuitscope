@@ -4,7 +4,7 @@ Ask CircuitScope lives at `/ask/`; the optional AI endpoint is `POST /api/ask`. 
 
 ## Preview
 
-Leave the existing Cloudflare Pages Git configuration unchanged: framework None, no build command, output directory `public`. The Pages Function lives under repository-root `functions/`; `public/_routes.json` routes only `/api/ask` through Functions, keeping static/navigation assets independent. A non-production branch receives the normal Pages preview. Do not set production bindings or publish from this branch.
+Leave the existing Cloudflare Pages Git configuration unchanged: framework None, no build command, output directory `public`. The Pages Function lives under repository-root `functions/`; `public/_routes.json` routes `/api/ask` and `/api/instagram-image` through Functions, keeping static/navigation assets independent. The second endpoint proxies allowlisted Instagram media for image display. A non-production branch receives the normal Pages preview. Do not set production bindings or publish from this branch.
 
 The checked-in index is rebuilt from published CircuitScope source material, not an external API:
 

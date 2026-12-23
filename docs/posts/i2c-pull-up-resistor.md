@@ -48,11 +48,15 @@ Not necessarily. Keep the two 2.2 kΩ pull-ups from the table, now assume **±5%
 - **Check LOW with the highest rail and smallest resistance:** (3.6 V − 0.4 V) / 1.045 kΩ ≈ **3.06 mA**. That exceeds the assumed 3 mA guarantee, even though the nominal row passed. It does not prove that a particular device will fail; it means the stated guarantee does not cover this case.
 - **Check rise time with the largest resistance and capacitance:** 0.8473 × 1.155 kΩ × 300 pF ≈ **294 ns**. This is under 300 ns, but leaves only about **6 ns** of calculated margin.
 
+For a **single equivalent pull-up rated ±5%**, the LOW check requires a nominal value of at least `[(3.6 V − 0.4 V) / 3 mA] / 0.95`, or **1,122.8 Ω**. The rise-time check caps the nominal value at `[300 ns / (ln(7/3) × 300 pF)] / 1.05`, or **1,124.0 Ω**. That window is only about **1.2 Ω** wide. For comparison, a **1.12 kΩ ±1%** pull-up would need **2.89 mA** at the LOW corner and give about **288 ns** at the rise-time corner. It passes these two modeled checks, but still needs validation on the assembled bus.
+
 **தமிழில்:** பெயரளவு கணக்கு சரியாக இருந்தாலும், மின்வழங்கல் மின்னழுத்தம் உயர்ந்து மின்தடை குறைந்தால் LOW நிலையில் அதிக மின்னோட்டம் தேவைப்படும். Rise time-ஐ அதிகபட்ச மின்தடை மற்றும் capacitance வைத்து தனியாகச் சரிபார்க்க வேண்டும்.
 
 ## Can the scope probe use up that margin?
 
 Yes. With the same **1.155 kΩ** pull-up and **300 pF** unprobed bus, the model gives **294 ns**. If the probe adds **10 pF** at the tip, the total becomes **310 pF**, giving `ln(7/3) × 1.155 kΩ × 310 pF` ≈ **303 ns** over the same 30%–70% interval. In this model, the probe alone moves the edge past the 300 ns limit. That does not establish that the unprobed circuit fails. Check the probe’s specified tip capacitance before drawing a conclusion near the limit. The 10 pF value is an assumption, not a universal probe rating. [Tektronix explains how probe capacitance slows measured edges](https://www.tek.com/en/documents/application-note/how-oscilloscope-probes-affect-your-measurement).
+
+For comparison, use the **1.12 kΩ ±1%** equivalent pull-up from the tolerance example. At its maximum resistance (**1.1312 kΩ**), the 300 ns limit allows about **313 pF** total, calculated as `300 ns / (ln(7/3) × 1.1312 kΩ)`. On a 300 pF bus, that leaves about **13 pF** for the probe tip and any added connection capacitance combined. Adding **10 pF** gives about **297 ns**; adding **15 pF** gives about **302 ns**. This is a calculated measurement budget, not a recommended probe rating or a hardware test.
 
 **தமிழில்:** 300 pF பஸ்ஸில் probe மேலும் 10 pF சேர்த்தால், இந்தக் கணக்கு மாதிரியில் rise time **294 ns-லிருந்து 303 ns** ஆக அதிகரிக்கும். Probe இணைக்காமல் இருந்த பஸ் வரம்பை மீறுகிறது என்று இதை மட்டும் வைத்து முடிவு செய்ய முடியாது.
 

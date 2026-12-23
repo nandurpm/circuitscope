@@ -4,7 +4,7 @@ import { answerFormat, checkArtifact } from '/assets/ask-format.mjs';
 const MAX_QUESTION = 400;
 const MAX_RESULTS = 6;
 const INDEX_TIMEOUT_MS = 3000;
-const ANSWER_TIMEOUT_MS = 4500;
+const ANSWER_TIMEOUT_MS = 13000;
 const form = document.querySelector('#ask-form');
 const questionField = document.querySelector('#ask-question');
 const examples = document.querySelector('#ask-examples');

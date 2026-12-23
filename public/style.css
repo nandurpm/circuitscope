@@ -604,3 +604,9 @@ dialog:not([open]) { display: none; }
   .home .top nav a { grid-column: span 2; overflow-wrap: normal; }
   .home .top nav a:nth-last-child(-n+2) { grid-column: span 3; }
 }
+
+/* Single photos on phones fill the card at their natural aspect ratio.
+   The homepage's later generic image height cap must not override this. */
+@media (max-width: 650px) {
+ .home .instagram-card--photo .instagram-cover--photo img { width: 100%; height: auto; max-height: none; }
+}

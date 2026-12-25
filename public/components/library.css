@@ -1,5 +1,5 @@
 .component-library .top nav a[href="/components/"]{color:var(--accent);text-decoration:underline;text-underline-offset:.35em}
-.encyclopedia{max-width:76rem;padding-block:1.2rem 3.5rem;overflow-wrap:anywhere}
+.encyclopedia{max-width:100%;padding-block:1.2rem 3.5rem;overflow-wrap:anywhere}
 .crumb{font-size:.86rem;color:var(--muted);margin-bottom:clamp(1.45rem,4vw,3.2rem)}
 .component-library h1{font-size:clamp(2.1rem,6.2vw,5rem);max-width:17ch}
 .encyclopedia h2{font-size:clamp(1.6rem,3.3vw,2.65rem);margin:0 0 .8rem}

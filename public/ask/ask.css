@@ -5,7 +5,7 @@
   text-underline-offset: .35em;
 }
 .ask-main {
-  max-width: 72rem;
+  max-width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   grid-template-areas: "crumb crumb" "intro intro" "question examples" "output output" "browse browse";

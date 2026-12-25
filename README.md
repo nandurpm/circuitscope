@@ -50,6 +50,16 @@ The initial Component Library adds photo-led bilingual profiles. Edit the source
 | `public/studio.js` | Topic search, filters, video dialog, and latest-Reels feed |
 | `public/reels.js` | Confirmed source URLs for the curated video slots |
 | `public/media/` | Checked-in illustrations, cover artwork, and social preview |
+| `public/components/` | Component library profiles |
+| `public/electro/` | ELECTRO Lab interactive lessons and tools |
+| `public/ask/` | Ask CircuitScope search page |
+| `functions/` | Cloudflare Pages Functions (Ask API, Instagram proxy) |
+| `workers/ask-limiter/` | Rate-limiter Worker for Ask CircuitScope |
+| `data/` | Structured source data for generated pages |
+| `docs/posts/` | Field-guide posts |
+| `skills/` | Video-production skills |
+| `scripts/` | Build and check scripts |
+| `tests/` | Ask CircuitScope tests (`node --test tests/ask-*.test.mjs`) |
 | `docs/wiki/` | Publishing, deployment, and verification handbook |
 
 ## Publish

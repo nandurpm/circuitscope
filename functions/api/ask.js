@@ -243,22 +243,41 @@ async function attempt(provider, env, userText, signal, fetcher, logger, format,
   }
   if (provider === 'workers-ai') {
     const tamil = /[\u0b80-\u0bff]/u.test(userText.split('\n', 1)[0]);
-    if (tamil && format === 'answer') messages[0].content += ' For this question, give one complete short Tamil sentence ending with a period.';
+    const tamilAnswer = tamil && format === 'answer';
+    if (tamilAnswer) messages[0].content += ' For this question, give one complete short Tamil sentence ending with a period.';
     const data = await env.AI.run(ASK_MODELS[provider], {
-      messages, stream: false, max_tokens: format === 'answer' ? 160 : 192, temperature: 0.2,
+      messages, stream: false,
+      // Tamil tokenizes heavily; 160 tokens truncated most Tamil answers.
+      max_tokens: tamilAnswer ? 320 : format === 'answer' ? 160 : 192, temperature: 0.2,
     });
     const choice = data?.choices?.[0];
     const finish = choice?.finish_reason ?? data?.finish_reason;
+    const answer = choice?.message?.content ?? data?.response;
+    // A length-truncated Tamil answer still contains usable complete
+    // sentences; keep that prefix instead of discarding the whole answer.
+    const tamilPrefix = () => {
+      if (!tamilAnswer || typeof answer !== 'string') return null;
+      const prefix = answer.trim().match(/^[\s\S]*[.!?।][”"’']?(?=\s|$)/u)?.[0]?.trim();
+      return prefix && /[\u0b80-\u0bff]/u.test(prefix)
+        && prefix.length <= ASK_LIMITS.answer ? prefix : null;
+    };
     if (finish != null && finish !== 'stop') {
+      const prefix = finish === 'length' ? tamilPrefix() : null;
+      if (prefix) return prefix;
       logEvent(logger, provider, finish === 'length' ? 'completion-limit' : 'incomplete-completion');
       return null;
     }
-    const answer = choice?.message?.content ?? data?.response;
-    if (tamil && format === 'answer' && (typeof answer !== 'string'
-      || !/[\u0b80-\u0bff]/u.test(answer) || !/[.!?।][”"’']?$/u.test(answer.trim())
-      || answer.trim().length > ASK_LIMITS.answer)) {
-      logEvent(logger, provider, 'incomplete-tamil');
-      return null;
+    if (tamilAnswer) {
+      const text = typeof answer === 'string' ? answer.trim() : '';
+      // Accept a substantive Tamil answer the model finished (finish 'stop')
+      // even without terminal punctuation; legacy responses with no finish
+      // reason must still end a sentence so fragments stay rejected.
+      const complete = /[.!?।][”"’']?$/u.test(text) || finish === 'stop';
+      if (!/[\u0b80-\u0bff]/u.test(text) || text.length < 10 || !complete) {
+        logEvent(logger, provider, 'incomplete-tamil');
+        return null;
+      }
+      if (text.length > ASK_LIMITS.answer) return tamilPrefix();
     }
     return answer;
   }

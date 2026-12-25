@@ -391,16 +391,26 @@ test('a stalled limiter fails closed without delaying static search indefinitely
 });
 for (const [label, workers, expected] of [
   ['complete Tamil', {choices:[{finish_reason:'stop',message:{content:'மின்தடை மின்னோட்டத்தைக் கட்டுப்படுத்துகிறது.'}}]}, 'ai'],
-  ['explicit length', {choices:[{finish_reason:'length',message:{content:'மின்தடை மின்னோட்டத்தைக் கட்டுப்படுத்துகிறது.'}}]}, 'search'],
+  ['Tamil without terminal period', {choices:[{finish_reason:'stop',message:{content:'மின்தடை மின்னோட்டத்தைக் கட்டுப்படுத்துகிறது'}}]}, 'ai'],
+  ['explicit length', {choices:[{finish_reason:'length',message:{content:'மின்தடை மின்னோட்டத்தைக் கட்டுப்படுத்துகிறது.'}}]}, 'ai'],
   ['legacy fragment', {response:'மின்தடை மின்னோட்டத்தைக் கட்டு'}, 'search'],
   ['wrong-language legacy', {response:'A resistor limits current.'}, 'search'],
+  ['wrong-language finished', {choices:[{finish_reason:'stop',message:{content:'A resistor limits current'}}]}, 'search'],
   ['valid legacy', {response:'மின்தடை மின்னோட்டத்தைக் கட்டுப்படுத்துகிறது.'}, 'ai'],
 ]) test(label, async () => {
   const {run,env,calls} = harness({workers,overrides:{GEMINI_API_KEY:undefined,OpenRouter_API_Key:undefined}});
   const data=await (await run({request:request({question:'மின்தடையின் வேலை என்ன?'}),env})).json();
   assert.equal(data.mode,expected);
-  assert.equal(calls.find(c=>c[0]==='workers')[2].max_tokens,160);
+  assert.equal(calls.find(c=>c[0]==='workers')[2].max_tokens,320);
   assert(data.results.some(r=>r.url==='/components/resistor/'));
+});
+
+test('length-truncated Tamil keeps the complete-sentence prefix', async () => {
+  const workers = {choices:[{finish_reason:'length',message:{content:'மின்தடை மின்னோட்டத்தைக் கட்டுப்படுத்துகிறது. இது மின் ஆற்றலை வெப்பமாக மாற்றி'}}]};
+  const {run,env} = harness({workers,overrides:{GEMINI_API_KEY:undefined,OpenRouter_API_Key:undefined}});
+  const data=await (await run({request:request({question:'மின்தடையின் வேலை என்ன?'}),env})).json();
+  assert.equal(data.mode,'ai');
+  assert.equal(data.answer,'மின்தடை மின்னோட்டத்தைக் கட்டுப்படுத்துகிறது.');
 });
 
 for (const [format,response,kind] of [

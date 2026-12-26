@@ -69,7 +69,15 @@ function mediaURL(value) {
 }
 function proxiedImageURL(value) {
   const source = mediaURL(value);
-  return source ? '/api/instagram-image?url=' + encodeURIComponent(source) : undefined;
+  if (!source) return undefined;
+  // Behold's picture CDN is built for embedding and serves the image
+  // directly; routing it through our proxy added a slow extra hop that
+  // left covers and the viewer blank in the app's WebView on slow
+  // connections. Only Instagram/Facebook CDN URLs (which block hotlink
+  // referrers) still go through the first-party proxy.
+  const host = new URL(source).hostname;
+  if (host === 'behold.pictures' || host.endsWith('.behold.pictures')) return source;
+  return '/api/instagram-image?url=' + encodeURIComponent(source);
 }
 function mediaItem(item) {
   if (!item) return;
@@ -135,6 +143,18 @@ function showSlide() {
   });
   item.src = slide.kind === 'image' ? proxiedImageURL(slide.src) || slide.src : slide.src;
   embed.replaceChildren(item);
+  if (slide.kind === 'image') {
+    // A stalled image load (slow connection in the app WebView) must not
+    // leave a blank viewer: if nothing has rendered shortly, fall back
+    // to the official Instagram embed, which resolves fresh media.
+    const loadTimer = setTimeout(() => {
+      if (active !== current || embed.firstElementChild !== item) return;
+      if (!item.complete || !item.naturalWidth) {
+        if (current.src) showFrame();
+      }
+    }, 10000);
+    item.addEventListener('load', () => clearTimeout(loadTimer), {once:true});
+  }
   if (slide.kind === 'video' && typeof item.play === 'function') {
     // Opening the viewer was the user's play intent; browsers that still
     // block audible autoplay simply leave the video paused with controls.
@@ -259,7 +279,7 @@ function instagramCoverCandidates(post, firstImage, isPhoto) {
   const originalPhoto = isPhoto ? {mediaUrl:post.mediaUrl} : null;
   const childOriginal = firstImage?.mediaUrl ? {mediaUrl:firstImage.mediaUrl} : null;
   const sources = isPhoto
-    ? [post.sizes?.large, post.sizes?.full, post.sizes?.medium, originalPhoto, post.sizes?.small, thumb]
+    ? [post.sizes?.medium, post.sizes?.small, post.sizes?.large, originalPhoto, post.sizes?.full, thumb]
     : [post.sizes?.small, thumb, post.sizes?.medium,
       firstImage?.sizes?.small, firstImage?.sizes?.medium, childOriginal];
   const seen = new Set();
@@ -351,6 +371,12 @@ async function loadLatestInstagramPosts() {
           image.src = proxiedImageURL(src) || src;
         }
         image.addEventListener('error', loadCover);
+        // Reserve the cover's space up front so the card never collapses
+        // to an empty strip while the image is still loading.
+        const first = covers[0];
+        if (first && first.width > 0 && first.height > 0) {
+          poster.style.aspectRatio = first.width + ' / ' + first.height;
+        }
         poster.append(image);
         card.append(poster);
         loadCover();

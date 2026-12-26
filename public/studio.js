@@ -47,7 +47,6 @@ const embed = document.querySelector('#embed');
 const title = document.querySelector('#player-title');
 const original = document.querySelector('#original');
 let trigger;
-const feedMedia = new WeakMap();
 const captionPanel = document.querySelector('#player-caption');
 const captionTitle = document.querySelector('#caption-title');
 const official = document.querySelector('#official-embed');
@@ -57,39 +56,6 @@ const next = document.querySelector('#slide-next');
 const counter = document.querySelector('#slide-count');
 let active;
 
-function mediaURL(value) {
-  if (typeof value !== 'string') return;
-  try {
-    const u = new URL(value);
-    const host = u.hostname;
-    const allowed = ['behold.pictures', 'cdninstagram.com', 'fbcdn.net'].some(
-      domain => host === domain || host.endsWith('.' + domain));
-    if (allowed && u.protocol === 'https:' && !u.username && !u.password && !u.port) return u.href;
-  } catch { /* Invalid media URL: use the official embed instead. */ }
-}
-function proxiedImageURL(value) {
-  const source = mediaURL(value);
-  if (!source) return undefined;
-  // Behold's picture CDN is built for embedding and serves the image
-  // directly; routing it through our proxy added a slow extra hop that
-  // left covers and the viewer blank in the app's WebView on slow
-  // connections. Only Instagram/Facebook CDN URLs (which block hotlink
-  // referrers) still go through the first-party proxy.
-  const host = new URL(source).hostname;
-  if (host === 'behold.pictures' || host.endsWith('.behold.pictures')) return source;
-  return '/api/instagram-image?url=' + encodeURIComponent(source);
-}
-function mediaItem(item) {
-  if (!item) return;
-  if (item.mediaType === 'VIDEO' || item.isReel === true) {
-    const src = mediaURL(item.mediaUrl);
-    if (src) return {kind:'video', src, poster:mediaURL(item.sizes?.large?.mediaUrl) || mediaURL(item.thumbnailUrl)};
-  } else if (item.mediaType === 'IMAGE') {
-    const src = [item.sizes?.large?.mediaUrl, item.sizes?.full?.mediaUrl,
-      item.sizes?.medium?.mediaUrl, item.mediaUrl].map(mediaURL).find(Boolean);
-    if (src) return {kind:'image', src, alt:typeof item.altText === 'string' ? item.altText : ''};
-  }
-}
 function showFrame() {
   if (!active) return;
   if (controls) controls.hidden = true;
@@ -103,69 +69,7 @@ function showFrame() {
   frame.src = active.src;
   embed.replaceChildren(frame);
 }
-function showSlide() {
-  if (!active) return;
-  const {slides, index} = active;
-  const slide = slides[index];
-  if (!slide) { showFrame(); return; }
-  const item = document.createElement(slide.kind === 'video' ? 'video' : 'img');
-  item.className = 'viewer-content';
-  if (slide.kind === 'video') {
-    item.controls = true;
-    item.playsInline = true;
-    item.preload = 'metadata';
-    if (slide.poster) item.poster = proxiedImageURL(slide.poster) || slide.poster;
-    item.setAttribute('aria-label', title.textContent);
-  } else {
-    item.alt = slide.alt || (slides.length > 1 ? 'Slide ' + (index + 1) + ': ' : '') + title.textContent;
-  }
-  item.referrerPolicy = 'no-referrer';
-  const current = active;
-  let triedDirectImage = false;
-  item.addEventListener('error', () => {
-    if (active !== current || embed.firstElementChild !== item) return;
-    // A proxied photo can fail while the original CDN copy still works.
-    if (slide.kind === 'image' && !triedDirectImage && item.src !== slide.src) {
-      triedDirectImage = true;
-      item.src = slide.src;
-      return;
-    }
-    // Behold's signed media URLs expire (the current reel's direct video URL
-    // returns 403), while the official Instagram embed resolves fresh media,
-    // so fall back to the embed instead of leaving a dead error message.
-    if (current.src) { showFrame(); return; }
-    const message = document.createElement('p');
-    message.className = 'instagram-media-error';
-    message.textContent = 'This media could not be loaded. Use “Open original” to view the Instagram post.';
-    controls.hidden = true;
-    official.hidden = true;
-    embed.replaceChildren(message);
-  });
-  item.src = slide.kind === 'image' ? proxiedImageURL(slide.src) || slide.src : slide.src;
-  embed.replaceChildren(item);
-  if (slide.kind === 'image') {
-    // A stalled image load (slow connection in the app WebView) must not
-    // leave a blank viewer: if nothing has rendered shortly, fall back
-    // to the official Instagram embed, which resolves fresh media.
-    const loadTimer = setTimeout(() => {
-      if (active !== current || embed.firstElementChild !== item) return;
-      if (!item.complete || !item.naturalWidth) {
-        if (current.src) showFrame();
-      }
-    }, 10000);
-    item.addEventListener('load', () => clearTimeout(loadTimer), {once:true});
-  }
-  if (slide.kind === 'video' && typeof item.play === 'function') {
-    // Opening the viewer was the user's play intent; browsers that still
-    // block audible autoplay simply leave the video paused with controls.
-    item.play()?.catch?.(() => {});
-  }
-  controls.hidden = slides.length < 2;
-  official.hidden = false;
-  counter.textContent = (index + 1) + ' / ' + slides.length;
-  previous.setAttribute('aria-disabled', String(index === 0));
-  next.setAttribute('aria-disabled', String(index === slides.length - 1));
-}
+function showSlide() { showFrame(); }
 function moveSlide(delta) {
   if (!active || controls.hidden) return;
   const index = active.index + delta;
@@ -219,16 +123,15 @@ if (player) {
     if (!src) return;
     event.preventDefault();
     trigger = link;
-    const post = feedMedia.get(link);
-    title.textContent = post?.label || link.getAttribute('aria-label') ||
+    title.textContent = link.getAttribute('aria-label') ||
       document.getElementById('r-' + link.dataset.platformPost)?.textContent || 'Post viewer';
     original.href = link.href;
     original.hidden = false;
     if (captionPanel && captionTitle) {
-      captionPanel.textContent = post?.caption || '';
-      captionTitle.hidden = captionPanel.hidden = !captionPanel.textContent;
+      captionPanel.textContent = '';
+      captionTitle.hidden = captionPanel.hidden = true;
     }
-    active = {src, slides:post?.slides || [], index:0};
+    active = {src, slides:[], index:0};
     showSlide();
     if (typeof player.showModal === 'function') player.showModal();
     else {
@@ -257,181 +160,87 @@ if (player) {
   });
 }
 
-function instagramGalleryEntries(feedPosts) {
-  const entries = [];
-  const displayed = new Set();
-  const posts = feedPosts.filter(post => post?.isReel === true || ['IMAGE', 'CAROUSEL_ALBUM', 'VIDEO'].includes(post?.mediaType))
-    .sort((left, right) => (Date.parse(right.timestamp) || 0) - (Date.parse(left.timestamp) || 0));
 
-  for (const post of posts) {
-    const permalink = typeof post.permalink === 'string' &&
-      post.permalink.match(/^https:\/\/(?:www\.)?instagram\.com\/(?:reel|p)\/([\w-]+)\/?(?:[?#].*)?$/i);
-    if (!permalink || displayed.has(permalink[1])) continue;
-    displayed.add(permalink[1]);
-    entries.push({post, shortcode:permalink[1]});
-  }
-  return entries;
-}
 
-// Photos need a readable rendition in the feed itself, not just in the full viewer.
-function instagramCoverCandidates(post, firstImage, isPhoto) {
-  const thumb = post.thumbnailUrl ? {mediaUrl:post.thumbnailUrl} : null;
-  const originalPhoto = isPhoto ? {mediaUrl:post.mediaUrl} : null;
-  const childOriginal = firstImage?.mediaUrl ? {mediaUrl:firstImage.mediaUrl} : null;
-  const sources = isPhoto
-    ? [post.sizes?.medium, post.sizes?.small, post.sizes?.large, originalPhoto, post.sizes?.full, thumb]
-    : [post.sizes?.small, thumb, post.sizes?.medium,
-      firstImage?.sizes?.small, firstImage?.sizes?.medium, childOriginal];
-  const seen = new Set();
-  return sources.flatMap(source => {
-    const src = mediaURL(source?.mediaUrl);
-    if (!src || seen.has(src)) return [];
-    seen.add(src);
-    return [{src, width:Number(source.width), height:Number(source.height)}];
-  });
-}
-
-async function loadLatestInstagramPosts() {
-  const library = document.getElementById('explore');
-  if (!library) return;
-
+// Latest YouTube uploads, fetched automatically via /api/youtube-latest
+// (the channel's public uploads feed). New videos and Shorts appear here
+// with no code change. Click-to-play facade: nothing from YouTube loads
+// until the visitor taps play, which also keeps the app WebView light.
+async function loadLatestYouTubeVideos() {
+  const grid = document.getElementById('youtube-grid');
+  const status = document.getElementById('youtube-status');
+  if (!grid || !status) return;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
+  const timer = setTimeout(() => controller.abort(), 10000);
   try {
-    const response = await fetch('https://feeds.behold.so/Ak3hnVrK1KrcMvPSf3tg', {
-      credentials: 'omit',
-      signal: controller.signal
-    });
-    if (!response.ok) throw new Error('Feed HTTP ' + response.status);
-
-    const feed = await response.json();
-    if (feed?.username !== 'circuitscope.tech' || !Array.isArray(feed.posts)) throw new Error('Invalid feed format');
-
-    const section = document.createElement('section');
-    section.id = 'latest-instagram';
-    section.className = 'library shell';
-    section.setAttribute('aria-labelledby', 'latest-instagram-title');
-
-    const heading = document.createElement('h2');
-    heading.id = 'latest-instagram-title';
-    heading.className = 'section-head';
-    heading.textContent = 'Latest on Instagram';
-
-    const grid = document.createElement('div');
-    grid.className = 'instagram-grid';
-    const entries = instagramGalleryEntries(feed.posts);
-    for (const [index, {post, shortcode}] of entries.entries()) {
-      const reel = post.isReel === true;
-      const album = !reel && post.mediaType === 'CAROUSEL_ALBUM';
-      const type = reel ? 'Reel' : album ? 'Carousel' : post.mediaType === 'VIDEO' ? 'Video' : 'Photo';
+    const response = await fetch('/api/youtube-latest', {credentials:'omit', signal:controller.signal});
+    if (!response.ok) throw new Error('YouTube feed HTTP ' + response.status);
+    const data = await response.json();
+    const videos = Array.isArray(data?.videos) ? data.videos.filter(v => /^[\w-]{11}$/.test(v?.id || '')) : [];
+    if (!videos.length) throw new Error('No videos in feed');
+    for (const [index, video] of videos.slice(0, 9).entries()) {
       const card = document.createElement('article');
-      card.className = type === 'Photo' ? 'reel instagram-card instagram-card--photo' : 'reel instagram-card';
-
-      const firstImage = Array.isArray(post.children)
-        ? post.children.find(child => child?.mediaType === 'IMAGE') : undefined;
-      const isPhoto = type === 'Photo' && post.mediaType === 'IMAGE';
-      const covers = instagramCoverCandidates(post, firstImage, isPhoto);
-      const caption = [post.caption, post.prunedCaption].find(value => typeof value === 'string' && value.trim())?.trim() || '';
-      const slides = album && Array.isArray(post.children) ? post.children.map(mediaItem) : [mediaItem(post)];
-      const fullSlides = slides.length && slides.every(Boolean) ? slides : [];
-      let poster;
-      if (covers.length) {
-        poster = document.createElement('div');
-        poster.className = isPhoto ? 'instagram-cover instagram-cover--photo' : 'instagram-cover';
-        const image = document.createElement('img');
-        const alt = post.altText || firstImage?.altText;
-        image.alt = typeof alt === 'string' ? alt : '';
-        // The auto-fetched feed is small, and lazy covers below the fold do
-        // not reliably trigger inside the Android app's embedded WebView
-        // (only the first few photos appeared there), so load covers eagerly
-        // and only defer a much longer feed beyond the first dozen cards.
-        image.loading = index < 12 ? 'eager' : 'lazy';
-        image.fetchPriority = index < 2 ? 'high' : 'auto';
-        image.decoding = 'async';
-        image.referrerPolicy = 'no-referrer';
-        let candidate = 0;
-        function loadCover() {
-          const rendition = covers[candidate++];
-          if (!rendition) {
-            const message = document.createElement('span');
-            message.textContent = isPhoto ? 'Photo preview unavailable' : 'Media preview unavailable';
-            message.setAttribute('role', 'status');
-            poster.className += ' instagram-cover-error';
-            poster.replaceChildren(message);
-            return;
-          }
-          const {src, width, height} = rendition;
-          if (Number.isFinite(width) && width > 0 && Number.isFinite(height) && height > 0) {
-            image.width = width;
-            image.height = height;
-          } else {
-            image.removeAttribute('width');
-            image.removeAttribute('height');
-          }
-          image.src = proxiedImageURL(src) || src;
-        }
-        image.addEventListener('error', loadCover);
-        // Reserve the cover's space up front so the card never collapses
-        // to an empty strip while the image is still loading.
-        const first = covers[0];
-        if (first && first.width > 0 && first.height > 0) {
-          poster.style.aspectRatio = first.width + ' / ' + first.height;
-        }
-        poster.append(image);
-        card.append(poster);
-        loadCover();
-      }
-
+      card.className = 'youtube-card';
+      const facade = document.createElement('button');
+      facade.type = 'button';
+      facade.className = 'youtube-facade';
+      facade.setAttribute('aria-label', 'Play video: ' + (video.title || 'CircuitScope video'));
+      const thumb = document.createElement('img');
+      thumb.src = 'https://i.ytimg.com/vi/' + video.id + '/hqdefault.jpg';
+      thumb.alt = '';
+      thumb.width = 480; thumb.height = 360;
+      // Eager thumbnails: lazy images below the fold do not reliably
+      // trigger inside the Android app's embedded WebView.
+      thumb.loading = index < 6 ? 'eager' : 'lazy';
+      thumb.decoding = 'async';
+      thumb.referrerPolicy = 'no-referrer';
+      const play = document.createElement('span');
+      play.className = 'youtube-play';
+      play.setAttribute('aria-hidden', 'true');
+      play.textContent = '▶';
+      facade.append(thumb, play);
+      facade.addEventListener('click', () => {
+        const frame = document.createElement('iframe');
+        frame.className = 'youtube-frame';
+        frame.title = video.title || 'CircuitScope video';
+        frame.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; web-share; fullscreen';
+        frame.allowFullscreen = true;
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + video.id + '?autoplay=1&rel=0';
+        facade.replaceWith(frame);
+      }, {once:true});
       const body = document.createElement('div');
-      body.className = 'reel-body';
-      const title = document.createElement('h3');
-      const firstLine = typeof caption === 'string' ? caption.split(/\r?\n/).find(line => line.trim())?.trim() : '';
-      const characters = Array.from(firstLine || '');
-      title.textContent = characters.length > 100
-        ? characters.slice(0, 100).join('').trimEnd() + '…'
-        : firstLine || 'CircuitScope ' + type.toLowerCase();
-
-      const link = document.createElement('a');
-      link.className = 'channel-button instagram-action';
-      link.href = post.permalink.split(/[?#]/)[0];
-      link.dataset.platformPost = shortcode;
-      link.textContent = reel ? 'Watch Reel' : album ? 'View full carousel' : type === 'Video' ? 'Play video' : 'View full photo';
-      link.setAttribute('aria-label', link.textContent + ': ' + title.textContent);
-      const label = document.createElement('p');
-      label.className = 'eyebrow instagram-kind';
-      label.textContent = type;
-      body.append(label, title);
-      if (caption && caption !== title.textContent) {
-        const preview = document.createElement('p');
-        const rest = caption.startsWith(firstLine || '') ? caption.slice(firstLine?.length || 0).trim() : caption;
-        const previewChars = Array.from(rest);
-        preview.className = 'instagram-preview';
-        preview.textContent = previewChars.length > 180 ? previewChars.slice(0, 180).join('').trimEnd() + '…' : rest;
-        if (rest) body.append(preview);
+      body.className = 'youtube-card-body';
+      const heading = document.createElement('h3');
+      heading.textContent = video.title || 'CircuitScope video';
+      body.append(heading);
+      if (video.published) {
+        const date = document.createElement('p');
+        date.className = 'youtube-date';
+        const parsed = new Date(video.published);
+        date.textContent = Number.isNaN(parsed.getTime()) ? '' :
+          parsed.toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
+        if (date.textContent) body.append(date);
       }
-      feedMedia.set(link, {label:title.textContent, caption, slides:fullSlides});
-      // Tapping the cover itself opens the viewer too, not just the button.
-      if (poster) {
-        poster.style.cursor = 'pointer';
-        poster.addEventListener('click', () => link.click());
-      }
-      body.append(link);
-      card.append(body);
+      const watch = document.createElement('a');
+      watch.className = 'channel-button youtube-watch';
+      watch.href = 'https://www.youtube.com/watch?v=' + video.id;
+      watch.target = '_blank';
+      watch.rel = 'noopener noreferrer';
+      watch.textContent = 'Watch on YouTube ↗';
+      body.append(watch);
+      card.append(facade, body);
       grid.append(card);
     }
-
-    if (entries.length) {
-      section.append(heading, grid);
-      library.before(section);
-    }
+    status.textContent = 'New uploads and Shorts appear here automatically. Tap a thumbnail to play it on this page.';
   } catch (error) {
-    console.warn('CircuitScope Instagram feed unavailable', error);
+    console.warn('CircuitScope YouTube feed unavailable', error);
+    status.textContent = 'Latest videos could not be loaded here right now — use “Open YouTube channel” above to watch them on YouTube.';
   } finally {
     clearTimeout(timer);
   }
 }
-
-loadLatestInstagramPosts();
+loadLatestYouTubeVideos();
 
 const copyButton = document.getElementById('share-note');
 if (copyButton) {

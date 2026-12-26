@@ -1,5 +1,1 @@
-{
-  "version": 1,
-  "include": ["/api/ask", "/api/instagram-image"],
-  "exclude": []
-}
+{"exclude":[],"include":["/api/ask","/api/youtube-latest"],"version":1}

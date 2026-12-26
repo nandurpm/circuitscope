@@ -7,6 +7,7 @@ class Element {
   dataset = {};
   attrs = {};
   listeners = {};
+  style = {};
   get firstElementChild() { return this.children[0]; }
   setAttribute(key, value) { this.attrs[key] = value; }
   getAttribute(key) { return this.attrs[key]; }
@@ -81,7 +82,9 @@ assert.match(css, /@media\s*\(max-width:\s*650px\)\s*\{\s*\.home \.instagram-car
 
 assert.equal(cards[0].children[0].children[0].loading, 'eager');
 assert.equal(cards[1].children[0].children[0].loading, 'eager');
-assert.equal(cards[2].children[0].children[0].loading, 'lazy');
+// All covers of the small auto-fetched feed load eagerly: lazy below-fold
+// covers do not reliably trigger in the Android app's embedded WebView.
+assert.equal(cards[2].children[0].children[0].loading, 'eager');
 assert.equal(cards[0].children[0].children[0].width, 320);
 assert.equal(cards[0].children[0].children[0].height, 400);
 const firstCoverImage = cards[0].children[0].children[0];
@@ -113,6 +116,10 @@ function open(i) {
   return link;
 }
 const current = () => els.embed.firstElementChild;
+let coverClicks = 0;
+bodies[0].children.at(-1).click = () => { coverClicks++; };
+cards[0].children[0].listeners.click();
+assert.equal(coverClicks, 1);
 const link = open(0);
 assert.equal(els['player-caption'].textContent, caption);
 assert.equal(current().src, proxy(cover));
@@ -127,13 +134,20 @@ assert.equal(els['slide-count'].textContent,'3 / 3');
 els['slide-prev'].listeners.click();
 assert.equal(els['slide-count'].textContent,'2 / 3');
 current().listeners.error();
-assert.equal(current().tag,'p');
-assert.match(current().textContent,/could not be loaded/);
+// An expired signed media URL falls back to the official Instagram embed.
+assert.equal(current().tag,'iframe');
+assert.equal(current().src,'https://www.instagram.com/p/C1/embed/');
 assert(els['official-embed'].hidden);
+assert(els['slide-controls'].hidden);
 assert.equal(els.original.href,'https://www.instagram.com/p/C1/');
 els.player.listeners.close();
 assert(link.focused && !current() && els['player-caption'].hidden);
 open(1); assert.equal(current().src,proxy(fullPhoto)); assert(els['slide-controls'].hidden);
+current().listeners.error();
+assert.equal(current().src,fullPhoto);
+current().listeners.error();
+assert.equal(current().tag,'iframe');
+assert.equal(current().src,'https://www.instagram.com/p/P1/embed/');
 open(2); assert.equal(current().src,video); assert.equal(current().tag,'video');
 els['official-embed'].listeners.click();
 assert.equal(current().src,'https://www.instagram.com/reel/R1/embed/');
@@ -158,4 +172,4 @@ assert.equal(fallback.els.embed.firstElementChild.src, proxy(cover));
 fallback.els.player.listeners.click({target:{closest:selector => selector === '#player form[method="dialog"] button' ? {} : null},preventDefault(){}});
 assert.equal(fallback.els.player.attrs.open, undefined);
 assert.equal(fallback.document.body.style.overflow, '');
-console.log('Eager small previews, first-party image URLs, lazy later covers, full caption, photo, mixed carousel, video, Reel, controls, sorting, validation, error messaging and no-modal WebView fallback passed.');
+console.log('Eager feed covers, tappable covers, first-party image URLs, direct-image and official-embed fallbacks, full caption, photo, mixed carousel, video, Reel, controls, sorting, validation and no-modal WebView fallback passed.');

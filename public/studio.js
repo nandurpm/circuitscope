@@ -113,17 +113,33 @@ function showSlide() {
   }
   item.referrerPolicy = 'no-referrer';
   const current = active;
+  let triedDirectImage = false;
   item.addEventListener('error', () => {
     if (active !== current || embed.firstElementChild !== item) return;
+    // A proxied photo can fail while the original CDN copy still works.
+    if (slide.kind === 'image' && !triedDirectImage && item.src !== slide.src) {
+      triedDirectImage = true;
+      item.src = slide.src;
+      return;
+    }
+    // Behold's signed media URLs expire (the current reel's direct video URL
+    // returns 403), while the official Instagram embed resolves fresh media,
+    // so fall back to the embed instead of leaving a dead error message.
+    if (current.src) { showFrame(); return; }
     const message = document.createElement('p');
     message.className = 'instagram-media-error';
     message.textContent = 'This media could not be loaded. Use “Open original” to view the Instagram post.';
     controls.hidden = true;
     official.hidden = true;
     embed.replaceChildren(message);
-  }, {once:true});
+  });
   item.src = slide.kind === 'image' ? proxiedImageURL(slide.src) || slide.src : slide.src;
   embed.replaceChildren(item);
+  if (slide.kind === 'video' && typeof item.play === 'function') {
+    // Opening the viewer was the user's play intent; browsers that still
+    // block audible autoplay simply leave the video paused with controls.
+    item.play()?.catch?.(() => {});
+  }
   controls.hidden = slides.length < 2;
   official.hidden = false;
   counter.textContent = (index + 1) + ' / ' + slides.length;
@@ -298,15 +314,18 @@ async function loadLatestInstagramPosts() {
       const caption = [post.caption, post.prunedCaption].find(value => typeof value === 'string' && value.trim())?.trim() || '';
       const slides = album && Array.isArray(post.children) ? post.children.map(mediaItem) : [mediaItem(post)];
       const fullSlides = slides.length && slides.every(Boolean) ? slides : [];
+      let poster;
       if (covers.length) {
-        const poster = document.createElement('div');
+        poster = document.createElement('div');
         poster.className = isPhoto ? 'instagram-cover instagram-cover--photo' : 'instagram-cover';
         const image = document.createElement('img');
         const alt = post.altText || firstImage?.altText;
         image.alt = typeof alt === 'string' ? alt : '';
-        // Load the first visible feed covers immediately in embedded mobile WebViews;
-        // keep off-screen cards lazy so a longer feed does not fetch every image up front.
-        image.loading = index < 2 ? 'eager' : 'lazy';
+        // The auto-fetched feed is small, and lazy covers below the fold do
+        // not reliably trigger inside the Android app's embedded WebView
+        // (only the first few photos appeared there), so load covers eagerly
+        // and only defer a much longer feed beyond the first dozen cards.
+        image.loading = index < 12 ? 'eager' : 'lazy';
         image.fetchPriority = index < 2 ? 'high' : 'auto';
         image.decoding = 'async';
         image.referrerPolicy = 'no-referrer';
@@ -365,6 +384,11 @@ async function loadLatestInstagramPosts() {
         if (rest) body.append(preview);
       }
       feedMedia.set(link, {label:title.textContent, caption, slides:fullSlides});
+      // Tapping the cover itself opens the viewer too, not just the button.
+      if (poster) {
+        poster.style.cursor = 'pointer';
+        poster.addEventListener('click', () => link.click());
+      }
       body.append(link);
       card.append(body);
       grid.append(card);

@@ -4,6 +4,13 @@ function person(o){
   const wm=o.woman, sk=wm?'#97603f':(o.sk||'#9c6643'), skd=wm?'#7f4f33':'#86563a', sh=o.shirt, shd=o.shirtD, cp=uid('p');
   const SL=[-140,194], SR=[140,194], H=o.hands||{};
   const arm=(S,side,T,P)=>{
+    // Free both arms for expressive dance only when no explicit arm target or hand-held prop exists.
+    if(A&&A.pose==='dance'&&!T&&!P&&!o.prop){
+      const u=Math.sin((A.ph||0)*Math.PI*2), lift=side<0?-1:1;
+      const W=[side*(178+58*(side<0?u:-u)),560+lift*125*u];
+      const E=elbowFor(S,W,200,180,side);
+      return [E,W,null];
+    }
     if(!T&&P){ // forward kinematics: shoulder and forearm angles, mirrored for the left arm
       const d=Math.PI/180, E=[S[0]+side*200*Math.cos(P.ua*d), S[1]+200*Math.sin(P.ua*d)];
       return [E,[E[0]+side*180*Math.cos(P.fa*d), E[1]+180*Math.sin(P.fa*d)], side>0?P.ha:180-P.ha];

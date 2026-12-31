@@ -66,7 +66,7 @@ Projects made before v2 have an `index.html` without `animals.js`: add
 `<script src="/engine/animals.js"></script>` after `rig.js` to use the animals.
 
 ### Bundled Cast Add-on (`engine/cast.js`, `engine/cast2.js`, `engine/cast_pose.js`)
-The 51-character draft Cast Add-on (`CAST.*` and `ANIMAL.*`) is bundled in `engine/` alongside `references/GEMINI_NOTES.md`:
+The 51-entry Cast Add-on (`CAST.*` and `ANIMAL.*`) is bundled in `engine/` alongside `references/GEMINI_NOTES.md`:
 - Load `engine/cast.js` + `engine/cast2.js` after `rig.js` for standing/talking/waving.
 - Load `engine/cast_pose.js` **instead of** `cast.js` (followed by `cast2.js`) for `dance`, `walk`, and `sit` poses via `window.ANIM = {pose, ph, k, ...}`.
 - Note: `toddler` has no walk/sit/dance in `cast_pose.js`, and default mouth animation in `cast.js` is pattern-based unless driven by audio-synced `mouth` in `rig.js`.

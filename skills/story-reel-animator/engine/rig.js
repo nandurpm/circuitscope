@@ -224,7 +224,7 @@ function man(o){
   if(o.umb&&!o.umbSkip){g+=umbrellaFront(Object.assign({x:WR[0],y:WR[1]},o.umb));g+=gripHand(WR[0],WR[1],sk);}
   // head
   g+=_headFor(o,ht);
-  return `<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(g,ht,1128)}</g>`;
+  return `<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(g,ht,1128)}</g>`;
 }
 // child in school uniform. origin head centre
 function kid(o){
@@ -263,7 +263,7 @@ function kid(o){
     g+=gripHand(W[0],W[1],sk,.72,sgn);
   }
   g+=`<g transform="scale(.94)">${_headFor(Object.assign({kid:1},o),ht)}</g>`;
-  return `<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(g,ht,792)}</g>`;
+  return `<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(g,ht,792)}</g>`;
 }
 
 // ---- two-bone arm: shoulder S to wrist W; elbow bends outward (side = -1 left, +1 right) ----
@@ -319,7 +319,7 @@ function woman(o){
   g+=_headFor(Object.assign({woman:1},o),ht);
   // o.part: 'all' (default) | 'body' (no forearms/hands) | 'hands' (only forearms/hands, to draw over a counter)
   const out=o.part==='body'?g:o.part==='hands'?hs:g.replace('<!--HANDS-->','')+hs;
-  return `<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(out,ht,1128)}</g>`;
+  return `<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(out,ht,1128)}</g>`;
 }
 // top-down forearm + hand reaching in from outside the frame. W = wrist, ang = finger direction (deg)
 function handTop(W,ang,{len=700,col,s=1,bangle=true,w=120,skin,skinD}={}){
@@ -364,7 +364,7 @@ window.girl=function(o){
   }
   g+=braids;
   g+=`<g transform="scale(.94)">${_headFor(Object.assign({kid:1,hairStyle:'girl'},o),ht)}</g>`;
-  return `<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(g,ht,792)}</g>`;
+  return `<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(g,ht,792)}</g>`;
 };
 
 // young adult. o.gender 'woman'(default)|'man'; o.outfit 'kurta'|'casual' (tee + jeans). feet at y≈1128
@@ -403,7 +403,7 @@ window.youth=function(o){
   }
   g+=_headFor(Object.assign(wm?{woman:1,hairStyle:'long'}:{},o),ht);
   const out=o.part==='body'?g:o.part==='hands'?hs:g+hs;
-  return `<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(out,ht,1128)}</g>`;
+  return `<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(out,ht,1128)}</g>`;
 };
 
 // Ammoomma / Appooppan. o.gender 'woman'(default)|'man'; o.stick (walking stick in the right hand);
@@ -418,7 +418,7 @@ window.elder=function(o){
   // woman(): body, then stick, then hands on top. hands.R is given in un-scaled coords so it meets the stick.
   const hands=Object.assign({},a.hands,{R:[G[0]*h,fy*(1-h)+G[1]*h]}), A=Object.assign(a,{hands,handAng:Object.assign({R:100},a.handAng)});
   if(o.part==='body') return woman(A);
-  const wrap=s=>`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(s,h,fy)}</g>`;
+  const wrap=s=>`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(s,h,fy)}</g>`;
   if(o.part==='hands') return wrap(stick)+woman(A);
   return woman(Object.assign({},A,{part:'body'}))+wrap(stick)+woman(Object.assign({},A,{part:'hands'}));
 };
@@ -426,7 +426,7 @@ window.elder=function(o){
 // ================= v2.1 extended Kerala cast (9 new characters) =================
 function _wrapCast(o, inner){
   const ht=o.height??1;
-  return `<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(inner,ht,1128)}</g>`;
+  return `<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(inner,ht,1128)}</g>`;
 }
 
 // 1. Tea-shop Chettan: white sleeveless banyan, teal checked lungi, shoulder thorthu, optional chaya glass
@@ -502,7 +502,7 @@ window.policeConstable=function(o){
   }, o);
   const m=man(base);
   // overlay police details (epaulettes, chest pockets, black belt with gold buckle, khaki cap)
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(
     _wide(`
       <path d="M-148,158 L-88,138 L-82,158 L-142,178Z M148,158 L88,138 L82,158 L142,178Z" fill="#3b3228"/>
       <rect x="-112" y="246" width="66" height="58" rx="6" fill="#9c8d62" stroke="#6e6140" stroke-width="3"/>
@@ -533,7 +533,7 @@ window.schoolTeacher=function(o){
   }, o);
   const w=woman(base);
   if(!showProp) return w;
-  const book=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(
+  const book=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(
     `<g transform="translate(-8,388) rotate(-8)">
       <rect x="-78" y="-92" width="156" height="184" rx="10" fill="#2c7b96" stroke="#1b5468" stroke-width="4"/>
       <rect x="-56" y="-66" width="112" height="24" rx="4" fill="#f2efe9"/>
@@ -549,7 +549,7 @@ window.nurse=function(o){
     blouse:'#f5f6f8', blouseD:'#d4d8de', saree:'#f5f6f8', sareeD:'#d4d8de'
   }, o);
   const w=woman(base);
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(
     _wide(`
       <path d="M-54,148 C-76,264 -54,368 0,368 C54,368 76,264 54,148" fill="none" stroke="#2a2f36" stroke-width="10" stroke-linecap="round"/>
       <line x1="0" y1="368" x2="0" y2="416" stroke="#2a2f36" stroke-width="9"/>
@@ -658,7 +658,7 @@ window.postman=function(o){
     handR:showProp?[-54,436]:undefined
   }, o);
   const m=man(base);
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(
     _wide(`
       <line x1="-112" y1="154" x2="178" y2="542" stroke="#5e3b22" stroke-width="22" stroke-linecap="round"/>
       <rect x="132" y="516" width="124" height="106" rx="14" fill="#6b4428" stroke="#472b17" stroke-width="4"/>
@@ -689,7 +689,7 @@ window.liftTechnician=function(o){
     handR:showProp?[-94,458]:undefined
   }, o);
   const m=man(base);
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(
     _wide(`
       <rect x="-94" y="156" width="28" height="366" fill="#f2741f"/>
       <rect x="66" y="156" width="28" height="366" fill="#f2741f"/>
@@ -744,7 +744,7 @@ window.tamilBride=function(o){
     jas+=`<circle cx="${f1(-xx)}" cy="${f1(yy)}" r="10.5" fill="#fbf9f3" stroke="#d9d2c0" stroke-width="1.5"/>`;
     jas+=`<circle cx="${f1(xx)}" cy="${f1(yy)}" r="10.5" fill="#fbf9f3" stroke="#d9d2c0" stroke-width="1.5"/>`;
   }
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(
     _wide(`
       ${!o.noLower?`
         <path d="M-170,1048 L170,1048 L174,1100 Q0,1114 -174,1100 Z" fill="#e4b838"/>
@@ -792,7 +792,7 @@ window.tamilGroom=function(o){
     ];
     garland=pts.map(([cx,cy,col,r])=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" stroke="#c9bca4" stroke-width="2.2"/>`).join('');
   }
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(
     _wide(`
       <path d="M-164,538 L164,538 L174,1104 Q0,1118 -174,1104 Z" fill="#f7f1df"/>
       <path d="M-164,538 L164,538 L174,1104 Q0,1118 -174,1104 Z" fill="url(#shadeX)" opacity=".35"/>
@@ -815,7 +815,7 @@ window.busConductor=function(o){
   const base=Object.assign({shirt:'#9c8d64',shirtD:'#7a6e4c',lower:'trousers',pant:'#7d704e',mustache:true,hang:!showProp},o);
   if(showProp&&!o.handR) base.handR=[-105,465];
   const m=man(base);
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <line x1="-112" y1="154" x2="112" y2="546" stroke="#5a3820" stroke-width="18" stroke-linecap="round"/>
     <rect x="64" y="534" width="112" height="114" rx="14" fill="#6b4426" stroke="#472b16" stroke-width="3"/>
     <path d="M64,562 Q120,584 176,562" fill="none" stroke="#472b16" stroke-width="3"/>
@@ -832,7 +832,7 @@ window.shopkeeper=function(o){
   const base=Object.assign({shirt:'#6c9bc2',shirtD:'#4e789c',lower:'mundu',mustache:true,hang:!showProp},o);
   const m=man(base);
   if(!showProp) return m;
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <rect x="-86" y="430" width="172" height="148" rx="16" fill="#b89468" stroke="#8a6c45" stroke-width="3.5"/>
     <text x="0" y="514" text-anchor="middle" fill="#4f3920" font-family="Quicksand,sans-serif" font-size="38" font-weight="800">RICE</text>
   `,b),ht,1128)}</g>`;
@@ -850,7 +850,7 @@ window.keralaBride=function(o){
     garland=pts.map(([cx,cy,col,r])=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" stroke="#c9bca4" stroke-width="2"/>`).join('');
   }
   for(let i=0;i<5;i++){const yy=-48+i*30, xx=80+i*2.5; jas+=`<circle cx="${f1(-xx)}" cy="${f1(yy)}" r="10" fill="#fbf9f3" stroke="#d9d2c0" stroke-width="1.5"/><circle cx="${f1(xx)}" cy="${f1(yy)}" r="10" fill="#fbf9f3" stroke="#d9d2c0" stroke-width="1.5"/>`;}
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     ${!o.noLower?`<path d="M-170,1054 L170,1054 L174,1096 Q0,1110 -174,1096 Z" fill="#e4b838"/>`:''}
     <path d="M44,124 L-138,528" fill="none" stroke="#e4b838" stroke-width="14" stroke-linecap="round"/>
     <path d="M-38,136 Q0,214 38,136" fill="none" stroke="#e8bf44" stroke-width="7"/>
@@ -873,7 +873,7 @@ window.keralaGroom=function(o){
     const pts=[[-74,142,'#faf7f0',15],[-66,184,'#d42c3e',16],[-56,228,'#faf7f0',15],[-46,274,'#d42c3e',16],[-34,320,'#faf7f0',15],[-18,364,'#d42c3e',16],[0,384,'#faf7f0',16],[18,364,'#d42c3e',16],[34,320,'#faf7f0',15],[46,274,'#d42c3e',16],[56,228,'#faf7f0',15],[66,184,'#d42c3e',16],[74,142,'#faf7f0',15]];
     garland=pts.map(([cx,cy,col,r])=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" stroke="#c9bca4" stroke-width="2"/>`).join('');
   }
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <path d="M-164,538 L164,538 L174,1104 Q0,1118 -174,1104 Z" fill="#f7f2e3"/>
     <path d="M-171,1054 L171,1054 L174,1090 Q0,1102 -174,1090 Z" fill="#d8ab34"/>
     ${garland}
@@ -886,7 +886,7 @@ window.toddler=function(o){
   const ht=o.height??1, b=o.build??1;
   const base=Object.assign({shirt:'#f2c735',shirtD:'#d4a81e',shorts:'#f2c735',badge:false},o);
   const k=kid(base);
-  const cover=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(
+  const cover=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(
     `<rect x="-92" y="138" width="184" height="310" rx="18" fill="#f2c735"/>`,b),ht,792)}</g>`;
   return k+cover;
 };
@@ -897,7 +897,7 @@ window.doctor=function(o){
   const base=Object.assign({shirt:'#f5f7fa',shirtD:'#d7dde6',lower:'trousers',pant:'#364152',glasses:true,mustache:true,hang:true},o);
   const m=man(base);
   if(!showProp) return m;
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <rect x="44" y="236" width="52" height="10" rx="4" fill="#2c6ed5"/>
     <path d="M-56,144 C-78,256 -56,356 0,356 C56,356 78,256 56,144" fill="none" stroke="#262c36" stroke-width="10" stroke-linecap="round"/>
     <line x1="0" y1="356" x2="0" y2="404" stroke="#262c36" stroke-width="9"/>
@@ -912,7 +912,7 @@ window.siteEngineer=function(o){
   const base=Object.assign({shirt:'#5c86b5',shirtD:'#41668f',lower:'trousers',pant:'#39424f',glasses:true,mustache:true,hang:!showProp},o);
   if(showProp&&!o.handR) base.handR=[-105,410];
   const m=man(base);
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(
     showProp?`<g transform="translate(-84,420)"><rect x="-72" y="-88" width="144" height="176" rx="10" fill="#2d5fa3" stroke="#1d4275" stroke-width="4"/><path d="M-46,-46 H38 M-46,-16 H14 M-46,20 H30 V54 H-14" fill="none" stroke="#e6f0ff" stroke-width="6" stroke-linecap="round"/></g>`:'',b)+
     `<g transform="rotate(${o.headTilt||0}) translate(0,${o.headDY||0})">
       <path d="M-88,-54 C-92,-142 92,-142 88,-54 Z" fill="#f5f6f8" stroke="#c5cbd4" stroke-width="3"/>
@@ -927,7 +927,7 @@ window.electricalLineman=function(o){
   const base=Object.assign({shirt:'#a89668',shirtD:'#85754e',lower:'trousers',pant:'#52575e',mustache:true,hang:!showProp},o);
   if(showProp&&!o.handR) base.handR=[148,430];
   const m=man(base);
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(
     (showProp?`<line x1="148" y1="485" x2="188" y2="-100" stroke="#9ea6b0" stroke-width="14" stroke-linecap="round"/><path d="M188,-100 C188,-126 164,-128 158,-112" fill="none" stroke="#c92e2e" stroke-width="12" stroke-linecap="round"/>`:'')+
     `<g transform="rotate(${o.headTilt||0}) translate(0,${o.headDY||0})">
       <path d="M-88,-54 C-92,-142 92,-142 88,-54 Z" fill="#e8622a" stroke="#b34416" stroke-width="3"/>
@@ -942,7 +942,7 @@ window.softwareDeveloper=function(o){
   const base=Object.assign({shirt:'#373c4d',shirtD:'#262a38',lower:'trousers',pant:'#42638a',glasses:true,mustache:true,hang:!showProp},o);
   const m=man(base);
   if(!showProp) return m;
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <rect x="-126" y="340" width="252" height="162" rx="12" fill="#c7cdd6" stroke="#8e96a3" stroke-width="4"/>
     <circle cx="0" cy="420" r="18" fill="#eef2f7"/>
     <rect x="-144" y="498" width="288" height="18" rx="6" fill="#9ea6b3"/>
@@ -955,7 +955,7 @@ window.securityGuard=function(o){
   const ht=o.height??1, b=o.build??1, showProp=(o.prop!==false)&&!o.hang;
   const base=Object.assign({shirt:'#cfd8e3',shirtD:'#aebac9',lower:'trousers',pant:'#2a375e',mustache:true,hang:!showProp},o);
   const m=man(base);
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <rect x="-166" y="516" width="332" height="30" rx="4" fill="#1a1c22"/>
     <rect x="-24" y="512" width="48" height="38" rx="5" fill="#e6be3c"/>
     ${showProp?`<rect x="160" y="456" width="22" height="248" rx="10" fill="#c2935b" stroke="#8c6436" stroke-width="3" transform="rotate(-6 171 580)"/>`:''}
@@ -972,7 +972,7 @@ window.deliveryRider=function(o){
   const ht=o.height??1, b=o.build??1, showProp=(o.prop!==false)&&!o.hang;
   const base=Object.assign({shirt:'#eb5828',shirtD:'#c24017',lower:'trousers',pant:'#2f3640',mustache:true,hang:!showProp},o);
   const m=man(base);
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(
     showProp?`<g transform="translate(-116,456)"><rect x="-70" y="-66" width="140" height="132" rx="12" fill="#f0c026" stroke="#b88d10" stroke-width="4"/><path d="M-34,-66 C-34,-94 34,-94 34,-66" fill="none" stroke="#b88d10" stroke-width="10"/></g>`:'',b)+
     `<g transform="rotate(${o.headTilt||0}) translate(0,${o.headDY||0})">
       <path d="M-86,-48 C-92,-138 92,-138 86,-48 Z" fill="#f2f3f5" stroke="#c4c8cf" stroke-width="3"/>
@@ -986,7 +986,7 @@ window.soldier=function(o){
   const ht=o.height??1, b=o.build??1;
   const base=Object.assign({shirt:'#5d733e',shirtD:'#44572c',lower:'trousers',pant:'#516635',mustache:true,hang:true},o);
   const m=man(base);
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <ellipse cx="-78" cy="240" rx="34" ry="18" fill="#3a4a24" opacity=".8"/>
     <ellipse cx="64" cy="296" rx="38" ry="20" fill="#3a4a24" opacity=".8"/>
     <ellipse cx="-32" cy="396" rx="40" ry="20" fill="#3a4a24" opacity=".8"/>
@@ -1005,7 +1005,7 @@ window.carpenter=function(o){
   const ht=o.height??1, b=o.build??1, showProp=(o.prop!==false)&&!o.hang;
   const base=Object.assign({shirt:'#b56a46',shirtD:'#8f4e30',lower:'trousers',pant:'#575049',mustache:true,hang:!showProp},o);
   const m=man(base);
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <path d="M-94,218 L94,218 L118,744 L-118,744 Z" fill="#7d5c3b" stroke="#5c4127" stroke-width="3"/>
     <line x1="-68" y1="146" x2="-68" y2="218" stroke="#5c4127" stroke-width="10"/>
     <line x1="68" y1="146" x2="68" y2="218" stroke="#5c4127" stroke-width="10"/>
@@ -1020,7 +1020,7 @@ window.mason=function(o){
   const tone=_skinOf(o), sk=tone?tone.base:'#9c6643', skd=tone?tone.shade:'#7f4f33';
   const base=Object.assign({shirt:'#dcd9d0',shirtD:'#bdb8ac',lower:'trousers',pant:'none',mustache:true,hang:!showProp},o);
   const m=man(base);
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <rect x="-92" y="810" width="44" height="284" rx="18" fill="${sk}"/><rect x="48" y="810" width="44" height="284" rx="18" fill="${sk}"/>
     <ellipse cx="-70" cy="1102" rx="40" ry="16" fill="${skd}"/><ellipse cx="70" cy="1102" rx="40" ry="16" fill="${skd}"/>
     <path d="M-162,538 L162,538 L170,842 Q0,856 -170,842 Z" fill="#7a6855"/>
@@ -1040,7 +1040,7 @@ window.tailor=function(o){
   const ht=o.height??1, b=o.build??1, showProp=(o.prop!==false);
   const base=Object.assign({shirt:'#548c70',shirtD:'#3b6b53',lower:'trousers',pant:'#364152',glasses:true,mustache:true,hang:true},o);
   const m=man(base);
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <path d="M-54,142 C-74,260 -86,420 -84,560 M54,142 C74,260 86,420 84,560" fill="none" stroke="#f0c832" stroke-width="20" stroke-linecap="round"/>
     ${showProp?`<g transform="translate(88,430) rotate(-32)"><line x1="-20" y1="0" x2="112" y2="-16" stroke="#d5dce3" stroke-width="10" stroke-linecap="round"/><line x1="-20" y1="0" x2="112" y2="16" stroke="#b8c0c9" stroke-width="10" stroke-linecap="round"/><circle cx="-30" cy="-12" r="16" fill="none" stroke="#cc2e2e" stroke-width="9"/><circle cx="-30" cy="12" r="16" fill="none" stroke="#cc2e2e" stroke-width="9"/></g>`:''}
   `,b),ht,1128)}</g>`;
@@ -1052,7 +1052,7 @@ window.cook=function(o){
   const ht=o.height??1, b=o.build??1, showProp=(o.prop!==false)&&!o.hang;
   const base=Object.assign({shirt:'#f5f5f2',shirtD:'#dbdbd4',lower:'trousers',pant:'#303845',mustache:true,hang:!showProp},o);
   const m=man(base);
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <path d="M-104,226 L104,226 L124,812 L-124,812 Z" fill="#f0eee6" stroke="#d1cec2" stroke-width="3"/>
     <line x1="-68" y1="146" x2="-68" y2="226" stroke="#d1cec2" stroke-width="8"/>
     <line x1="68" y1="146" x2="68" y2="226" stroke="#d1cec2" stroke-width="8"/>
@@ -1069,7 +1069,7 @@ window.barber=function(o){
   const base=Object.assign({shirt:'#ece8dc',shirtD:'#cfc9b8',lower:'trousers',pant:'#4e5a70',mustache:true,hang:!showProp},o);
   const m=man(base);
   if(!showProp) return m;
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <g transform="translate(-174,404) rotate(-14)"><line x1="0" y1="16" x2="-24" y2="-92" stroke="#d5dce3" stroke-width="9"/><line x1="0" y1="16" x2="20" y2="-92" stroke="#b8c0c9" stroke-width="9"/><circle cx="-12" cy="28" r="14" fill="none" stroke="#454c57" stroke-width="7"/><circle cx="12" cy="28" r="14" fill="none" stroke="#454c57" stroke-width="7"/></g>
     <g transform="translate(174,400)"><rect x="-12" y="-58" width="24" height="116" rx="5" fill="#2c2f36"/><path d="M12,-44 H32 M12,-24 H32 M12,-4 H32 M12,16 H32 M12,36 H32" stroke="#2c2f36" stroke-width="7"/></g>
   `,b),ht,1128)}</g>`;
@@ -1084,7 +1084,7 @@ window.milkman=function(o){
   let grid='';
   for(let xx=-130;xx<=130;xx+=44) grid+=`<line x1="${xx}" y1="538" x2="${xx}" y2="1102" stroke="#a6cbb8" stroke-width="5" opacity=".65"/>`;
   for(let yy=580;yy<=1080;yy+=48) grid+=`<line x1="-164" y1="${yy}" x2="164" y2="${yy}" stroke="#a6cbb8" stroke-width="5" opacity=".65"/>`;
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <path d="M-164,538 L164,538 L172,1104 Q0,1118 -172,1104 Z" fill="#2d6e54"/>
     ${grid}
     <rect x="68" y="144" width="60" height="360" rx="6" fill="#f7f4ed" stroke="#d8d3c8" stroke-width="2"/>
@@ -1101,7 +1101,7 @@ window.chendaDrummer=function(o){
   const base=Object.assign({shirt:'#f2ece0',shirtD:'#d9d0be',lower:'mundu',mustache:true,hang:true},o);
   const m=man(base);
   if(!showProp) return m;
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <line x1="-84" y1="142" x2="36" y2="394" stroke="#b8242e" stroke-width="18" stroke-linecap="round"/>
     <g transform="translate(0,486)">
       <rect x="-102" y="-114" width="204" height="228" rx="16" fill="#9c5628" stroke="#6e3814" stroke-width="4"/>
@@ -1119,7 +1119,7 @@ window.painter=function(o){
   const ht=o.height??1, b=o.build??1, showProp=(o.prop!==false)&&!o.hang;
   const base=Object.assign({shirt:'#f2f3f5',shirtD:'#d4d7dc',lower:'trousers',pant:'#7a828c',mustache:true,hang:!showProp},o);
   const m=man(base);
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <circle cx="-68" cy="284" r="18" fill="#e8622a"/>
     <circle cx="14" cy="222" r="12" fill="#f0c026"/>
     <circle cx="56" cy="390" r="22" fill="#2c7ad5"/>
@@ -1136,7 +1136,7 @@ window.sanitationWorker=function(o){
   const ht=o.height??1, b=o.build??1, showProp=(o.prop!==false)&&!o.hang;
   const base=Object.assign({blouse:'#2c6e5c',blouseD:'#1d4d40',saree:'#527db5',sareeD:'#3b5f8f'},o);
   const w=woman(base);
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <rect x="-86" y="236" width="172" height="196" rx="12" fill="#b8eb34" stroke="#8ab81a" stroke-width="3"/>
     <rect x="-86" y="346" width="172" height="26" fill="#f0f4f8"/>
     ${showProp?`<g transform="translate(184,780) rotate(-6)"><line x1="0" y1="-340" x2="0" y2="120" stroke="#9c6c3e" stroke-width="14" stroke-linecap="round"/><path d="M0,110 L-58,280 M0,110 L-28,286 M0,110 L0,290 M0,110 L28,286 M0,110 L58,280" stroke="#d9b452" stroke-width="10" stroke-linecap="round"/></g>`:''}
@@ -1150,7 +1150,7 @@ window.flowerSeller=function(o){
   const base=Object.assign({blouse:'#d96b27',blouseD:'#a84e18',saree:'#7d2c7a',sareeD:'#5c1d59',hands:showProp?{L:[-96,435],R:[96,435]}:o.hands},o);
   const w=woman(base);
   if(!showProp) return w;
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <g transform="translate(0,468)">
       <circle cx="-68" cy="-46" r="22" fill="#f28c28"/><circle cx="-26" cy="-56" r="24" fill="#faf7f0"/>
       <circle cx="18" cy="-54" r="22" fill="#f28c28"/><circle cx="62" cy="-44" r="22" fill="#faf7f0"/>
@@ -1167,7 +1167,7 @@ window.fishSeller=function(o){
   const base=Object.assign({blouse:'#1c659c',blouseD:'#124870',saree:'#e6b338',sareeD:'#bf9022',hands:showProp?{L:[-148,560],R:[88,-72]}:o.hands},o);
   const w=woman(base);
   if(!showProp) return w;
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(
     `<g transform="rotate(${o.headTilt||0}) translate(0,${(o.headDY||0)-124})">
       <ellipse cx="-26" cy="-18" rx="52" ry="14" fill="#b8c4d0"/><polygon points="24,-18 46,-30 46,-6" fill="#9eaab8"/>
       <ellipse cx="32" cy="-16" rx="48" ry="13" fill="#cfd8e3"/><polygon points="78,-16 98,-26 98,-6" fill="#9eaab8"/>
@@ -1182,7 +1182,7 @@ window.vegetableVendor=function(o){
   const base=Object.assign({blouse:'#7d263e',blouseD:'#59172a',saree:'#468f4c',sareeD:'#306935',grey:true,hands:showProp?{L:[-98,430],R:[98,430]}:o.hands},o);
   const w=woman(base);
   if(!showProp) return w;
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <g transform="translate(0,468)">
       <circle cx="-64" cy="-42" r="24" fill="#d9382e"/><circle cx="-18" cy="-50" r="24" fill="#52b848"/>
       <circle cx="28" cy="-48" r="24" fill="#7d2c8f"/><circle cx="70" cy="-40" r="22" fill="#f28c28"/>
@@ -1197,7 +1197,7 @@ window.collegeStudent=function(o){
   const ht=o.height??1, b=o.build??1, showProp=(o.prop!==false)&&!o.hang;
   const base=Object.assign({gender:'woman',outfit:'kurta',top:'#3a86c8',topD:'#286499',pant:'#2e4066',glasses:true,hands:showProp?{L:[-84,435],R:[148,560]}:o.hands},o);
   const y=youth(base);
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <rect x="-86" y="152" width="22" height="360" rx="8" fill="#f0c832"/>
     <rect x="64" y="152" width="22" height="360" rx="8" fill="#f0c832"/>
     ${showProp?`<g transform="translate(-52,418)"><rect x="-66" y="-82" width="132" height="164" rx="10" fill="#d94236" stroke="#a32b22" stroke-width="4"/><rect x="-46" y="-56" width="92" height="22" rx="4" fill="#f5f2eb"/></g>`:''}
@@ -1216,7 +1216,7 @@ window.classicalDancer=function(o){
   let hem='', jas='';
   for(let xx=-156;xx<=156;xx+=24) hem+=`<rect x="${xx}" y="1062" width="10" height="22" fill="#8a141e"/>`;
   for(let i=0;i<5;i++){const yy=-48+i*28, xx=78+i*2.5; jas+=`<circle cx="${f1(-xx)}" cy="${f1(yy)}" r="10" fill="#fbf9f3" stroke="#d9d2c0" stroke-width="1.5"/><circle cx="${f1(xx)}" cy="${f1(yy)}" r="10" fill="#fbf9f3" stroke="#d9d2c0" stroke-width="1.5"/>`;}
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     ${!o.noLower?`<rect x="-152" y="528" width="304" height="32" rx="8" fill="#f5e6b8" stroke="#c79514" stroke-width="3"/>
     <path d="M-170,1054 L170,1054 L174,1096 Q0,1110 -174,1096 Z" fill="#f5e6b8"/>${hem}`:''}
     <path d="M-38,136 Q0,214 38,136 M-52,146 Q0,276 52,146" fill="none" stroke="#f2c744" stroke-width="7"/>
@@ -1232,7 +1232,7 @@ window.kabaddiPlayer=function(o){
   const tone=_skinOf(o), sk=tone?tone.base:'#9c6643', skd=tone?tone.shade:'#7f4f33';
   const base=Object.assign({shirt:'#f0c426',shirtD:'#c99e12',lower:'trousers',pant:'none',mustache:true,hang:true},o);
   const m=man(base);
-  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s})">${_tall(_wide(`
+  const extra=`<g transform="translate(${f1(o.x)},${f1(o.y)}) scale(${o.s??1})">${_tall(_wide(`
     <rect x="-92" y="810" width="44" height="284" rx="18" fill="${sk}"/><rect x="48" y="810" width="44" height="284" rx="18" fill="${sk}"/>
     <ellipse cx="-70" cy="1102" rx="40" ry="16" fill="${skd}"/><ellipse cx="70" cy="1102" rx="40" ry="16" fill="${skd}"/>
     <path d="M-164,538 L164,538 L170,836 Q0,848 -170,836 Z" fill="#264fa3"/>

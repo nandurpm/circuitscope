@@ -67,8 +67,8 @@ For an older version of a person use the same colours with `grey`, `glasses`, a 
 ## Captions
 
 Only the language being spoken (no translation line unless the user asks for one). Bottom third (`--capTop`,
-default 1470 px), centred, max two lines, words light up as they are spoken while the rest
-of the line waits at 30% opacity. Text inside quotes is italic. Keep faces, hands and the key prop above y≈1400 so
+default 1360 px), centred, max two lines, words light up as they are spoken while the rest
+of the line waits at 30% opacity. Text inside quotes is italic. Keep faces, hands and the key prop above y≈1300 so
 captions never cover them. The title card sits at `--titleTop` (≈430–560 px); keep that area calm in the last shot.
 
 ## QA checklist (look at every still)

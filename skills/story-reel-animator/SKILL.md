@@ -66,13 +66,10 @@ Projects made before v2 have an `index.html` without `animals.js`: add
 `<script src="/engine/animals.js"></script>` after `rig.js` to use the animals.
 
 ### Bundled Cast Add-on (`engine/cast.js`, `engine/cast2.js`, `engine/cast_pose.js`)
-The official 51-character Cast Add-on (`CAST.*` and `ANIMAL.*`) is bundled in `engine/` alongside `references/GEMINI_NOTES.md`:
+The 51-character draft Cast Add-on (`CAST.*` and `ANIMAL.*`) is bundled in `engine/` alongside `references/GEMINI_NOTES.md`:
 - Load `engine/cast.js` + `engine/cast2.js` after `rig.js` for standing/talking/waving.
 - Load `engine/cast_pose.js` **instead of** `cast.js` (followed by `cast2.js`) for `dance`, `walk`, and `sit` poses via `window.ANIM = {pose, ph, k, ...}`.
 - Note: `toddler` has no walk/sit/dance in `cast_pose.js`, and default mouth animation in `cast.js` is pattern-based unless driven by audio-synced `mouth` in `rig.js`.
-
-The music bed fades out over the last 1.2 s (`--fade-out 2.5` gives the older long tail). Loudness is set with one
-fixed gain plus a limiter, so very peaky audio can land a little under `--lufs`.
 
 ## Workflow
 
@@ -146,6 +143,9 @@ python3 SKILL/tools/audio.py music audio/bed.wav <dur> --mood warm        # warm
 python3 SKILL/tools/audio.py mix <project> --music audio/bed.wav [--sfx audio/x.mp3@4.2@-10]
 ```
 
+The music bed fades out over the last 1.2 s (`--fade-out 2.5` gives the older long tail). Loudness is set with one
+fixed gain plus a limiter, so very peaky audio can land a little under `--lufs`.
+
 ### 6. Render and deliver
 
 `render.py` clears old `work/frames` itself when `story.js`, `timing.js`, `index.html` or the engine changes
@@ -153,8 +153,12 @@ python3 SKILL/tools/audio.py mix <project> --music audio/bed.wav [--sfx audio/x.
 
 ```bash
 python3 SKILL/tools/render.py <project> check          # shot timing, title.at, audio length
+python3 SKILL/tools/render.py <project> frames         # rerun until it reports "0 to render"
 python3 SKILL/tools/render.py <project> video --name <Title>_v1
 ```
+
+Rendering can outlast a sandbox's command time limit (about 300 s in the Claude app), especially past ~15 s of video.
+`frames` skips frames already on disk, so if it is stopped, run the same command again. Run `video` once all frames exist.
 
 Watch a few seconds around each cut (extract frames with ffmpeg if you cannot play video) before delivering.
 Deliver `out/<Title>_v1.mp4`, a short note (story, shots, voice, anything not verified), and an optional

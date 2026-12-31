@@ -73,11 +73,11 @@ function s3(T,t){
 // S4: dusk. Amma alone at the counter with her own small packet
 function s4(T,t){
   const cam={z:lerp(1.5,1.42,ease(ramp(T,0,2.2))),cx:545,cy:950};
-  const A={x:540,y:650,s:1,noLower:1,blink:blinkAt(t,[10.0]),lookX:-.1,lookY:.9,smile:.2,headTilt:6,
+  const A={x:540,y:560,s:1,noLower:1,blink:blinkAt(t,[10.0]),lookX:-.1,lookY:.9,smile:.2,headTilt:6,
     hands:{L:[-170,600],R:[170,604]},handAng:{L:75,R:105}};
   let g=layer(cam,.8,`<g filter="url(#b4)">${kitchenBack(t,{mood:'dusk'})}${lampFront(470,370,t,.9)}</g>`);
   g+=layer(cam,.8,kitchenLight(t,{mood:'dusk'}));
-  g+=layer(cam,1,woman(Object.assign({part:'body'},A))+counterFront(1235,{mood:'dusk'})+openLeafFront(540,1275,.95)+woman(Object.assign({part:'hands'},A)));
+  g+=layer(cam,1,woman(Object.assign({part:'body'},A))+counterFront(1235,{mood:'dusk'})+openLeafFront(540,1400,.95)+woman(Object.assign({part:'hands'},A)));
   g+=grade('#3a4a8a','#1a0f0a',.38,'multiply')+grade('#ffb760','#2a1a40',.22);
   return g;
 }
